@@ -17,7 +17,7 @@ export default function Onboarding() {
   const steps = (['welcome', 'date', ...(standalone ? [] : ['install']), 'privacy'] as const).slice();
   const [i, setI] = useState(0);
   const [date, setDate] = useState<string>(() => settings?.startDate ?? nextSunday(today));
-  const [name, setName] = useState('');
+  const [name, setName] = useState('اسما');
   const step = steps[i]!;
   const last = i === steps.length - 1;
 
@@ -26,7 +26,12 @@ export default function Onboarding() {
     if (settings?.onboarded) nav('/', { replace: true });
   }, [settings?.onboarded, nav]);
   const finish = async () => {
-    await updateSettings({ onboarded: true, startDate: date, name: name.trim() });
+    try {
+      sessionStorage.setItem('khotati-welcomed', '1');
+    } catch {
+      /* ignore */
+    }
+    await updateSettings({ onboarded: true, startDate: date, name: name.trim() || 'اسما' });
   };
   const next = () => (last ? void finish() : setI(i + 1));
 

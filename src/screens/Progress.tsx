@@ -15,6 +15,7 @@ import { deleteInBody, deleteMeasurement, saveInBody, saveMeasurement } from '..
 import { db, type InBodyScan, type Measurement } from '../db/schema';
 import { useToday } from '../hooks/useApp';
 import { formatDayMonthAr, weekdayOf } from '../logic/dates';
+import { cycleStatus } from '../logic/cycle';
 import { bestByDate, percentChange, strengthMessages, type LoggedSet } from '../logic/stats';
 import { AchievementTile } from '../components/motivation';
 import { useAchievements } from '../hooks/useAchievements';
@@ -341,6 +342,10 @@ function MeasureSheet({ open, onClose, last, today }: { open: boolean; onClose: 
 function InBodySheet({ open, onClose, last, today }: { open: boolean; onClose: () => void; last?: InBodyScan; today: string }) {
   const toast = useToast();
   const [checks, setChecks] = useState<boolean[]>([]);
+  const onPeriod = useLiveQuery(async () => {
+    const st = await db.settings.get('app');
+    return !!st?.cycleTracking && cycleStatus(await db.periods.toArray(), today).onPeriod;
+  }, [today]);
   const [fat, setFat] = useState(40);
   const [muscle, setMuscle] = useState(19);
   const [visceral, setVisceral] = useState(13);
@@ -374,6 +379,11 @@ function InBodySheet({ open, onClose, last, today }: { open: boolean; onClose: (
         </Button>
       }
     >
+      {onPeriod && (
+        <p className="mb-3 rounded-lg bg-pink-100 p-3 font-semibold text-pink-ink">
+          🌸 انتي في أيام الدورة — الأفضل تأجلين الفحص لين تخلص (من شروط الفحص)، عشان الأرقام تكون دقيقة.
+        </p>
+      )}
       <p className="mb-1 font-semibold">قبل الفحص (عشان المقارنة تكون عادلة):</p>
       <div className="rounded-xl bg-white shadow-soft">
         {INBODY_CONDITIONS.map((c, i) => (

@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { WelcomeSplash } from './components/WelcomeSplash';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
 import { Skeleton } from './components/ui';
@@ -36,6 +37,22 @@ const FULLSCREEN = ['/workout', '/cardio', '/onboarding', '/summary'];
 export function App() {
   const settings = useSettings();
   const loc = useLocation();
+  // Welcome moment once per app open (tab session), never during onboarding.
+  const [welcome, setWelcome] = useState(() => {
+    try {
+      return sessionStorage.getItem('khotati-welcomed') !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const closeWelcome = () => {
+    setWelcome(false);
+    try {
+      sessionStorage.setItem('khotati-welcomed', '1');
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     void ensureSettings();
@@ -49,6 +66,7 @@ export function App() {
   if (settings === null) return <Loading />;
 
   const hideTabs = FULLSCREEN.some((p) => loc.pathname.startsWith(p));
+  const showWelcome = welcome && settings.onboarded && !free && !loc.pathname.startsWith('/workout') && !loc.pathname.startsWith('/cardio');
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-white focus:p-3">
@@ -75,6 +93,7 @@ export function App() {
         </Routes>
       </Suspense>
       {!hideTabs && <TabBar />}
+      {showWelcome && <WelcomeSplash settings={settings} onClose={closeWelcome} />}
     </>
   );
 }

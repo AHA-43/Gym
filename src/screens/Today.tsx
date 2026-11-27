@@ -12,6 +12,8 @@ import { CARDIO_DAY } from '../data/program';
 import type { DayId } from '../data/types';
 import { getActiveSession, updateSettings } from '../db/repo';
 import { db, type HabitLog, type Session } from '../db/schema';
+import { EnergyCheckin } from '../components/health';
+import { PHASE_INFO, cycleStatus, type Period } from '../logic/cycle';
 import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
 import { DAILY_LINES, greeting, pick } from '../logic/achievements';
@@ -25,6 +27,7 @@ interface TodayData {
   recent: Session[];
   habit: HabitLog | undefined;
   yesterday: string;
+  periods: Period[];
 }
 
 export function Today() {
@@ -39,7 +42,8 @@ export function Today() {
     const yesterday = addDays(today, -1);
     const recent = await db.sessions.where('date').between(addDays(today, -7), today, true, true).toArray();
     const habit = await db.habits.get(today);
-    return { active, recent, habit, yesterday };
+    const periods = await db.periods.toArray();
+    return { active, recent, habit, yesterday, periods };
   }, [settings, today]);
 
   if (!settings || !prog || !data) {
@@ -85,6 +89,8 @@ function TodayView({
   const calStart = weekStartSunday(today);
   const doneDates = new Set(data.recent.filter((s) => s.status === 'done').map((s) => s.date));
   const dayNum = daysBetween('2026-01-01', today);
+  const cyc = cycleStatus(data.periods, today);
+  const lowDay = data.habit?.energy === 'low' || (!!settings.cycleTracking && cyc.onPeriod);
 
   // Missed workout: on a rest day, offer yesterday's training if nothing was done yesterday.
   const yDay = dayIdForDate(data.yesterday);
@@ -105,6 +111,29 @@ function TodayView({
           </Badge>
         </p>
       </header>
+
+      {settings.cycleTracking && cyc.phase && (
+        <button
+          type="button"
+          onClick={() => onNav('/habits')}
+          className="pressable mb-3 flex w-full items-center gap-3 rounded-xl bg-pink-100 p-3 text-start"
+        >
+          <span className="text-title" aria-hidden="true">
+            {PHASE_INFO[cyc.phase].emoji}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-pink-ink">{PHASE_INFO[cyc.phase].name}</span>
+            <span className="block text-caption text-navy">{cyc.onPeriod ? 'خذيها بهدوء — «يوم خفيف» موجود، والوزن ما يزيد هالأيام.' : PHASE_INFO[cyc.phase].train}</span>
+          </span>
+          <Icon name="next" size={18} className="shrink-0 text-pink-ink" />
+        </button>
+      )}
+
+      {status.kind !== 'not-started' && !doneToday && !data.active && (
+        <Card className="mb-3">
+          <EnergyCheckin log={data.habit ?? { date: today }} compact />
+        </Card>
+      )}
 
       {data.active ? (
         <Card className="border-2 border-pink-400">
@@ -138,7 +167,7 @@ function TodayView({
           </Button>
         </Card>
       ) : dayId && dayId !== 'D' ? (
-        <TrainingHero dayId={dayId} week={week} onStart={(l) => void start(dayId, l)} />
+        <TrainingHero dayId={dayId} week={week} suggestLight={lowDay} onStart={(l) => void start(dayId, l)} />
       ) : dayId === 'D' ? (
         <CardioHero week={week} arms={settings.saturdayArms} onStart={() => void start('D')} />
       ) : (
@@ -226,7 +255,7 @@ function NotStarted({ startDate, today }: { startDate: string; today: string }) 
   );
 }
 
-function TrainingHero({ dayId, week, onStart }: { dayId: DayId; week: number; onStart: (light: boolean) => void }) {
+function TrainingHero({ dayId, week, onStart, suggestLight }: { dayId: DayId; week: number; onStart: (light: boolean) => void; suggestLight?: boolean }) {
   const day = DAYS[dayId];
   return (
     <Card className="p-0">
@@ -246,12 +275,25 @@ function TrainingHero({ dayId, week, onStart }: { dayId: DayId; week: number; on
         )}
       </div>
       <div className="p-4 pt-1">
-        <Button size="lg" block iconEnd="next" onClick={() => onStart(false)}>
-          ابدئي التمرين
-        </Button>
-        <Button variant="ghost" block className="mt-1" icon="feather" onClick={() => onStart(true)}>
-          يوم خفيف اليوم
-        </Button>
+        {suggestLight ? (
+          <>
+            <Button size="lg" block icon="feather" onClick={() => onStart(true)}>
+              ابدئي يوم خفيف 🌸
+            </Button>
+            <Button variant="ghost" block className="mt-1" iconEnd="next" onClick={() => onStart(false)}>
+              لا، التمرين العادي
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button size="lg" block iconEnd="next" onClick={() => onStart(false)}>
+              ابدئي التمرين 💪
+            </Button>
+            <Button variant="ghost" block className="mt-1" icon="feather" onClick={() => onStart(true)}>
+              يوم خفيف اليوم
+            </Button>
+          </>
+        )}
       </div>
     </Card>
   );

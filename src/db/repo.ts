@@ -8,6 +8,7 @@ import type { DayId, RepRange } from '../data/types';
 import { nextSunday, toISODate } from '../logic/dates';
 import { isHonestySlot } from '../logic/honesty';
 import { planSession } from '../logic/program';
+import { cycleStatus, type Period } from '../logic/cycle';
 import { suggestNext, type Effort, type SessionPerf, type Suggestion } from '../logic/progression';
 import { isPersonalRecord } from '../logic/stats';
 import {
@@ -130,7 +131,10 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
     });
     return { type: 'lift', label: b.label, slots, order: slots.map((_, idx) => idx) };
   });
+  const st = await db.settings.get('app');
+  const onPeriod = !!st?.cycleTracking && cycleStatus(await db.periods.toArray(), i.date).onPeriod;
   const s: Session = {
+    period: onPeriod || undefined,
     id: uid(),
     date: i.date,
     dayId: i.dayId,
@@ -266,7 +270,7 @@ export async function historyFor(exerciseId: string, excludeSessionId?: string):
       sets: ss.map((x) => ({ weight: x.weight, reps: x.reps, effort: x.effort })),
       repsRange: range,
       plannedSets: slot?.sets ?? ss.length,
-      excluded: sess.light || !!slot?.painStopped || !!slot?.painFlag,
+      excluded: sess.light || !!sess.period || !!slot?.painStopped || !!slot?.painFlag,
       honestyExtra: ss.find((x) => x.honestyExtra !== undefined)?.honestyExtra,
     });
   }
@@ -352,4 +356,24 @@ export async function getHabit(date: string): Promise<HabitLog> {
 
 export async function saveHabit(h: HabitLog): Promise<void> {
   await db.habits.put(h);
+}
+
+// ───────────── Cycle (private, opt-in) ─────────────
+
+export async function startPeriod(date: string): Promise<Period> {
+  const p: Period = { id: uid(), start: date };
+  await db.periods.put(p);
+  return p;
+}
+
+export async function endPeriod(id: string, date: string): Promise<void> {
+  await db.periods.update(id, { end: date });
+}
+
+export async function deletePeriod(id: string): Promise<void> {
+  await db.periods.delete(id);
+}
+
+export async function putPeriod(p: Period): Promise<void> {
+  await db.periods.put(p);
 }

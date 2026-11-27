@@ -7,11 +7,13 @@ import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, SectionTitle, T, cx } from '../components/ui';
 import { DAYS, SESSION_SHAPE, SESSION_TOTAL_MINUTES, WEEKDAYS_AR, dayIdForWeekday } from '../data/days';
 import { getExercise } from '../data/exercises';
-import { DISCLAIMER, EIGHT_STEPS, OVERVIEW, STOP_SIGNS, TIPS, WEEKLY_SCHEDULE_INTRO, WHY_EXERCISES } from '../data/guide';
+import { APP_GUIDE, DISCLAIMER, EIGHT_STEPS, GIRL_TIPS, GYM_BAG, OVERVIEW, STOP_SIGNS, TIPS, WEEKLY_SCHEDULE_INTRO, WHY_EXERCISES } from '../data/guide';
+import { useState } from 'react';
+import { CheckRow } from '../components/ui';
 import { GOALS, INBODY_CONDITIONS, INBODY_SCAN } from '../data/inbody';
 import { HAND_PORTIONS, HOME_FOOD, MEAL_DAYS, NUTRITION, SUBSTITUTIONS } from '../data/nutrition';
 import { BUSY_MACHINE_INTRO, CARDIO_DAY, PHASES, PHASES_INTRO, WARMUP, WEIGHT_RULES } from '../data/program';
-import { INFO_PAGES } from './More';
+import { FOR_YOU_PAGES, INFO_PAGES } from './More';
 
 const P = ({ children, className }: { children: string; className?: string }) => (
   <p className={className}>
@@ -28,7 +30,87 @@ function Box({ title, children, tone }: { title?: string; children: ReactNode; t
   );
 }
 
+function BagChecklist() {
+  const key = 'khotati-bag';
+  const [done, setDone] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+  const toggle = (item: string) => {
+    const next = done.includes(item) ? done.filter((d) => d !== item) : [...done, item];
+    setDone(next);
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+  const all = done.length === GYM_BAG.length;
+  return (
+    <>
+      <p className="text-muted">علّمي اللي حطيتيه، وتقدرين تبدين من جديد كل مرة.</p>
+      <Card className="mt-3 p-1">
+        {GYM_BAG.map((i) => (
+          <CheckRow key={i} label={i} checked={done.includes(i)} onChange={() => toggle(i)} />
+        ))}
+      </Card>
+      {all && <p className="anim-cheer mt-3 rounded-xl bg-success-bg p-3 text-center font-semibold text-success">شنطتك جاهزة! يلا على النادي 💪</p>}
+      {done.length > 0 && (
+        <button
+          type="button"
+          className="mt-3 min-h-tap w-full rounded-lg text-blue-ink underline"
+          onClick={() => {
+            setDone([]);
+            try {
+              localStorage.removeItem(key);
+            } catch {
+              /* ignore */
+            }
+          }}
+        >
+          ابدئي من جديد
+        </button>
+      )}
+    </>
+  );
+}
+
 const PAGES: Record<string, () => ReactNode> = {
+  guide: () => (
+    <>
+      <p className="text-muted">هلا! هذا تطبيقك في النادي. يقولك كل يوم وش تسوين، على أي جهاز، وبأي وزن — وكيف تسوينه صح.</p>
+      {APP_GUIDE.map((g) => (
+        <Box key={g.title} title={`${g.emoji} ${g.title}`}>
+          <ol className="list-decimal space-y-1 ps-5">
+            {g.points.map((pt) => (
+              <li key={pt}>
+                <T>{pt}</T>
+              </li>
+            ))}
+          </ol>
+        </Box>
+      ))}
+      <Box tone="pink">
+        <p className="font-semibold">مهم: لو حسيتي بألم حاد بالمفاصل، أو دوخة، أو ضيق تنفس غير طبيعي — وقفي فورًا.</p>
+      </Box>
+    </>
+  ),
+  bag: () => <BagChecklist />,
+  girls: () => (
+    <>
+      {GIRL_TIPS.map((t) => (
+        <Box key={t.title}>
+          <h2 className="text-heading">
+            <span aria-hidden="true">{t.emoji}</span> {t.title}
+          </h2>
+          <P>{t.body}</P>
+        </Box>
+      ))}
+    </>
+  ),
   inbody: () => (
     <>
       <p className="text-muted">
@@ -435,7 +517,7 @@ function DistTable({ rows }: { rows: readonly { labelAr: string; sub: string; va
 export default function InfoPage() {
   const { page = '' } = useParams();
   const nav = useNavigate();
-  const meta = INFO_PAGES.find((p) => p.slug === page);
+  const meta = [...FOR_YOU_PAGES, ...INFO_PAGES].find((p) => p.slug === page);
   const render = PAGES[page];
   return (
     <Screen>

@@ -6,7 +6,7 @@ const TABS: readonly { to: string; label: string; icon: IconName; end?: boolean 
   { to: '/', label: 'اليوم', icon: 'home', end: true },
   { to: '/train', label: 'التمرين', icon: 'lift' },
   { to: '/progress', label: 'التقدم', icon: 'chart' },
-  { to: '/habits', label: 'العادات', icon: 'habits' },
+  { to: '/habits', label: 'صحتي', icon: 'heart' },
   { to: '/more', label: 'المزيد', icon: 'more' },
 ];
 

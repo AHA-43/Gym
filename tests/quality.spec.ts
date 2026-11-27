@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { expectNoOverflow, passLearn, setup, startWorkout } from './helpers';
 
-const PAGES = ['/', '/train', '/progress', '/progress?tab=body', '/habits', '/more', '/more/info/inbody', '/more/info/goals', '/more/info/nutrition', '/more/info/meals', '/more/settings', '/more/exercises/hip-thrust'];
+const PAGES = ['/', '/train', '/progress', '/progress?tab=body', '/progress?tab=badges', '/habits', '/more/info/guide', '/more/info/bag', '/more/info/girls', '/more', '/more/info/inbody', '/more/info/goals', '/more/info/nutrition', '/more/info/meals', '/more/settings', '/more/exercises/hip-thrust'];
 
 test('axe: no serious or critical violations on key screens', async ({ page }) => {
   await setup(page);

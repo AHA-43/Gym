@@ -21,6 +21,7 @@ const TABLE_AR: Partial<Record<TableName, string>> = {
   inbody: 'فحوصات InBody',
   habits: 'أيام عادات',
   machineSettings: 'إعدادات أجهزة',
+  periods: 'دورات مسجلة',
 };
 
 export default function SettingsScreen() {
@@ -159,6 +160,13 @@ export default function SettingsScreen() {
               playDone(true);
             }
           }}
+        />
+        <SwitchRow
+          icon="heart"
+          label="متابعة الدورة 🌸"
+          description="خاصة ومحفوظة في جوالك بس. تخفف التمرين أيامها وما تزيد الوزن فيها."
+          checked={!!s.cycleTracking}
+          onChange={(v) => void updateSettings({ cycleTracking: v })}
         />
         <SwitchRow
           icon="info"

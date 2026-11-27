@@ -7,7 +7,9 @@ import {
   historyFor,
   lastPerformance,
   logSet,
+  startPeriod,
   suggestionFor,
+  updateSettings,
 } from './repo';
 import { db } from './schema';
 
@@ -107,6 +109,25 @@ describe('repo', () => {
       });
     expect((await historyFor('hip-thrust'))[0]!.excluded).toBe(true);
     expect((await suggestionFor('hip-thrust', [10, 12])).kind).toBe('hold-light');
+  });
+});
+
+describe('cycle-aware sessions', () => {
+  it('a session during period days is flagged and never triggers an increase', async () => {
+    await ensureSettings('2026-11-27');
+    await updateSettings({ cycleTracking: true });
+    await startPeriod('2026-12-26');
+    const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5, startDate: '2026-11-29' });
+    expect(s.period).toBe(true);
+    for (let i = 0; i < 3; i++)
+      await logSet({ session: s, blockIndex: 0, slotIndex: 2, setIndex: i, exerciseId: 'lat-pulldown', slotExerciseId: 'lat-pulldown', weight: 15, reps: 12, isAlternative: false, kind: 'work' });
+    expect((await suggestionFor('lat-pulldown', [10, 12])).kind).toBe('hold-light');
+  });
+  it('without opt-in the cycle is ignored', async () => {
+    await ensureSettings('2026-11-27');
+    await startPeriod('2026-12-26');
+    const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5, startDate: '2026-11-29' });
+    expect(s.period).toBeUndefined();
   });
 });
 

@@ -142,12 +142,49 @@ test('add a body measurement; InBody baseline is marked approximate', async ({ p
   await expect(page.getByText('79.5').first()).toBeVisible();
 });
 
-test('habits: daily checklist with gentle weekly view', async ({ page }) => {
+test('health: energy check-in, water glasses, habits and gentle weekly view', async ({ page }) => {
   await setup(page);
-  await page.getByRole('link', { name: 'العادات' }).click();
-  await page.getByRole('checkbox', { name: 'موية 2 لتر' }).click();
-  await expect(page.getByRole('checkbox', { name: 'موية 2 لتر' })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('link', { name: 'صحتي' }).click();
+  await page.getByRole('radio', { name: /تعبانة/ }).click();
+  await expect(page.getByText(/«يوم خفيف» موجود لك/)).toBeVisible();
+  await page.getByRole('button', { name: '8 أكواب' }).click();
+  await expect(page.getByText('وصلتي 2 لتر! جسمك ممتن 💙')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'بروتين كل وجبة' }).click();
+  await expect(page.getByRole('checkbox', { name: 'بروتين كل وجبة' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByText('فاتك يوم؟ عادي، نكمل اليوم.')).toBeVisible();
+});
+
+test('cycle (opt-in, private): log a period → Today suggests a light day', async ({ page }) => {
+  await setup(page);
+  await page.getByRole('link', { name: 'صحتي' }).click();
+  await page.getByRole('button', { name: 'فعّلي متابعة الدورة' }).click();
+  await page.getByRole('button', { name: 'بدأت الدورة اليوم' }).click();
+  await expect(page.getByText('أيام الدورة').first()).toBeVisible();
+  await page.getByRole('link', { name: 'اليوم' }).click();
+  await expect(page.getByRole('button', { name: /ابدئي يوم خفيف/ })).toBeVisible();
+  await page.getByRole('button', { name: /ابدئي يوم خفيف/ }).click();
+  await expect(page.getByText('يوم خفيف').first()).toBeVisible();
+});
+
+test('welcome splash types her name on app open and starts the workout in one tap', async ({ page }) => {
+  await setup(page);
+  await page.evaluate(() => sessionStorage.removeItem('khotati-welcomed'));
+  await page.reload();
+  const splash = page.getByRole('dialog', { name: /هلا اسما/ });
+  await expect(splash).toBeVisible();
+  await expect(splash.getByText('مستعدة لتمرين اليوم؟', { exact: false })).toBeVisible();
+  await splash.getByRole('button', { name: /يلا نبدأ/ }).click();
+  await expect(page.getByText('تمرين 1 من 5')).toBeVisible();
+});
+
+test('in-app guide and gym bag are reachable from More', async ({ page }) => {
+  await setup(page);
+  await page.getByRole('link', { name: 'المزيد' }).click();
+  await page.getByRole('button', { name: /كيف تستخدمين التطبيق/ }).click();
+  await expect(page.getByRole('heading', { name: 'كيف تستخدمين التطبيق' })).toBeVisible();
+  await page.goto('/more/info/bag');
+  await page.getByRole('checkbox', { name: /قارورة موية/ }).click();
+  await expect(page.getByRole('checkbox', { name: /قارورة موية/ })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('backup export produces a valid file', async ({ page }) => {

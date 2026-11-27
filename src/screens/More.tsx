@@ -4,6 +4,12 @@ import { Screen } from '../components/TabBar';
 import { Card, RowLink, SectionTitle } from '../components/ui';
 import { DISCLAIMER } from '../data/guide';
 
+export const FOR_YOU_PAGES: readonly { slug: string; title: string; subtitle: string; icon: IconName }[] = [
+  { slug: 'guide', title: 'كيف تستخدمين التطبيق', subtitle: 'الدليل خطوة بخطوة', icon: 'info' },
+  { slug: 'bag', title: 'شنطة النادي 👜', subtitle: 'لا تنسين شي', icon: 'check' },
+  { slug: 'girls', title: 'نصايح للبنات في النادي', subtitle: 'لبس، آداب، ثقة', icon: 'heart' },
+];
+
 export const INFO_PAGES: readonly { slug: string; title: string; subtitle: string; icon: IconName }[] = [
   { slug: 'inbody', title: 'نتيجة InBody', subtitle: 'وش تقول النتيجة؟', icon: 'chart' },
   { slug: 'goals', title: 'الأهداف والتوقعات', subtitle: 'أسبوع 6 وأسبوع 12', icon: 'star' },
@@ -25,6 +31,12 @@ export default function More() {
   const nav = useNavigate();
   return (
     <Screen title="المزيد">
+      <h2 className="mb-2 text-heading">لك 💗</h2>
+      <Card className="mb-4 p-2">
+        {FOR_YOU_PAGES.map((p) => (
+          <RowLink key={p.slug} icon={p.icon} title={p.title} subtitle={p.subtitle} onClick={() => nav(`/more/info/${p.slug}`)} />
+        ))}
+      </Card>
       <Card className="p-2">
         <RowLink icon="lift" title="كل التمارين والبدائل" subtitle="الشرح والأوزان والأهداف" onClick={() => nav('/more/exercises')} />
       </Card>

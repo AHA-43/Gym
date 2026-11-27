@@ -26,3 +26,11 @@ Alternatives: High-foot Leg Press, Seated Row Machine, Pec Deck, Seated Dip Mach
 ## Intentionally not carried over
 - «كيف أكتب الوزن؟ (Markup)» and «اطبعيها أو صوّريها»: replaced by in-app logging.
 - The printable weight-log grid: replaced by Progress → strength history.
+
+## v3 — cycle awareness & personal touches (user request)
+The original brief said "no cycle tracking". The user later explicitly asked to account for the menstrual cycle, so it was added as **opt-in, on-device only**:
+- Log period start/end. Averages give approximate predictions (cycle length 21–40, period length 2–8, defaults 28/5), always labelled «تقريبية».
+- **Period days:** Today suggests «يوم خفيف». Sessions logged during period days never trigger a weight increase (PDF weight rule 5: «لا تزيدين الوزن لو… كنتي في أيام الدورة»). The InBody sheet reminds her to postpone (PDF test conditions).
+- **Phase messages** restate the PDF's own tip («طبيعي تكون الطاقة أقل…») plus gentle, general self-care. There is no medical advice and no diet changes. Disclaimer: «لو عندك ألم قوي أو شي غير معتاد، راجعي الطبيبة».
+- **Added general content (not in the PDFs):** the gym bag checklist, gym tips for girls, an energy check-in (low energy → light-day suggestion), and water glasses (8 × 250 ml = the PDF's 2 L habit).
+- **Name:** «اسما» by default (editable). A welcome splash on every app open types her name, gives a motivating line («كسري الحديد يا اسما 💪», «مستعدة لتمرين اليوم؟»), and offers a one-tap start.

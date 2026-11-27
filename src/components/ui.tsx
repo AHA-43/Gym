@@ -72,7 +72,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantCls: Record<Variant, string> = {
-  primary: 'bg-navy text-white shadow-soft hover:bg-[#25304b] active:bg-[#1f2840]',
+  primary: 'btn-rose text-white',
   accent: 'bg-pink-ink text-white shadow-soft hover:bg-[#953150] active:bg-[#852b47]',
   secondary: 'bg-white text-navy border-2 border-line hover:border-blue-300 active:bg-blue-100',
   ghost: 'bg-transparent text-blue-ink hover:bg-blue-100 active:bg-blue-100',

@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type { DayId, RepRange } from '../data/types';
 import type { EffortHint } from '../logic/program';
 import type { Effort } from '../logic/progression';
+import type { Period } from '../logic/cycle';
 
 export interface Settings {
   key: 'app';
@@ -17,6 +18,8 @@ export interface Settings {
   name?: string;
   /** Achievement ids already celebrated. */
   seenBadges?: string[];
+  /** Opt-in private cycle awareness. */
+  cycleTracking?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
@@ -28,7 +31,8 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
   saturdayArms: false,
   stepsBase: 3000,
   showEnglish: true,
-  name: '',
+  name: 'اسما',
+  cycleTracking: false,
   seenBadges: [],
 };
 
@@ -81,6 +85,8 @@ export interface Session {
   /** Index into the current lift block's `order` being viewed. */
   cursor: number;
   warmupDone: boolean;
+  /** Logged during period days → no weight increase from this session (PDF rule 5). */
+  period?: boolean;
   restEndsAt?: number;
   restTotal?: number;
   stretchDone?: boolean;
@@ -143,6 +149,10 @@ export interface HabitLog {
   steps?: number;
   water?: boolean;
   sleep?: boolean;
+  /** Glasses of water (250 ml). 8 = 2 L. */
+  waterCups?: number;
+  energy?: 'low' | 'ok' | 'high';
+  symptoms?: string[];
 }
 
 export interface PainEvent {
@@ -162,6 +172,7 @@ export class KhotatiDB extends Dexie {
   inbody!: Table<InBodyScan, string>;
   habits!: Table<HabitLog, string>;
   pain!: Table<PainEvent, string>;
+  periods!: Table<Period, string>;
 
   constructor(name = 'khotati') {
     super(name);
@@ -176,12 +187,24 @@ export class KhotatiDB extends Dexie {
       habits: '&date',
       pain: '&id, sessionId, exerciseId, timestamp',
     });
+    // v2: private cycle log + personal name default.
+    this.version(2)
+      .stores({ periods: '&id, start' })
+      .upgrade(async (tx) => {
+        await tx
+          .table('settings')
+          .toCollection()
+          .modify((st: Settings) => {
+            if (!st.name) st.name = 'اسما';
+            if (st.cycleTracking === undefined) st.cycleTracking = false;
+          });
+      });
   }
 }
 
 export const db = new KhotatiDB();
 
-export const TABLES = ['settings', 'sessions', 'sets', 'machineSettings', 'measurements', 'inbody', 'habits', 'pain'] as const;
+export const TABLES = ['settings', 'sessions', 'sets', 'machineSettings', 'measurements', 'inbody', 'habits', 'pain', 'periods'] as const;
 export type TableName = (typeof TABLES)[number];
 
 export function uid(): string {

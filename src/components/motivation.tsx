@@ -28,7 +28,23 @@ export function Confetti({ pieces = 44 }: { pieces?: number }) {
   );
   return (
     <div aria-hidden="true" className="confetti pointer-events-none fixed inset-0 z-[55] overflow-hidden">
-      {bits.map((b, i) => (
+      {bits.map((b, i) =>
+        i % 6 === 0 ? (
+          <span
+            key={i}
+            className="heart-piece"
+            style={{
+              left: `${b.left}%`,
+              color: i % 12 === 0 ? colors.pink[600] : colors.pink[400],
+              animationDelay: `${b.delay}s`,
+              animationDuration: `${b.dur + 0.4}s`,
+              ['--rot' as string]: `${b.rot / 6}deg`,
+              ['--drift' as string]: `${b.drift}px`,
+            }}
+          >
+            ♥
+          </span>
+        ) : (
         <span
           key={i}
           style={{
@@ -43,8 +59,21 @@ export function Confetti({ pieces = 44 }: { pieces?: number }) {
             ['--drift' as string]: `${b.drift}px`,
           }}
         />
-      ))}
+        ),
+      )}
     </div>
+  );
+}
+
+/** Decorative twinkling sparkles (aria-hidden). */
+export function Sparkles({ className }: { className?: string }) {
+  const star = 'M6,0 L7.2,4.8 L12,6 L7.2,7.2 L6,12 L4.8,7.2 L0,6 L4.8,4.8 Z';
+  return (
+    <svg aria-hidden="true" viewBox="0 0 60 40" className={className}>
+      <path d={star} fill={colors.pink[400]} className="sparkle" transform="translate(4 6)" />
+      <path d={star} fill={colors.blue[500]} className="sparkle" style={{ animationDelay: '0.8s' }} transform="translate(30 0) scale(0.7)" />
+      <path d={star} fill={colors.pink[600]} className="sparkle" style={{ animationDelay: '1.5s' }} transform="translate(44 22) scale(0.9)" />
+    </svg>
   );
 }
 

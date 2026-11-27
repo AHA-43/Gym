@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { CycleCard, EnergyCheckin, WaterCups } from '../components/health';
 import { Icon } from '../components/Icon';
 import { Stepper } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
@@ -11,7 +12,7 @@ import { useProgram, useSettings, useToday } from '../hooks/useApp';
 import { addDays, weekStartSunday } from '../logic/dates';
 import { stepsGoal } from '../logic/program';
 
-const BOOL_KEYS: Exclude<HabitKey, 'steps'>[] = ['training', 'protein', 'water', 'sleep'];
+const BOOL_KEYS: Exclude<HabitKey, 'steps'>[] = ['training', 'protein', 'sleep'];
 
 export default function Habits() {
   const today = useToday();
@@ -24,20 +25,32 @@ export default function Habits() {
     const sessions = await db.sessions.where('date').between(days[0]!, days[6]!, true, true).toArray();
     return { logs, sessions };
   }, [today]);
-  if (!data || !settings || !prog) return <Screen title="العادات"><Skeleton className="h-64" /></Screen>;
+  if (!data || !settings || !prog) return <Screen title="صحتي"><Skeleton className="h-64" /></Screen>;
 
   const goal = stepsGoal(prog.week, settings.stepsBase).goal;
   const map = new Map(data.logs.map((l) => [l.date, l]));
   const trainedOn = new Set(data.sessions.filter((s) => s.status === 'done').map((s) => s.date));
   const h: HabitLog = { ...(map.get(today) ?? { date: today }) };
   const value = (log: HabitLog | undefined, k: HabitKey, date: string): boolean =>
-    k === 'steps' ? (log?.steps ?? 0) >= 8000 : k === 'training' ? !!log?.training || trainedOn.has(date) : !!log?.[k];
+    k === 'steps'
+      ? (log?.steps ?? 0) >= 8000
+      : k === 'training'
+        ? !!log?.training || trainedOn.has(date)
+        : k === 'water'
+          ? !!log?.water || (log?.waterCups ?? 0) >= 8
+          : !!log?.[k];
   const set = (patch: Partial<HabitLog>) => void saveHabit({ ...h, ...patch });
   const doneToday = HABITS.filter((x) => value(h, x.key, today)).length;
 
   return (
-    <Screen title="العادات">
+    <Screen title="صحتي 💗">
       <Card>
+        <EnergyCheckin log={h} />
+      </Card>
+      <Card className="mt-3">
+        <WaterCups log={h} />
+      </Card>
+      <Card className="mt-3">
         <div className="flex items-center justify-between">
           <h2 className="text-heading">اليوم</h2>
           <p className="text-muted">
@@ -81,6 +94,10 @@ export default function Habits() {
           </p>
         )
       )}
+
+      <div className="mt-4">
+        <CycleCard today={today} enabled={!!settings.cycleTracking} />
+      </div>
 
       <SectionTitle>هالأسبوع</SectionTitle>
       <div className="overflow-x-auto rounded-xl bg-white p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">

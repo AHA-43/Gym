@@ -8,7 +8,7 @@
 export const colors = {
   navy: '#2E3A59', // primary text & primary button (11.3:1 on white)
   muted: '#56627C', // secondary text (6.1:1 on white, 5.1:1 on pink-100)
-  bg: '#F8FAFD',
+  bg: '#FFF7FA', // soft blush (feminine, calm)
   surface: '#FFFFFF',
   line: '#E3E8F0',
   blue: { 100: '#E3F0FB', 300: '#A9CDEE', 500: '#6EA8DC', ink: '#2A649A' },
@@ -30,8 +30,8 @@ export const typeScale = {
 export const radius = { sm: '12px', md: '16px', lg: '20px', xl: '24px' } as const;
 
 export const shadow = {
-  soft: '0 1px 2px rgba(46,58,89,.05), 0 4px 16px rgba(46,58,89,.06)',
-  lift: '0 2px 6px rgba(46,58,89,.08), 0 12px 32px rgba(46,58,89,.10)',
+  soft: '0 1px 2px rgba(168,57,92,.05), 0 6px 18px rgba(168,57,92,.08)',
+  lift: '0 2px 6px rgba(168,57,92,.10), 0 14px 34px rgba(168,57,92,.16)',
 } as const;
 
 export const motion = { fast: '150ms', base: '200ms', slow: '250ms', ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)' } as const;
