@@ -3,6 +3,7 @@ import type { IconName } from '../components/Icon';
 import { Screen } from '../components/TabBar';
 import { Card, RowLink, SectionTitle } from '../components/ui';
 import { DISCLAIMER } from '../data/guide';
+import { updateSettings } from '../db/repo';
 
 export const FOR_YOU_PAGES: readonly { slug: string; title: string; subtitle: string; icon: IconName }[] = [
   { slug: 'guide', title: 'كيف تستخدمين التطبيق', subtitle: 'الدليل خطوة بخطوة', icon: 'info' },
@@ -36,6 +37,7 @@ export default function More() {
         {FOR_YOU_PAGES.map((p) => (
           <RowLink key={p.slug} icon={p.icon} title={p.title} subtitle={p.subtitle} onClick={() => nav(`/more/info/${p.slug}`)} />
         ))}
+        <RowLink icon="star" title="الجولة السريعة" subtitle="شوفي جولة التطبيق مرة ثانية" onClick={() => void updateSettings({ tourSeen: false })} />
       </Card>
       <Card className="p-2">
         <RowLink icon="lift" title="كل التمارين والبدائل" subtitle="الشرح والأوزان والأهداف" onClick={() => nav('/more/exercises')} />

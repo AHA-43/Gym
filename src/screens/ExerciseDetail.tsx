@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router-dom';
-import { HowTo, VideoLink } from '../components/HowTo';
+import { HowTo, SetupGuideView, VideoLink } from '../components/HowTo';
 import { Illustration } from '../components/Illustration';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, RowLink, SectionTitle, cx } from '../components/ui';
@@ -70,6 +70,8 @@ export default function ExerciseDetail() {
           <p>{[ms.seat && `المقعد ${ms.seat}`, ms.pad && `الوسادة ${ms.pad}`, ms.note].filter(Boolean).join(' · ')}</p>
         </Card>
       )}
+      <SectionTitle>ضبط الجهاز والجلسة</SectionTitle>
+      <SetupGuideView ex={ex} />
       <SectionTitle>طريقة الأداء</SectionTitle>
       <Card>
         <HowTo ex={ex} />

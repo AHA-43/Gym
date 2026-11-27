@@ -4,6 +4,8 @@ import type { MachineSetting } from '../../db/schema';
 import { BottomSheet } from '../BottomSheet';
 import { useToast } from '../Toast';
 import { Button, SegmentedControl } from '../ui';
+import { SetupGuideView } from '../HowTo';
+import { findExercise } from '../../data/exercises';
 
 /** «إعدادات الجهاز»: seat height, pad position, note, optional photo — shown every time after. */
 export function MachineSettingsSheet({
@@ -20,6 +22,7 @@ export function MachineSettingsSheet({
   current: MachineSetting | undefined;
 }) {
   const toast = useToast();
+  const ex = findExercise(exerciseId);
   const [seat, setSeat] = useState('');
   const [pad, setPad] = useState('');
   const [note, setNote] = useState('');
@@ -70,7 +73,15 @@ export function MachineSettingsSheet({
         </Button>
       }
     >
-      <p className="mb-3 text-muted">{exerciseName} — اكتبي الأرقام اللي على الجهاز عشان ما تحتاجين تتذكرينها.</p>
+      <p className="mb-3 text-muted">{exerciseName} — اضبطي الجهاز على جسمك، وبعدها اكتبي الأرقام اللي على الجهاز عشان ما تحتاجين تتذكرينها.</p>
+      {ex && (
+        <details className="mb-3 rounded-xl bg-blue-100 p-3" open={!current}>
+          <summary className="min-h-tap cursor-pointer font-semibold text-blue-ink">كيف أضبطه على جسمي؟</summary>
+          <div className="mt-2">
+            <SetupGuideView ex={ex} compact />
+          </div>
+        </details>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <label className="block font-semibold">
           ارتفاع المقعد

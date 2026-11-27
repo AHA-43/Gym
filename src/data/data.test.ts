@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAYS, SATURDAY_ARMS } from './days';
 import { EXERCISES, findExercise, getExercise, videoUrl } from './exercises';
+import { SETUP } from './setup';
 
 describe('content integrity', () => {
   it('every template references a known exercise', () => {
@@ -38,5 +39,16 @@ describe('content integrity', () => {
   });
   it('getExercise throws on unknown id', () => {
     expect(() => getExercise('nope')).toThrow();
+  });
+});
+
+describe('setup guides', () => {
+  it('every exercise has a setup guide with a check', () => {
+    for (const e of EXERCISES) {
+      const g = SETUP[e.id];
+      expect(g, e.id).toBeDefined();
+      expect(g!.items.length).toBeGreaterThan(0);
+      expect(g!.check.length).toBeGreaterThan(5);
+    }
   });
 });

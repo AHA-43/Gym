@@ -20,6 +20,8 @@ export interface Settings {
   seenBadges?: string[];
   /** Opt-in private cycle awareness. */
   cycleTracking?: boolean;
+  /** First-time guided tour completed. */
+  tourSeen?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {

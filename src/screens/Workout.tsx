@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { BottomSheet } from '../components/BottomSheet';
-import { Caution, HowTo } from '../components/HowTo';
+import { Caution, HowTo, SetupGuideView, VideoLink } from '../components/HowTo';
 import { Icon, type IconName } from '../components/Icon';
 import { Illustration } from '../components/Illustration';
 import { Stepper } from '../components/Stepper';
@@ -92,7 +92,7 @@ function NavButton({ to, label }: { to: string; label: string }) {
   );
 }
 
-type SheetName = 'none' | 'machine' | 'busy' | 'pain' | 'order' | 'more' | 'howto' | 'confirm';
+type SheetName = 'none' | 'machine' | 'busy' | 'pain' | 'order' | 'more' | 'howto' | 'confirm' | 'zoom';
 
 function LiftView({ session, sets, block, settings }: { session: Session; sets: SetLog[]; block: LiftBlock; settings: Settings }) {
   const nav = useNavigate();
@@ -380,7 +380,17 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
 
       <main id="main" className="anim-screen mx-auto max-w-xl px-4 pb-48 pt-3" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} key={`${si}-${ex.id}`}>
         <div className="flex items-start gap-3">
-          <Illustration name={ex.illustration} title={`رسمة توضيحية: ${ex.nameAr}`} className="h-auto w-[38%] max-w-[144px] shrink-0 rounded-lg" />
+          <button
+            type="button"
+            onClick={() => setSheet('zoom')}
+            aria-label={`كبّري رسمة ${ex.nameAr} وشوفي ضبط الجهاز`}
+            className="pressable relative w-[38%] max-w-[144px] shrink-0 rounded-lg"
+          >
+            <Illustration name={ex.illustration} className="h-auto w-full rounded-lg" />
+            <span className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-blue-ink shadow-soft" aria-hidden="true">
+              <Icon name="plus" size={14} />
+            </span>
+          </button>
           <div className="min-w-0 flex-1">
             <h1 className="text-title">{ex.nameAr}</h1>
             {settings.showEnglish && (
@@ -511,6 +521,11 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         )}
 
         <div className="mt-4">
+          <Disclosure key={`setup-${ex.id}-${pastSessions < 1}`} title="ضبط الجهاز والجلسة" icon="settings" defaultOpen={pastSessions < 1}>
+            <SetupGuideView ex={ex} />
+          </Disclosure>
+        </div>
+        <div className="mt-3">
           <Disclosure key={`${ex.id}-${pastSessions < 2}`} title="طريقة الأداء" icon="list" defaultOpen={pastSessions < 2}>
             <HowTo ex={ex} />
           </Disclosure>
@@ -635,6 +650,15 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         onEnd={() => void endSession()}
         onHowTo={() => setSheet('howto')}
       />
+      <BottomSheet open={sheet === 'zoom'} onClose={() => setSheet('none')} title={ex.nameAr}>
+        <Illustration name={ex.illustration} title={`رسمة توضيحية: ${ex.nameAr}`} className="w-full rounded-xl" />
+        <p className="mt-2 text-center text-caption text-muted">السهم الوردي يوضح اتجاه الحركة</p>
+        <div className="my-3 flex justify-center">
+          <VideoLink ex={ex} />
+        </div>
+        <h3 className="mb-2 text-heading">ضبط الجهاز والجلسة</h3>
+        <SetupGuideView ex={ex} />
+      </BottomSheet>
       <BottomSheet open={sheet === 'howto'} onClose={() => setSheet('none')} title={ex.nameAr}>
         <HowTo ex={ex} />
       </BottomSheet>
@@ -696,6 +720,7 @@ function LearnCard({ onSettings, hasSettings }: { onSettings: () => void; hasSet
           <StepNum n={1} />
           <div className="flex-1">
             <p className="font-semibold">اضبطي المقعد والوسادة</p>
+            <p className="text-caption text-muted">شوفي «ضبط الجهاز والجلسة» تحت — يقولك وين الكتف والركبة والمقعد.</p>
             <Button variant={hasSettings ? 'ghost' : 'secondary'} className="mt-1" icon={hasSettings ? 'check' : 'settings'} onClick={onSettings}>
               {hasSettings ? 'انحفظت الإعدادات' : 'احفظي إعدادات الجهاز'}
             </Button>

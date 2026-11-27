@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { logSet, passLearn, setup, skipRest, startWorkout } from './helpers';
+import { logSet, passLearn, setup, skipRest, skipTour, startWorkout } from './helpers';
 
 test('first run: onboarding in ≤ 4 screens, RTL Arabic, privacy sentence', async ({ page }) => {
   await page.goto('/?date=2026-11-27');
@@ -12,6 +12,12 @@ test('first run: onboarding in ≤ 4 screens, RTL Arabic, privacy sentence', asy
   await page.getByRole('button', { name: 'التالي' }).click();
   await expect(page.getByText('كل اللي تسجلينه يبقى في جوالك')).toBeVisible();
   await page.getByRole('button', { name: 'تمام، يلا!' }).click();
+  // First-time guided tour, then Today.
+  const tour = page.getByRole('dialog', { name: 'جولة سريعة في التطبيق' });
+  await expect(tour.getByRole('heading', { name: 'هلا اسما 💗' })).toBeVisible();
+  for (let i = 0; i < 6; i++) await tour.getByRole('button', { name: /وريني|التالي/ }).click();
+  await tour.getByRole('button', { name: 'يلا نبدأ! 💪' }).click();
+  await expect(tour).toHaveCount(0);
   await expect(page.getByText('البرنامج يبدأ بعد 2 أيام')).toBeVisible();
 });
 
@@ -201,6 +207,7 @@ test('motivation: personal greeting, summary celebration and first achievement',
   await page.getByLabel(/وش نسميك/).fill('أسماء');
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByRole('button', { name: 'تخطي' }).click();
+  await skipTour(page);
   await expect(page.getByRole('heading', { level: 1, name: /يا أسماء/ })).toBeVisible();
   await page.getByRole('button', { name: 'ابدئي التمرين' }).click();
   await page.getByRole('button', { name: 'خلصت الجولة الخفيفة' }).click();
@@ -213,4 +220,15 @@ test('motivation: personal greeting, summary celebration and first achievement',
   await expect(page.getByText('أول خطوة').first()).toBeVisible();
   await page.goto('/progress?tab=badges');
   await expect(page.getByText('حققتيها 🎉')).toBeVisible();
+});
+
+test('setup guide: where the seat, shoulders and knees go — in workout and the zoomed illustration', async ({ page }) => {
+  await setup(page);
+  await startWorkout(page);
+  await expect(page.getByText('علامة إنه مضبوط:').first()).toBeVisible();
+  await expect(page.getByText(/حافته تحت لوحي الكتف/).first()).toBeVisible();
+  await page.getByRole('button', { name: /كبّري رسمة/ }).click();
+  await expect(page.getByRole('dialog').getByText('ضبط الجهاز والجلسة')).toBeVisible();
+  await page.goto('/more/exercises/pec-deck');
+  await expect(page.getByText(/الكتف بمحاذاة محور الجهاز/)).toBeVisible();
 });

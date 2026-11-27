@@ -9,6 +9,7 @@ export async function setup(page: Page, date = '2026-11-29', startDate = '2026-1
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByLabel('تاريخ البداية').fill(startDate);
   await page.getByRole('button', { name: 'تخطي' }).click();
+  await skipTour(page);
   // The tab bar only renders once the "onboarded" flag is stored.
   await expect(page.getByRole('navigation', { name: 'التنقل الرئيسي' })).toBeVisible();
 }
@@ -35,4 +36,12 @@ export async function skipRest(page: Page) {
 export async function expectNoOverflow(page: Page) {
   const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   expect(sw).toBeLessThanOrEqual(iw + 1);
+}
+
+/** First-time tour appears once after onboarding. */
+export async function skipTour(page: Page) {
+  const tour = page.getByRole('dialog', { name: 'جولة سريعة في التطبيق' });
+  await tour.getByRole('button', { name: 'تخطي الجولة' }).click();
+  // Gone only once "tourSeen" is stored (live query), so later navigations can't race it.
+  await expect(tour).toHaveCount(0);
 }

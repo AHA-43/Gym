@@ -1,9 +1,11 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { WelcomeSplash } from './components/WelcomeSplash';
+import { ensureSettings, requestPersistence } from './db/repo';
+import { Tour } from './components/Tour';
+import { updateSettings } from './db/repo';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
 import { Skeleton } from './components/ui';
-import { ensureSettings, requestPersistence } from './db/repo';
 import { useSettings } from './hooks/useApp';
 import { Today } from './screens/Today';
 
@@ -74,7 +76,9 @@ export function App() {
   if (settings === null) return <Loading />;
 
   const hideTabs = FULLSCREEN.some((p) => loc.pathname.startsWith(p));
+  const inSession = loc.pathname.startsWith('/workout') || loc.pathname.startsWith('/cardio');
   const showWelcome = welcome && !alreadyWelcomed() && settings.onboarded && !free && !loc.pathname.startsWith('/workout') && !loc.pathname.startsWith('/cardio');
+  const showTour = settings.onboarded && !settings.tourSeen && !showWelcome && !free && !inSession;
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-white focus:p-3">
@@ -102,6 +106,7 @@ export function App() {
       </Suspense>
       {!hideTabs && <TabBar />}
       {showWelcome && <WelcomeSplash settings={settings} onClose={closeWelcome} />}
+      {showTour && <Tour name={settings.name?.trim() || 'اسما'} onDone={() => void updateSettings({ tourSeen: true })} />}
     </>
   );
 }
