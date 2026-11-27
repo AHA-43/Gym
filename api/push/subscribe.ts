@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { validRecordInput, type ReminderRecord } from '../../src/shared/reminders.js';
+import { validRecordInput, type ReminderRecord } from '../_lib/reminders.js';
 import { idFor, loadRecord, readJson, saveRecord } from '../_lib/store.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

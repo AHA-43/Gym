@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { dayKind, daySeed, isDue, localNow, reminderMessage } from '../../src/shared/reminders.js';
+import { dayKind, daySeed, isDue, localNow, reminderMessage } from '../_lib/reminders.js';
 import { allRecords, configurePush, deleteRecord, saveRecord, sendPush } from '../_lib/store.js';
 
 /** Runs every hour (Vercel Cron). Sends each due daily reminder once. */

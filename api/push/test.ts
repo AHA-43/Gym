@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { dayKind, localNow, reminderMessage } from '../../src/shared/reminders.js';
+import { dayKind, localNow, reminderMessage } from '../_lib/reminders.js';
 import { configurePush, deleteRecord, idFor, loadRecord, readJson, sendPush } from '../_lib/store.js';
 
 /** Sends one reminder right now so she can see how it looks. */

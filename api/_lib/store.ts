@@ -1,7 +1,7 @@
 import { del, get, list, put } from '@vercel/blob';
 import { createHash } from 'node:crypto';
 import webpush from 'web-push';
-import type { ReminderRecord } from '../../src/shared/reminders.js';
+import type { ReminderRecord } from './reminders.js';
 
 /** Private Vercel Blob: one JSON file per subscription. Holds no workout data. */
 const PREFIX = 'reminders/';
