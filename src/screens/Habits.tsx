@@ -65,7 +65,7 @@ export default function Habits() {
       </Card>
 
       <SectionTitle>هالأسبوع</SectionTitle>
-      <Card className="overflow-x-auto p-3">
+      <div className="overflow-x-auto rounded-xl bg-white p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">
         <table className="w-full border-separate border-spacing-y-1 text-center">
           <caption className="sr-only">عاداتك هالأسبوع</caption>
           <thead>
@@ -108,7 +108,7 @@ export default function Habits() {
             ))}
           </tbody>
         </table>
-      </Card>
+      </div>
       <p className="mt-3 text-center text-muted">فاتك يوم؟ عادي، نكمل اليوم. الاستمرار أهم من الكمال.</p>
     </Screen>
   );

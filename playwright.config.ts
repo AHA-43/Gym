@@ -12,6 +12,7 @@ export default defineConfig({
     isMobile: true,
     hasTouch: true,
     trace: 'off',
+    reducedMotion: 'reduce',
   },
   projects: [
     { name: 'iphone-390x844', use: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 } },

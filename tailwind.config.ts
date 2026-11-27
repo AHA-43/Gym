@@ -10,7 +10,7 @@ export default {
       white: '#FFFFFF',
       ...colors,
     },
-    fontFamily: { sans: ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'] },
+    fontFamily: { sans: ['"Thmanyah Sans"', 'system-ui', 'sans-serif'] },
     extend: {
       fontSize: typeScale as unknown as Record<string, [string, Record<string, string>]>,
       borderRadius: radius,

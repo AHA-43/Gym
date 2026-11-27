@@ -9,7 +9,8 @@ export async function setup(page: Page, date = '2026-11-29', startDate = '2026-1
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByLabel('تاريخ البداية').fill(startDate);
   await page.getByRole('button', { name: 'تخطي' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // The tab bar only renders once the "onboarded" flag is stored.
+  await expect(page.getByRole('navigation', { name: 'التنقل الرئيسي' })).toBeVisible();
 }
 
 export async function startWorkout(page: Page) {

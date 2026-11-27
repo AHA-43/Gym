@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const font = readFileSync(resolve('node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2')).toString('base64');
+const font = readFileSync(resolve('src/assets/fonts/thmanyahsans-Bold.woff2')).toString('base64');
 const css = `@font-face{font-family:P;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:700}
 *{margin:0}body{font-family:P}`;
 const mark = (s) => `<svg viewBox="0 0 64 64" width="${s}" height="${s}"><path d="M14 40h36M20 32v16M44 32v16M14 36v8M50 36v8" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="20" r="7" fill="#2E3A59"/></svg>`;

@@ -1,356 +1,608 @@
 import { useId, type ReactNode } from 'react';
 import type { IllustrationKey } from '../data/types';
 import { colors } from '../styles/tokens';
+import {
+  Arrow,
+  C,
+  Cable,
+  FrontFigure,
+  Grip,
+  Pad,
+  Pulley,
+  Roller,
+  Shadow,
+  SideFigure,
+  Stack,
+  Tube,
+  add,
+  dir,
+  fk,
+  frontJoints,
+  p,
+  type FrontPose,
+  type SidePose,
+} from './figure';
 
 /**
- * One consistent illustration style for every exercise and alternative:
- * navy stick figure · blue machine · pink weights · soft blue→pink tile.
- * Side views in a 160×100 box; floor at y = 88.
+ * Realistic-leaning exercise illustrations: a proportioned woman figure on
+ * detailed machines (frame, upholstery, weight stack with pin, pulleys,
+ * cables) and a pink arrow showing the movement. One style for all.
  */
-const N = colors.navy;
-const B = colors.blue[500];
-const BL = colors.blue[300];
-const PK = colors.pink[400];
+type Scene = (m: string) => ReactNode;
 
-const Body = ({ d }: { d: string }) => <path d={d} fill="none" stroke={N} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />;
-const Head = ({ x, y }: { x: number; y: number }) => <circle cx={x} cy={y} r={6.5} fill={N} />;
-const Bar = ({ d, w = 5 }: { d: string; w?: number }) => <path d={d} fill="none" stroke={B} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
-const Cable = ({ d }: { d: string }) => <path d={d} fill="none" stroke={B} strokeWidth={1.8} strokeDasharray="0" />;
-const Box = ({ x, y, w, h, r = 3, fill = B }: { x: number; y: number; w: number; h: number; r?: number; fill?: string }) => (
-  <rect x={x} y={y} width={w} height={h} rx={r} fill={fill} />
-);
-const Pad = ({ x, y, w = 12, h = 8 }: { x: number; y: number; w?: number; h?: number }) => <rect x={x} y={y} width={w} height={h} rx={4} fill={PK} />;
-/** Pink weight stack with plates. */
-const Stack = ({ x = 138, y = 50, h = 36 }: { x?: number; y?: number; h?: number }) => (
+/* Reusable seated pose (facing right). */
+const seated = (o: Partial<SidePose> & Pick<SidePose, 'arm'>): SidePose => ({
+  hip: p(56, 70),
+  torso: -90,
+  face: 1,
+  leg: { thigh: 0, shin: 90 },
+  ...o,
+});
+
+const SeatWithBack = ({ x = 44, back = true }: { x?: number; back?: boolean }) => (
   <g>
-    <rect x={x} y={y} width={14} height={h} rx={2} fill={PK} />
-    {Array.from({ length: Math.floor(h / 6) - 1 }, (_, i) => (
-      <line key={i} x1={x} x2={x + 14} y1={y + 6 * (i + 1)} y2={y + 6 * (i + 1)} stroke="#fff" strokeWidth={1.2} />
-    ))}
-  </g>
-);
-const Post = ({ x = 128, y = 10, h = 78 }: { x?: number; y?: number; h?: number }) => <Box x={x} y={y} w={7} h={h} r={2} fill={B} />;
-const Seat = ({ x, y, w = 26 }: { x: number; y: number; w?: number }) => (
-  <g>
-    <Box x={x} y={y} w={w} h={7} />
-    <Bar d={`M${x + w / 2},${y + 7} V88`} w={4} />
+    <Tube d={`M${x + 12},77 V88 M${x + 2},88 H${x + 22}`} />
+    <Pad x={x} y={72.5} w={26} h={4.6} />
+    {back && <Pad x={x - 1} y={37} w={5.6} h={35} />}
   </g>
 );
 
-const DRAW: Record<IllustrationKey, ReactNode> = {
-  'hip-thrust': (
-    <>
-      <Box x={18} y={50} w={26} h={8} />
-      <Bar d="M24,58 V88 M38,58 V88" w={4} />
-      <Post />
-      <Stack />
-      <Bar d="M84,44 L128,30" />
-      <Pad x={74} y={42} w={16} h={9} />
-      <Head x={30} y={44} />
-      <Body d="M40,52 L82,54 L104,56 L104,86" />
-      <Body d="M44,53 L58,64" />
-    </>
-  ),
-  'leg-curl': (
-    <>
-      <Box x={18} y={58} w={98} h={8} />
-      <Bar d="M26,66 V88 M108,66 V88" w={4} />
-      <Post />
-      <Stack />
-      <Bar d="M116,40 L128,30" />
-      <Pad x={112} y={32} w={10} h={12} />
-      <Head x={26} y={50} />
-      <Body d="M34,54 L80,54 L106,54 L114,38" />
-      <Body d="M38,56 L44,66" />
-    </>
-  ),
-  'lat-pulldown': (
-    <>
-      <Seat x={58} y={72} />
-      <Box x={84} y={60} w={14} h={6} fill={PK} />
-      <Post x={126} y={6} h={82} />
-      <Stack />
-      <Bar d="M40,18 H100" w={4} />
-      <Cable d="M70,18 V8 H128" />
-      <Head x={68} y={34} />
-      <Body d="M68,42 L68,70 L92,70 L92,86" />
-      <Body d="M68,46 L54,32 L52,19 M68,46 L84,32 L88,19" />
-    </>
-  ),
-  'chest-press': (
-    <>
-      <Box x={46} y={36} w={8} h={40} />
-      <Seat x={52} y={74} w={24} />
-      <Post x={118} />
-      <Stack x={130} />
-      <Bar d="M94,40 V58 M94,48 L118,38" />
-      <Head x={62} y={36} />
-      <Body d="M62,44 L62,72 L84,72 L84,86" />
-      <Body d="M62,48 L78,52 L92,48" />
-    </>
-  ),
-  'triceps-pushdown': (
-    <>
-      <Post x={104} y={6} h={82} />
-      <Stack x={116} />
-      <Box x={98} y={8} w={12} h={8} r={4} fill={BL} />
-      <Cable d="M100,14 L88,56" />
-      <Head x={68} y={20} />
-      <Body d="M68,28 L68,58 L62,88 M68,58 L74,88" />
-      <Body d="M68,32 L72,48 L88,58" />
-    </>
-  ),
-  'seated-cable-row': (
-    <>
-      <Box x={40} y={76} w={70} h={7} />
-      <Box x={108} y={62} w={6} h={22} />
-      <Post x={124} y={40} h={48} />
-      <Stack x={136} y={52} h={34} />
-      <Cable d="M76,60 L124,72" />
-      <Head x={60} y={38} />
-      <Body d="M58,46 L56,74 L84,66 L106,74" />
-      <Body d="M58,50 L46,58 L76,60" />
-    </>
-  ),
-  'shoulder-press': (
-    <>
-      <Box x={46} y={34} w={8} h={42} />
-      <Seat x={52} y={74} w={24} />
-      <Post x={118} />
-      <Stack x={130} />
-      <Bar d="M70,20 H84 M84,20 L118,30" />
-      <Head x={62} y={36} />
-      <Body d="M62,44 L62,72 L84,72 L84,86" />
-      <Body d="M62,48 L76,42 L76,22" />
-    </>
-  ),
-  'lateral-raise': (
-    <>
-      <Seat x={67} y={72} />
-      <Box x={76} y={36} w={8} h={36} fill={BL} />
-      <Post x={130} y={20} h={68} />
-      <Stack x={142} y={52} h={34} />
-      <Head x={80} y={24} />
-      <Body d="M80,32 L80,70 M80,38 L54,40 M80,38 L106,40" />
-      <Pad x={52} y={30} w={14} h={8} />
-      <Pad x={94} y={30} w={14} h={8} />
-      <Body d="M72,72 L72,86 M88,72 L88,86" />
-    </>
-  ),
-  'biceps-curl': (
-    <>
-      <Seat x={48} y={74} />
-      <path d="M70,52 L98,62 L98,70 L70,60 Z" fill={B} />
-      <Post x={124} />
-      <Stack x={136} />
-      <Bar d="M90,32 L124,40" />
-      <Head x={58} y={32} />
-      <Body d="M58,40 L60,72 L82,72 L82,86" />
-      <Body d="M60,46 L88,56 L88,34" />
-    </>
-  ),
-  'leg-press': (
-    <>
-      <path d="M30,82 L60,82 L46,50 L34,56 Z" fill={B} />
-      <Bar d="M60,82 L136,30" w={4} />
-      <Box x={98} y={22} w={8} h={34} r={2} fill={B} />
-      <Stack x={140} y={50} h={36} />
-      <Head x={36} y={42} />
-      <Body d="M40,50 L54,76 L80,52 L98,40" />
-      <Body d="M44,58 L58,66" />
-    </>
-  ),
-  'hip-abduction': (
-    <>
-      <Box x={56} y={64} w={48} h={7} />
-      <Bar d="M80,71 V88" w={4} />
-      <Box x={76} y={28} w={8} h={36} fill={BL} />
-      <Head x={80} y={18} />
-      <Body d="M80,26 L80,62 M78,64 L54,68 L50,86 M82,64 L106,68 L110,86" />
-      <Body d="M80,34 L68,52 M80,34 L92,52" />
-      <Pad x={40} y={62} w={10} h={12} />
-      <Pad x={110} y={62} w={10} h={12} />
-      <Stack x={140} y={50} h={36} />
-    </>
-  ),
-  'close-grip-pulldown': (
-    <>
-      <Seat x={58} y={72} />
-      <Box x={84} y={60} w={14} h={6} fill={PK} />
-      <Post x={126} y={6} h={82} />
-      <Stack />
-      <path d="M64,24 L70,16 L76,24" fill="none" stroke={B} strokeWidth={4} strokeLinejoin="round" />
-      <Cable d="M70,16 V8 H128" />
-      <Head x={68} y={36} />
-      <Body d="M68,44 L68,70 L92,70 L92,86" />
-      <Body d="M68,48 L62,36 L66,25 M68,48 L76,36 L74,25" />
-    </>
-  ),
-  'ab-crunch': (
-    <>
-      <Seat x={48} y={74} />
-      <Box x={40} y={40} w={8} h={36} />
-      <Post x={124} />
-      <Stack x={136} />
-      <Bar d="M84,40 L124,30" />
-      <Head x={84} y={42} />
-      <Body d="M60,72 Q66,52 78,48 M60,72 L82,72 L82,86" />
-      <Body d="M76,50 L84,52" />
-      <Pad x={78} y={74} w={12} h={6} />
-    </>
-  ),
-  'pallof-press': (
-    <>
-      <Post x={128} y={20} h={68} />
-      <Stack x={140} y={52} h={34} />
-      <Cable d="M96,44 L128,44" />
-      <Box x={124} y={40} w={8} h={8} r={4} fill={BL} />
-      <Head x={58} y={20} />
-      <Body d="M58,28 L58,58 L50,88 M58,58 L66,88" />
-      <Body d="M58,36 L78,44 L96,44" />
-    </>
-  ),
-  'high-foot-leg-press': (
-    <>
-      <path d="M30,82 L60,82 L46,50 L34,56 Z" fill={B} />
-      <Bar d="M60,82 L136,30" w={4} />
-      <Box x={96} y={14} w={8} h={36} r={2} fill={B} />
-      <Stack x={140} y={50} h={36} />
-      <Head x={36} y={42} />
-      <Body d="M40,50 L54,76 L76,46 L96,22" />
-      <Body d="M44,58 L58,66" />
-    </>
-  ),
-  'leg-curl-other': (
-    <>
-      <Seat x={44} y={70} w={34} />
-      <Box x={40} y={36} w={8} h={36} />
-      <Bar d="M74,58 H110" w={4} />
-      <Pad x={100} y={70} w={10} h={10} />
-      <Post x={124} />
-      <Stack x={136} />
-      <Head x={54} y={34} />
-      <Body d="M54,42 L56,68 L90,68 L102,84" />
-      <Body d="M56,48 L70,58" />
-    </>
-  ),
-  'seated-row-machine': (
-    <>
-      <Seat x={40} y={72} />
-      <Box x={86} y={38} w={8} h={30} />
-      <Post x={124} />
-      <Stack x={136} />
-      <Bar d="M100,48 L124,40" />
-      <Head x={72} y={34} />
-      <Body d="M70,42 L54,70 L76,72 L76,86" />
-      <Body d="M70,48 L62,54 L98,50" />
-    </>
-  ),
-  'pec-deck': (
-    <>
-      <Seat x={67} y={72} />
-      <Box x={76} y={30} w={8} h={42} fill={BL} />
-      <Post x={130} y={20} h={68} />
-      <Stack x={142} y={52} h={34} />
-      <Head x={80} y={20} />
-      <Body d="M80,28 L80,70 M80,36 L62,40 L68,24 M80,36 L98,40 L92,24" />
-      <Pad x={56} y={20} w={10} h={16} />
-      <Pad x={94} y={20} w={10} h={16} />
-      <Body d="M72,72 L72,86 M88,72 L88,86" />
-    </>
-  ),
-  'seated-dip': (
-    <>
-      <Box x={46} y={36} w={8} h={40} />
-      <Seat x={52} y={74} w={24} />
-      <Post x={118} />
-      <Stack x={130} />
-      <Bar d="M70,72 H82 M82,72 L118,50" />
-      <Head x={62} y={34} />
-      <Body d="M62,42 L62,72 L88,72 L88,86" />
-      <Body d="M62,46 L66,58 L72,72" />
-    </>
-  ),
-  'cable-lateral-raise': (
-    <>
-      <Post x={118} y={30} h={58} />
-      <Stack x={130} y={54} h={32} />
-      <Box x={114} y={78} w={10} h={8} r={4} fill={BL} />
-      <Cable d="M116,82 L100,36" />
-      <Head x={72} y={20} />
-      <Body d="M72,28 L72,58 L64,88 M72,58 L80,88" />
-      <Body d="M72,34 L100,36 M72,34 L66,54" />
-    </>
-  ),
-  'cable-curl': (
-    <>
-      <Post x={118} y={30} h={58} />
-      <Stack x={130} y={54} h={32} />
-      <Box x={114} y={78} w={10} h={8} r={4} fill={BL} />
-      <Cable d="M116,82 L88,36" />
-      <Head x={64} y={20} />
-      <Body d="M64,28 L64,58 L56,88 M64,58 L72,88" />
-      <Body d="M64,34 L68,52 L86,36" />
-      <Bar d="M82,32 L92,40" w={4} />
-    </>
-  ),
-  'leg-extension': (
-    <>
-      <Seat x={44} y={70} w={30} />
-      <Box x={40} y={36} w={8} h={36} />
-      <Pad x={98} y={56} w={10} h={10} />
-      <Bar d="M74,74 L102,64" w={4} />
-      <Post x={124} />
-      <Stack x={136} />
-      <Head x={54} y={34} />
-      <Body d="M54,42 L56,68 L76,68 L104,62" />
-      <Body d="M56,48 L68,58" />
-    </>
-  ),
-  'cable-hip-abduction': (
-    <>
-      <Post x={20} y={30} h={58} />
-      <Stack x={6} y={54} h={32} />
-      <Box x={24} y={78} w={10} h={8} r={4} fill={BL} />
-      <Cable d="M30,84 L98,82" />
-      <Head x={72} y={18} />
-      <Body d="M72,26 L72,56 L68,88 M72,56 L98,82" />
-      <Body d="M72,32 L60,50 M72,32 L50,40" />
-      <Box x={42} y={34} w={6} h={54} r={2} fill={B} />
-    </>
-  ),
-  treadmill: (
-    <>
-      <path d="M30,86 L120,74 L122,80 L32,92 Z" fill={B} />
-      <Bar d="M112,74 L118,34 L100,34" w={4} />
-      <Head x={72} y={20} />
-      <Body d="M72,28 L74,54 L62,80 M74,54 L88,62 L90,76" />
-      <Body d="M72,34 L84,44 L98,38 M72,34 L62,46" />
-    </>
-  ),
-  elliptical: (
-    <>
-      <path d="M36,86 H120" stroke={B} strokeWidth={6} strokeLinecap="round" />
-      <circle cx={112} cy={74} r={10} fill="none" stroke={B} strokeWidth={4} />
-      <Bar d="M100,24 L106,70 M90,22 L100,24" w={4} />
-      <Box x={52} y={72} w={18} h={5} fill={PK} />
-      <Box x={82} y={66} w={18} h={5} fill={PK} />
-      <Head x={72} y={18} />
-      <Body d="M72,26 L72,52 L62,70 M72,52 L88,64" />
-      <Body d="M72,32 L86,38 L92,24" />
-    </>
-  ),
-  bike: (
-    <>
-      <circle cx={110} cy={72} r={12} fill="none" stroke={B} strokeWidth={4} />
-      <Bar d="M56,86 H116 M70,86 L74,50 M74,50 L112,60 M108,40 L112,60 M100,40 H114" w={4} />
-      <Box x={62} y={46} w={20} h={6} fill={PK} />
-      <Head x={84} y={18} />
-      <Body d="M82,26 L72,48 L94,58 L92,76" />
-      <Body d="M80,30 L98,38 L106,40" />
-    </>
-  ),
+const SCENES: Record<IllustrationKey, Scene> = {
+  'hip-thrust': (m) => {
+    const pose: SidePose = { hip: p(72, 68.5), torso: 180, head: 176, face: 1, arm: { upper: 4, fore: -32 }, leg: { thigh: 0, shin: 90 } };
+    return (
+      <>
+        <Shadow cx={80} w={96} />
+        <Tube d="M112,88 V26 H134 M100,88 H150" />
+        <Pulley c={p(131.5, 26)} />
+        <Stack x={124} y={42} h={44} />
+        <Tube d="M36,78 V88 M50,78 V88" />
+        <Pad x={30} y={73.5} w={24} h={5} />
+        <Tube d="M76,60 L112,36" w={3.6} />
+        <SideFigure pose={pose} front={<Pad x={64} y={58.5} w={16} h={5} r={2.4} />} />
+        <Arrow markerId={m} d="M72,52 V40" />
+      </>
+    );
+  },
+  'leg-curl': (m) => {
+    const pose: SidePose = { hip: p(80, 56), torso: 180, head: 186, face: -1, arm: { upper: 110, fore: 180 }, leg: { thigh: 0, shin: -55 } };
+    const j = fk(pose);
+    const roll = add(j.an, dir(-55 - 90), 4.6);
+    return (
+      <>
+        <Shadow cx={78} w={90} />
+        <Tube d="M118,88 V30 H134 M44,66 V88 M92,66 V88 M100,64 H118" />
+        <Pulley c={p(131.5, 30)} />
+        <Stack x={124} y={44} h={42} />
+        <Pad x={34} y={61.5} w={68} h={5} />
+        <Tube d={`M100,64 L${roll.x},${roll.y}`} w={3.4} />
+        <SideFigure pose={pose} front={<Roller c={roll} />} />
+        <Arrow markerId={m} d="M120,58 Q122,46 113,37" />
+      </>
+    );
+  },
+  'lat-pulldown': (m) => {
+    const pose = seated({ hip: p(60, 70), torso: -92, arm: { upper: -105, fore: -80 }, farArm: { upper: -78, fore: -92 } });
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={80} w={90} />
+        <Tube d="M100,88 V9 M50,9 H120 M90,88 H122" />
+        <Pulley c={p(58, 12)} />
+        <Pulley c={p(113.5, 12)} />
+        <Cable d="M58,15 V22 M58,9 H113.5 M113.5,15 V39" />
+        <Stack x={106} y={42} h={44} />
+        <SeatWithBack x={48} back={false} />
+        <Tube d="M86,62 H100" w={3.4} />
+        <Pad x={72} y={59.5} w={15} h={4.4} />
+        <SideFigure pose={pose} front={<Grip a={p(46, 24.5)} b={p(70, 20)} w={1.5} />} />
+        <Arrow markerId={m} d={`M${j.ha.x + 14},22 V38`} />
+      </>
+    );
+  },
+  'close-grip-pulldown': (m) => {
+    const pose = seated({ hip: p(60, 70), torso: -92, arm: { upper: -98, fore: -86 } });
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={80} w={90} />
+        <Tube d="M100,88 V9 M50,9 H120 M90,88 H122" />
+        <Pulley c={p(58, 12)} />
+        <Pulley c={p(113.5, 12)} />
+        <Cable d="M58,15 V18 M58,9 H113.5 M113.5,15 V39" />
+        <Stack x={106} y={42} h={44} />
+        <SeatWithBack x={48} back={false} />
+        <Tube d="M86,62 H100" w={3.4} />
+        <Pad x={72} y={59.5} w={15} h={4.4} />
+        <SideFigure
+          pose={pose}
+          front={<path d={`M${j.ha.x - 3.5},${j.ha.y + 1} L${j.ha.x},${j.ha.y - 5} L${j.ha.x + 3.5},${j.ha.y + 1}`} fill="none" stroke={C.pad} strokeWidth={2.2} strokeLinejoin="round" />}
+        />
+        <Arrow markerId={m} d="M74,22 V38" />
+      </>
+    );
+  },
+  'chest-press': (m) => {
+    const pose = seated({ arm: { upper: 8, fore: -2 } });
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={82} w={92} />
+        <Tube d="M100,88 V18 H118 M92,88 H126" />
+        <Pulley c={p(115.5, 18)} />
+        <Stack x={108} y={42} h={44} />
+        <SeatWithBack />
+        <Tube d={`M${j.ha.x + 2},${j.ha.y - 2} L98,24`} w={3.4} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x + 1.5, j.ha.y - 6)} b={p(j.ha.x + 1.5, j.ha.y + 5)} />} />
+        <Arrow markerId={m} d="M84,62 H98" />
+      </>
+    );
+  },
+  'shoulder-press': (m) => {
+    const pose = seated({ arm: { upper: -50, fore: -95 } });
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={64} w={100} />
+        <Tube d="M38,88 V18 H20 M14,88 H44" />
+        <Pulley c={p(21.5, 18)} />
+        <Stack x={14} y={42} h={44} />
+        <SeatWithBack />
+        <Tube d={`M38,32 L${j.ha.x},${j.ha.y}`} w={3.4} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 4, j.ha.y)} b={p(j.ha.x + 4, j.ha.y)} />} />
+        <Arrow markerId={m} d="M78,36 V20" />
+      </>
+    );
+  },
+  'triceps-pushdown': (m) => {
+    const pose: SidePose = {
+      hip: p(64, 50.5),
+      torso: -84,
+      face: 1,
+      arm: { upper: 95, fore: 35 },
+      leg: { thigh: 92, shin: 90 },
+      farLeg: { thigh: 84, shin: 93 },
+    };
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={86} w={80} />
+        <Tube d="M98,88 V8 H113 M90,88 H122" />
+        <Pulley c={p(94.5, 11)} />
+        <Pulley c={p(109.5, 8)} />
+        <Stack x={102} y={42} h={44} />
+        <Cable d={`M94,13 L${j.ha.x + 1},${j.ha.y - 2}`} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 1, j.ha.y - 2)} b={p(j.ha.x + 2.5, j.ha.y + 2.5)} w={1.4} />} />
+        <Arrow markerId={m} d={`M${j.ha.x + 7},${j.ha.y - 8} Q${j.ha.x + 9},${j.ha.y + 2} ${j.ha.x + 4},${j.ha.y + 10}`} />
+      </>
+    );
+  },
+  'seated-cable-row': (m) => {
+    const pose: SidePose = {
+      hip: p(48, 72),
+      torso: -86,
+      face: 1,
+      arm: { upper: 135, fore: 10 },
+      leg: { thigh: -14, shin: 18 },
+    };
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={74} w={100} />
+        <Tube d="M30,80 V88 M60,80 V88 M100,88 V18 H118 M92,88 H124 M90,64 V86" />
+        <Pulley c={p(115.5, 18)} />
+        <Stack x={108} y={22} h={38} />
+        <Pad x={24} y={76} w={42} h={4.6} />
+        <Pad x={86} y={62} w={4.6} h={20} />
+        <Pulley c={p(96, 66)} />
+        <Cable d={`M${j.ha.x + 2},${j.ha.y} L96,66 H115.5 V60`} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x, j.ha.y - 3)} b={p(j.ha.x + 3, j.ha.y + 2)} />} />
+        <Arrow markerId={m} d="M74,54 H60" />
+      </>
+    );
+  },
+  'lateral-raise': (m) => {
+    const pose: FrontPose = {
+      cx: 80,
+      hipY: 66,
+      left: { upper: 182, fore: 125 },
+      right: { upper: -2, fore: 55 },
+      legL: { thigh: 100, shin: 92, thighLen: 6, shinLen: 15 },
+      legR: { thigh: 80, shin: 88, thighLen: 6, shinLen: 15 },
+    };
+    const j = frontJoints(pose);
+    return (
+      <>
+        <Shadow cx={80} w={60} />
+        <Tube d="M80,88 V22 H136 M70,88 H90 M128,88 H150" />
+        <Pulley c={p(135.5, 22)} />
+        <Stack x={128} y={42} h={44} />
+        <Pad x={66} y={66} w={28} h={5} />
+        <Pad x={72} y={36} w={16} h={30} />
+        <Tube d={`M${j.shL.x},${j.shL.y - 2} L${j.elL.x},${j.elL.y - 4} M${j.shR.x},${j.shR.y - 2} L${j.elR.x},${j.elR.y - 4}`} w={3.2} />
+        <FrontFigure
+          pose={pose}
+          front={
+            <>
+              <Pad x={j.elL.x - 3} y={j.elL.y - 7} w={7} h={8} />
+              <Pad x={j.elR.x - 4} y={j.elR.y - 7} w={7} h={8} />
+            </>
+          }
+        />
+        <Arrow markerId={m} d={`M${j.elL.x - 6},${j.elL.y + 10} Q${j.elL.x - 10},${j.elL.y + 2} ${j.elL.x - 8},${j.elL.y - 6}`} />
+      </>
+    );
+  },
+  'biceps-curl': (m) => {
+    const pose = seated({ hip: p(52, 70), torso: -82, arm: { upper: 35, fore: -75 } });
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={78} w={90} />
+        <Tube d="M104,88 V24 H120 M96,88 H128 M72,62 V88" />
+        <Pulley c={p(119.5, 24)} />
+        <Stack x={112} y={42} h={44} />
+        <SeatWithBack x={40} back={false} />
+        <Pad x={58} y={57} w={24} h={5} angle={35} />
+        <Tube d={`M${j.el.x + 2},${j.el.y + 3} L${j.ha.x + 2},${j.ha.y}`} w={3} />
+        <Cable d={`M${j.el.x + 3},${j.el.y + 3} H104`} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 2.5, j.ha.y - 1)} b={p(j.ha.x + 3, j.ha.y + 1.5)} />} />
+        <Arrow markerId={m} d={`M${j.ha.x + 12},${j.ha.y + 12} Q${j.ha.x + 14},${j.ha.y} ${j.ha.x + 6},${j.ha.y - 7}`} />
+      </>
+    );
+  },
+  'leg-press': (m) => legPress(m, { thigh: -40, shin: 5 }),
+  'high-foot-leg-press': (m) => legPress(m, { thigh: -50, shin: -14 }),
+  'hip-abduction': (m) => {
+    const pose: FrontPose = {
+      cx: 80,
+      hipY: 66,
+      left: { upper: 100, fore: 95 },
+      right: { upper: 80, fore: 85 },
+      legL: { thigh: 148, shin: 96, thighLen: 14, shinLen: 14 },
+      legR: { thigh: 32, shin: 84, thighLen: 14, shinLen: 14 },
+    };
+    const j = frontJoints(pose);
+    return (
+      <>
+        <Shadow cx={80} w={70} />
+        <Tube d="M80,80 V88 M64,88 H96 M128,88 H150 M135.5,22 V40" />
+        <Stack x={128} y={42} h={44} />
+        <Pad x={72} y={36} w={16} h={30} />
+        <Pad x={66} y={66} w={28} h={5} />
+        <Tube d={`M${j.knL.x - 6},${j.knL.y + 4} L80,78 L${j.knR.x + 6},${j.knR.y + 4}`} w={3.2} />
+        <Cable d="M80,79 H128" />
+        <FrontFigure
+          pose={pose}
+          front={
+            <>
+              <Pad x={j.knL.x - 8} y={j.knL.y - 6} w={5} h={11} />
+              <Pad x={j.knR.x + 3} y={j.knR.y - 6} w={5} h={11} />
+            </>
+          }
+        />
+        <Arrow markerId={m} d={`M${j.knL.x - 10},${j.knL.y - 9} H${j.knL.x - 19}`} />
+        <Arrow markerId={m} d={`M${j.knR.x + 10},${j.knR.y - 9} H${j.knR.x + 19}`} />
+      </>
+    );
+  },
+  'ab-crunch': (m) => {
+    const pose = seated({ hip: p(58, 70), torso: -55, head: -38, arm: { upper: -112, fore: 18 } });
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={64} w={100} />
+        <Tube d="M46,88 V22 H28 M20,88 H52" />
+        <Pulley c={p(29.5, 22)} />
+        <Stack x={22} y={42} h={44} />
+        <SeatWithBack x={46} back={false} />
+        <Tube d={`M46,32 L${j.ha.x},${j.ha.y}`} w={3.2} />
+        <Tube d="M80,88 V80" w={3} />
+        <Roller c={p(80, 80)} r={3} />
+        <SideFigure pose={pose} front={<Pad x={j.sh.x - 2} y={j.sh.y - 7} w={6} h={7} />} />
+        <Arrow markerId={m} d={`M${j.head.x + 9},${j.head.y - 4} Q${j.head.x + 15},${j.head.y + 6} ${j.head.x + 10},${j.head.y + 15}`} />
+      </>
+    );
+  },
+  'pallof-press': () => {
+    const pose: FrontPose = {
+      cx: 64,
+      hipY: 51,
+      left: { upper: 72, fore: -22 },
+      right: { upper: 108, fore: 202 },
+      legL: { thigh: 96, shin: 90 },
+      legR: { thigh: 84, shin: 90 },
+    };
+    return (
+      <>
+        <Shadow cx={86} w={100} />
+        <Tube d="M126,88 V10 M118,88 H154" />
+        <Stack x={134} y={44} h={42} />
+        <Pulley c={p(126, 40)} />
+        <FrontFigure pose={pose} front={<Grip a={p(61, 40)} b={p(68, 40)} />} />
+        <Cable d="M68,40 L123,40" />
+      </>
+    );
+  },
+  'leg-curl-other': (m) => {
+    const pose = seated({ hip: p(54, 68), torso: -96, arm: { upper: 82, fore: 12 }, leg: { thigh: 0, shin: 72 } });
+    const j = fk(pose);
+    const roll = add(j.an, dir(72 + 90), 4.2);
+    return (
+      <>
+        <Shadow cx={76} w={84} />
+        <Tube d="M100,88 V24 H116 M92,88 H124" />
+        <Pulley c={p(115.5, 24)} />
+        <Stack x={108} y={42} h={44} />
+        <Tube d="M55,75 V88 M45,88 H65" />
+        <Pad x={40} y={70.5} w={30} h={4.6} />
+        <Pad x={39} y={35} w={5.6} h={35} />
+        <Tube d={`M74,74 L${roll.x},${roll.y} M74,74 H100`} w={3} />
+        <SideFigure
+          pose={pose}
+          front={
+            <>
+              <Pad x={62} y={57.5} w={15} h={4.4} />
+              <Roller c={roll} r={3.2} />
+            </>
+          }
+        />
+        <Arrow markerId={m} d="M90,64 Q94,74 86,82" />
+      </>
+    );
+  },
+  'seated-row-machine': (m) => {
+    const pose = seated({ hip: p(50, 70), torso: -84, arm: { upper: 152, fore: -6 } });
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={78} w={90} />
+        <Tube d="M98,88 V22 H114 M90,88 H122 M62,52 H74 V88" />
+        <Pulley c={p(111.5, 22)} />
+        <Stack x={104} y={42} h={44} />
+        <SeatWithBack x={38} back={false} />
+        <Pad x={58.5} y={38} w={5.6} h={26} />
+        <Tube d={`M${j.ha.x + 2},${j.ha.y} L94,30`} w={3.2} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x + 1, j.ha.y - 5)} b={p(j.ha.x + 1, j.ha.y + 5)} />} />
+        <Arrow markerId={m} d="M84,40 H70" />
+      </>
+    );
+  },
+  'pec-deck': (m) => {
+    const pose: FrontPose = {
+      cx: 80,
+      hipY: 66,
+      left: { upper: 186, fore: -94 },
+      right: { upper: -6, fore: -86 },
+      legL: { thigh: 100, shin: 92, thighLen: 6, shinLen: 15 },
+      legR: { thigh: 80, shin: 88, thighLen: 6, shinLen: 15 },
+    };
+    const j = frontJoints(pose);
+    return (
+      <>
+        <Shadow cx={80} w={66} />
+        <Tube d="M80,88 V16 H136 M70,88 H90 M128,88 H150" />
+        <Pulley c={p(135.5, 16)} />
+        <Stack x={128} y={42} h={44} />
+        <Pad x={66} y={66} w={28} h={5} />
+        <Pad x={72} y={36} w={16} h={30} />
+        <Tube d={`M74,18 L${j.haL.x},${j.haL.y - 2} M86,18 L${j.haR.x},${j.haR.y - 2}`} w={3} />
+        <FrontFigure
+          pose={pose}
+          front={
+            <>
+              <Pad x={j.elL.x - 3.5} y={j.haL.y - 4} w={6} h={j.elL.y - j.haL.y + 8} />
+              <Pad x={j.elR.x - 2.5} y={j.haR.y - 4} w={6} h={j.elR.y - j.haR.y + 8} />
+            </>
+          }
+        />
+        <Arrow markerId={m} d={`M${j.elL.x - 10},${j.elL.y + 8} H${j.elL.x - 2}`} />
+        <Arrow markerId={m} d={`M${j.elR.x + 10},${j.elR.y + 8} H${j.elR.x + 2}`} />
+      </>
+    );
+  },
+  'seated-dip': (m) => {
+    const pose = seated({ arm: { upper: 100, fore: 84 } });
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={62} w={100} />
+        <Tube d="M36,88 V22 H20 M14,88 H44" />
+        <Pulley c={p(21.5, 22)} />
+        <Stack x={14} y={42} h={44} />
+        <SeatWithBack />
+        <Tube d={`M36,56 L${j.ha.x},${j.ha.y}`} w={3.2} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 4, j.ha.y + 0.5)} b={p(j.ha.x + 4, j.ha.y + 0.5)} />} />
+        <Arrow markerId={m} d="M66,56 V70" />
+      </>
+    );
+  },
+  'cable-lateral-raise': (m) => {
+    const pose: FrontPose = {
+      cx: 62,
+      hipY: 51,
+      left: { upper: 182, fore: 176 },
+      right: { upper: 70, fore: 110 },
+      legL: { thigh: 96, shin: 90 },
+      legR: { thigh: 84, shin: 90 },
+    };
+    const j = frontJoints(pose);
+    return (
+      <>
+        <Shadow cx={86} w={110} />
+        <Tube d="M120,88 V22 M112,88 H150" />
+        <Stack x={128} y={44} h={42} />
+        <Pulley c={p(116, 83)} />
+        <FrontFigure pose={pose} />
+        <Cable d={`M116,83 L${j.haL.x + 1},${j.haL.y + 1}`} />
+        <Arrow markerId={m} d={`M${j.haL.x + 2},${j.haL.y + 18} Q${j.haL.x - 4},${j.haL.y + 10} ${j.haL.x - 2},${j.haL.y + 3}`} />
+      </>
+    );
+  },
+  'cable-curl': (m) => {
+    const pose: SidePose = {
+      hip: p(62, 50.5),
+      torso: -88,
+      face: 1,
+      arm: { upper: 92, fore: -58 },
+      leg: { thigh: 93, shin: 90 },
+      farLeg: { thigh: 86, shin: 91 },
+    };
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={84} w={80} />
+        <Tube d="M106,88 V24 M98,88 H136" />
+        <Stack x={114} y={44} h={42} />
+        <Pulley c={p(102, 83)} />
+        <Cable d={`M102,83 L${j.ha.x + 1},${j.ha.y + 1}`} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 1.5, j.ha.y - 2)} b={p(j.ha.x + 1.5, j.ha.y + 2)} />} />
+        <Arrow markerId={m} d={`M${j.ha.x + 9},${j.ha.y + 14} Q${j.ha.x + 12},${j.ha.y + 4} ${j.ha.x + 5},${j.ha.y - 5}`} />
+      </>
+    );
+  },
+  'leg-extension': (m) => {
+    const pose = seated({ hip: p(54, 68), torso: -94, arm: { upper: 84, fore: 14 }, leg: { thigh: 0, shin: -6 } });
+    const j = fk(pose);
+    const roll = add(j.an, dir(-6 + 90), 4.2);
+    return (
+      <>
+        <Shadow cx={74} w={84} />
+        <Tube d="M102,88 V24 H118 M94,88 H126" />
+        <Pulley c={p(117.5, 24)} />
+        <Stack x={110} y={42} h={44} />
+        <Tube d="M55,75 V88 M45,88 H65" />
+        <Pad x={40} y={70.5} w={30} h={4.6} />
+        <Pad x={39} y={35} w={5.6} h={35} />
+        <Tube d={`M73,75 L${roll.x},${roll.y} M73,75 H102`} w={3} />
+        <SideFigure pose={pose} front={<Roller c={roll} r={3.2} />} />
+        <Arrow markerId={m} d={`M${j.kn.x + 10},${j.kn.y + 18} Q${j.an.x + 6},${j.an.y + 14} ${j.an.x + 4},${j.an.y + 4}`} />
+      </>
+    );
+  },
+  'cable-hip-abduction': (m) => {
+    const pose: FrontPose = {
+      cx: 72,
+      hipY: 51,
+      left: { upper: 160, fore: 180 },
+      right: { upper: 72, fore: 150 },
+      legL: { thigh: 92, shin: 90 },
+      legR: { thigh: 66, shin: 66 },
+    };
+    const j = frontJoints(pose);
+    return (
+      <>
+        <Shadow cx={60} w={100} />
+        <Tube d="M34,88 V20 M8,88 H40" />
+        <Stack x={12} y={44} h={42} />
+        <Pulley c={p(38, 84)} />
+        <Cable d={`M38,84 L${j.anR.x},${j.anR.y}`} />
+        <FrontFigure pose={pose} front={<rect x={j.anR.x - 3} y={j.anR.y - 3} width={6} height={3} rx={1} fill={C.pad} />} />
+        <Arrow markerId={m} d={`M${j.anR.x + 4},${j.anR.y - 10} Q${j.anR.x + 12},${j.anR.y - 9} ${j.anR.x + 15},${j.anR.y - 16}`} />
+      </>
+    );
+  },
+  treadmill: (m) => {
+    const pose: SidePose = {
+      hip: p(68, 46),
+      torso: -86,
+      face: 1,
+      arm: { upper: 70, fore: 10 },
+      farArm: { upper: 112, fore: 78 },
+      leg: { thigh: 70, shin: 102 },
+      farLeg: { thigh: 112, shin: 118 },
+    };
+    return (
+      <>
+        <Shadow cx={76} w={104} />
+        <path d="M26,84 L122,73 L124,79 L28,90 Z" fill={C.steelDark} />
+        <path d="M30,82.5 L118,72.5" stroke={C.pad} strokeWidth={3.4} strokeLinecap="round" />
+        <Tube d="M116,74 L120,30 H100" />
+        <Pad x={110} y={22} w={16} h={8} />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M92,62 L104,60" />
+      </>
+    );
+  },
+  elliptical: (m) => {
+    const pose: SidePose = {
+      hip: p(70, 45),
+      torso: -84,
+      face: 1,
+      arm: { upper: 38, fore: -42 },
+      farArm: { upper: 62, fore: -20 },
+      leg: { thigh: 76, shin: 104 },
+      farLeg: { thigh: 108, shin: 94 },
+    };
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={80} w={100} />
+        <Tube d="M30,86 H128" />
+        <circle cx={118} cy={74} r={10} fill={C.steel} stroke={C.steelDark} strokeWidth={1.4} />
+        <circle cx={118} cy={74} r={3} fill={C.steelDark} />
+        <Tube d={`M40,84 L${j.an.x},${j.an.y + 3} L118,74 M${j.ha.x},${j.ha.y} L104,56 L${j.an.x + 4},${j.an.y + 3} M112,70 L112,28`} w={3.4} />
+        <Pad x={106} y={22} w={14} h={7} />
+        <Pad x={j.an.x - 4} y={j.an.y + 2.5} w={14} h={2.6} r={1.2} />
+        <Pad x={j.fan.x - 4} y={j.fan.y + 2.5} w={14} h={2.6} r={1.2} />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M60,92 A14,5 0 1 1 86,90" />
+      </>
+    );
+  },
+  bike: (m) => {
+    const pose: SidePose = {
+      hip: p(60, 48),
+      torso: -58,
+      head: -52,
+      face: 1,
+      arm: { upper: -4, fore: 22 },
+      leg: { thigh: 36, shin: 100 },
+      farLeg: { thigh: 14, shin: 74 },
+    };
+    return (
+      <>
+        <Shadow cx={82} w={96} />
+        <circle cx={112} cy={72} r={11} fill={C.steel} stroke={C.steelDark} strokeWidth={1.4} />
+        <circle cx={112} cy={72} r={3} fill={C.steelDark} />
+        <Tube d="M40,86 H124 M64,54 L76,80 L108,64 L104,34 M96,32 H110 M76,80 L60,86" />
+        <circle cx={80} cy={74} r={5} fill="none" stroke={C.steelDark} strokeWidth={1.6} />
+        <Pad x={52} y={48.5} w={16} h={4.2} r={2} />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M90,82 A9,9 0 1 0 82,64" />
+      </>
+    );
+  },
 };
+
+function legPress(m: string, leg: { thigh: number; shin: number }) {
+  const pose: SidePose = {
+    hip: p(46, 74),
+    torso: -120,
+    face: 1,
+    arm: { upper: 62, fore: 18 },
+    leg: { thigh: leg.thigh, shin: leg.shin, foot: leg.shin - 88 },
+  };
+  const j = fk(pose);
+  const plateX = Math.max(j.an.x, j.toe.x) + 3;
+  return (
+    <>
+      <Shadow cx={80} w={104} />
+      <Tube d="M28,86 H134 M44,86 V80 M86,82 L140,40 M128,86 V50" />
+      <Pad x={38} y={77} w={20} h={4.6} angle={-10} />
+      <Pad x={26} y={61} w={28} h={5.6} angle={60} />
+      <g>
+        <circle cx={110} cy={58} r={9} fill={C.pin} opacity={0.85} />
+        <circle cx={110} cy={58} r={6} fill={colors.pink[600]} />
+        <circle cx={110} cy={58} r={1.6} fill={C.steelDark} />
+      </g>
+      <Tube d={`M${plateX + 2},${j.an.y - 4} L110,58`} w={3.4} />
+      <Pad x={plateX} y={j.an.y - 18} w={4.6} h={32} angle={-18} r={1.6} />
+      <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 1, j.ha.y - 2)} b={p(j.ha.x + 3, j.ha.y + 1)} />} />
+      <Arrow markerId={m} d={`M${plateX + 12},${j.an.y - 20} L${plateX + 24},${j.an.y - 30}`} />
+    </>
+  );
+}
 
 export function Illustration({
   name,
@@ -362,7 +614,8 @@ export function Illustration({
   /** If given, the SVG is announced; otherwise decorative. */
   title?: string;
 }) {
-  const gid = useId().replace(/:/g, '');
+  const uid = useId().replace(/:/g, '');
+  const marker = `m${uid}`;
   return (
     <svg
       viewBox="0 0 160 100"
@@ -373,14 +626,23 @@ export function Illustration({
       preserveAspectRatio="xMidYMid meet"
     >
       <defs>
-        <linearGradient id={`g${gid}`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`g${uid}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={colors.blue[100]} />
           <stop offset="100%" stopColor={colors.pink[100]} />
         </linearGradient>
+        <marker id={marker} viewBox="0 0 6 6" refX="3" refY="3" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse">
+          <path d="M0,0 L6,3 L0,6 Z" fill={C.arrow} />
+        </marker>
+        <clipPath id={`c${uid}`}>
+          <rect width="160" height="100" rx="14" />
+        </clipPath>
       </defs>
-      <rect width="160" height="100" rx="14" fill={`url(#g${gid})`} />
-      <line x1="8" x2="152" y1="88.5" y2="88.5" stroke={BL} strokeWidth={2} strokeLinecap="round" />
-      {DRAW[name]}
+      <rect width="160" height="100" rx="14" fill={`url(#g${uid})`} />
+      <g clipPath={`url(#c${uid})`}>
+        <rect x="0" y="88.5" width="160" height="11.5" fill="#FFFFFF" opacity={0.55} />
+        <line x1="0" x2="160" y1="88.5" y2="88.5" stroke={colors.blue[300]} strokeWidth={1} />
+        {SCENES[name](marker)}
+      </g>
     </svg>
   );
 }
