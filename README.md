@@ -53,4 +53,6 @@ To set it up again from scratch:
 
 **Live URL:** https://khotati-gamma.vercel.app
 
+**Guide PDF for Asmaa:** `docs/khotati-guide.pdf` (regenerate: `node scripts/guide-shots.mjs && node scripts/gen-guide-pdf.mjs`).
+
 Docs: `docs/01-discovery.md`, `docs/02-content-and-coach-decisions.md`, `docs/03-design-ux-a11y.md`, `docs/how-to-ar.md` (the guide to send to Asmaa).
