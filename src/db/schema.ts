@@ -40,6 +40,8 @@ export interface SlotState {
   skipped: boolean;
   later: boolean;
   painStopped: boolean;
+  /** Pain reported but continued on the alternative: excluded from progression. */
+  painFlag?: boolean;
   learnDone: boolean;
   honesty: boolean;
   honestyEligible: boolean;
@@ -47,7 +49,17 @@ export interface SlotState {
 
 export type SessionBlock =
   | { type: 'lift'; label: 'main' | 'arms' | 'abs'; slots: SlotState[]; order: number[] }
-  | { type: 'cardio'; label: 'post' | 'main'; done: boolean; minutes?: number; machine?: string; skipped?: boolean };
+  | {
+      type: 'cardio';
+      label: 'post' | 'main';
+      done: boolean;
+      minutes?: number;
+      mode?: 'steady' | 'intervals';
+      skipped?: boolean;
+      /** Stopwatch: running since `runningSince`, plus `accumMs` from earlier runs. */
+      runningSince?: number;
+      accumMs?: number;
+    };
 
 export interface Session {
   id: string;

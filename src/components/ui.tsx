@@ -1,0 +1,364 @@
+import { forwardRef, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { Icon, type IconName } from './Icon';
+
+const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
+export { cx };
+
+/** Bidi-isolated number/range/unit: «3 × 12», «15–20», «17.5 كجم» never flip. */
+export function Num({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <bdi dir="ltr" className={cx('num', className)}>
+      {children}
+    </bdi>
+  );
+}
+
+const NUM = String.raw`\d+(?:[.,]\d+)?%?`;
+const RANGE = new RegExp(
+  `([+−]${NUM}(?:\\s*[–×]\\s*[+−]?${NUM})*|${NUM}(?:\\s*[–×]\\s*[+−]?${NUM})+\\+?|${NUM}\\+)`,
+  'g',
+);
+
+/**
+ * Renders Arabic text and isolates every number range / product
+ * («40–45», «3 × 12», «18–28%») so the bidi algorithm can't flip it to «45–40».
+ */
+/** Splits text: odd indices are number ranges to isolate. */
+export function splitRanges(s: string): string[] {
+  return s.split(RANGE);
+}
+
+export function T({ children }: { children: string }) {
+  const parts = splitRanges(children);
+  if (parts.length === 1) return <>{children}</>;
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <bdi key={i} dir="ltr" className="num">
+            {part}
+          </bdi>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+/** «15 كجم × 12» — numbers isolated individually, Arabic unit outside the isolates. */
+export function KgReps({ kg, reps, className }: { kg: string | number; reps?: number; className?: string }) {
+  return (
+    <span className={className}>
+      <Num>{kg}</Num> كجم{reps !== undefined && (
+        <>
+          {' × '}
+          <Num>{reps}</Num>
+        </>
+      )}
+    </span>
+  );
+}
+
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
+type Size = 'md' | 'lg';
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: Variant;
+  size?: Size;
+  icon?: IconName;
+  iconEnd?: IconName;
+  block?: boolean;
+}
+
+const variantCls: Record<Variant, string> = {
+  primary: 'bg-navy text-white shadow-soft hover:bg-[#25304b] active:bg-[#1f2840]',
+  accent: 'bg-pink-ink text-white shadow-soft hover:bg-[#953150] active:bg-[#852b47]',
+  secondary: 'bg-white text-navy border-2 border-line hover:border-blue-300 active:bg-blue-100',
+  ghost: 'bg-transparent text-blue-ink hover:bg-blue-100 active:bg-blue-100',
+  danger: 'bg-danger-bg text-danger border-2 border-transparent active:bg-[#f9d3cf]',
+};
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = 'primary', size = 'md', icon, iconEnd, block, className, children, type = 'button', ...rest },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={cx(
+        'pressable inline-flex select-none items-center justify-center gap-2 rounded-lg px-5 font-semibold',
+        'disabled:cursor-not-allowed disabled:opacity-45',
+        size === 'lg' ? 'min-h-tap-lg text-heading' : 'min-h-tap text-body',
+        block && 'w-full',
+        variantCls[variant],
+        className,
+      )}
+      {...rest}
+    >
+      {icon && <Icon name={icon} size={size === 'lg' ? 24 : 20} />}
+      {children}
+      {iconEnd && <Icon name={iconEnd} size={size === 'lg' ? 24 : 20} />}
+    </button>
+  );
+});
+
+export function IconButton({
+  icon,
+  label,
+  className,
+  tone = 'plain',
+  ...rest
+}: { icon: IconName; label: string; tone?: 'plain' | 'soft' } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={cx(
+        'pressable inline-flex min-h-tap min-w-tap items-center justify-center rounded-full',
+        tone === 'soft' ? 'bg-white text-navy shadow-soft' : 'text-navy hover:bg-blue-100',
+        'disabled:opacity-45',
+        className,
+      )}
+      {...rest}
+    >
+      <Icon name={icon} />
+    </button>
+  );
+}
+
+export function Chip({
+  children,
+  selected,
+  icon,
+  tone = 'blue',
+  className,
+  ...rest
+}: {
+  selected?: boolean;
+  icon?: IconName;
+  tone?: 'blue' | 'pink' | 'neutral';
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const toneCls =
+    tone === 'pink'
+      ? selected
+        ? 'bg-pink-ink text-white border-pink-ink'
+        : 'bg-pink-100 text-pink-ink border-pink-100'
+      : tone === 'neutral'
+        ? selected
+          ? 'bg-navy text-white border-navy'
+          : 'bg-white text-navy border-line'
+        : selected
+          ? 'bg-blue-ink text-white border-blue-ink'
+          : 'bg-blue-100 text-blue-ink border-blue-100';
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className={cx(
+        'pressable inline-flex min-h-tap items-center gap-1.5 rounded-full border-2 px-4 font-semibold',
+        toneCls,
+        className,
+      )}
+      {...rest}
+    >
+      {icon && <Icon name={icon} size={18} />}
+      {children}
+      {selected && <Icon name="check" size={16} className="-me-1" />}
+    </button>
+  );
+}
+
+export function Card({ children, className, as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li' }) {
+  return <As className={cx('rounded-xl bg-white p-4 shadow-soft', className)}>{children}</As>;
+}
+
+export function Badge({
+  children,
+  tone = 'blue',
+  icon,
+  className,
+}: {
+  children: ReactNode;
+  tone?: 'blue' | 'pink' | 'success' | 'warning' | 'neutral';
+  icon?: IconName;
+  className?: string;
+}) {
+  const t = {
+    blue: 'bg-blue-100 text-blue-ink',
+    pink: 'bg-pink-100 text-pink-ink',
+    success: 'bg-success-bg text-success',
+    warning: 'bg-warning-bg text-warning',
+    neutral: 'bg-bg text-muted border border-line',
+  }[tone];
+  return (
+    <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-caption font-semibold', t, className)}>
+      {icon && <Icon name={icon} size={14} />}
+      {children}
+    </span>
+  );
+}
+
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-lg bg-blue-100 p-1">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.value)}
+            className={cx(
+              'pressable min-h-tap flex-1 rounded-md px-3 font-semibold',
+              on ? 'bg-white text-navy shadow-soft' : 'text-blue-ink',
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Set dots ●●○ — filled = done, ring = current, outline = left. Shape + text, not colour only. */
+export function ProgressDots({ total, done, current, label }: { total: number; done: number; current?: number; label: string }) {
+  return (
+    <div className="flex items-center gap-1.5" role="img" aria-label={label}>
+      {Array.from({ length: total }, (_, i) => {
+        const isDone = i < done;
+        const isCur = i === (current ?? done);
+        return (
+          <span
+            key={i}
+            className={cx(
+              'inline-block h-3 w-3 rounded-full border-2 transition-colors duration-base',
+              isDone ? 'border-pink-ink bg-pink-ink' : isCur ? 'border-pink-ink bg-pink-100' : 'border-[#B7C2D3] bg-white',
+            )}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+export function EmptyState({
+  icon = 'info',
+  title,
+  body,
+  action,
+}: {
+  icon?: IconName;
+  title: string;
+  body?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-xl bg-white p-6 text-center shadow-soft">
+      <span className="gradient-tile inline-flex h-14 w-14 items-center justify-center rounded-full text-blue-ink">
+        <Icon name={icon} size={28} />
+      </span>
+      <h3 className="text-heading">{title}</h3>
+      {body && <p className="text-muted">{body}</p>}
+      {action}
+    </div>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden="true" className={cx('skeleton rounded-lg', className)} />;
+}
+
+export function Disclosure({
+  title,
+  defaultOpen,
+  children,
+  icon,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+  icon?: IconName;
+}) {
+  const [open, setOpen] = useState(!!defaultOpen);
+  const id = useId();
+  return (
+    <div className="rounded-xl bg-white shadow-soft">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className="pressable flex min-h-tap w-full items-center gap-2 rounded-xl px-4 text-start font-semibold"
+      >
+        {icon && <Icon name={icon} size={20} className="text-blue-ink" />}
+        <span className="flex-1">{title}</span>
+        <Icon name={open ? 'up' : 'down'} size={20} className="text-muted" />
+      </button>
+      {open && (
+        <div id={id} className="px-4 pb-4">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-2 mt-6 flex items-center justify-between gap-2">
+      <h2 className="text-heading">{children}</h2>
+      {action}
+    </div>
+  );
+}
+
+/** Generic list row (navigation). */
+export function RowLink({
+  title,
+  subtitle,
+  icon,
+  onClick,
+  trailing,
+}: {
+  title: string;
+  subtitle?: string;
+  icon?: IconName;
+  onClick: () => void;
+  trailing?: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-bg"
+    >
+      {icon && (
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-100 text-blue-ink">
+          <Icon name={icon} size={22} />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        {subtitle && <span className="block text-caption text-muted">{subtitle}</span>}
+      </span>
+      {trailing}
+      <Icon name="next" size={20} className="shrink-0 text-muted" />
+    </button>
+  );
+}

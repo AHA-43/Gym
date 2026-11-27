@@ -1,0 +1,80 @@
+import { Suspense, lazy, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { TabBar } from './components/TabBar';
+import { Skeleton } from './components/ui';
+import { ensureSettings, requestPersistence } from './db/repo';
+import { useSettings } from './hooks/useApp';
+import { Today } from './screens/Today';
+import { Train } from './screens/Train';
+import { Workout } from './screens/Workout';
+
+const Summary = lazy(() => import('./screens/Summary'));
+const Cardio = lazy(() => import('./screens/Cardio'));
+const Progress = lazy(() => import('./screens/Progress'));
+const ExerciseProgress = lazy(() => import('./screens/ExerciseProgress'));
+const Habits = lazy(() => import('./screens/Habits'));
+const More = lazy(() => import('./screens/More'));
+const InfoPage = lazy(() => import('./screens/InfoPage'));
+const SettingsScreen = lazy(() => import('./screens/SettingsScreen'));
+const ExerciseLibrary = lazy(() => import('./screens/ExerciseLibrary'));
+const ExerciseDetail = lazy(() => import('./screens/ExerciseDetail'));
+const Onboarding = lazy(() => import('./screens/Onboarding'));
+const Styleguide = lazy(() => import('./screens/Styleguide'));
+
+function Loading() {
+  return (
+    <div className="mx-auto max-w-xl space-y-3 p-4 pt-8" aria-busy="true" aria-label="جاري التحميل">
+      <Skeleton className="h-8 w-2/3" />
+      <Skeleton className="h-40 w-full" />
+      <Skeleton className="h-24 w-full" />
+    </div>
+  );
+}
+
+const FULLSCREEN = ['/workout', '/cardio', '/onboarding', '/summary'];
+
+export function App() {
+  const settings = useSettings();
+  const loc = useLocation();
+
+  useEffect(() => {
+    void ensureSettings();
+    void requestPersistence();
+  }, []);
+
+  if (settings === undefined) return <Loading />;
+  const needsOnboarding = settings !== null && !settings.onboarded;
+  const free = loc.pathname.startsWith('/onboarding') || loc.pathname.startsWith('/styleguide');
+  if (needsOnboarding && !free) return <Navigate to="/onboarding" replace />;
+  if (settings === null) return <Loading />;
+
+  const hideTabs = FULLSCREEN.some((p) => loc.pathname.startsWith(p));
+  return (
+    <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-white focus:p-3">
+        تخطي إلى المحتوى
+      </a>
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          <Route path="/" element={<Today />} />
+          <Route path="/train" element={<Train />} />
+          <Route path="/workout" element={<Workout />} />
+          <Route path="/cardio" element={<Cardio />} />
+          <Route path="/summary/:id" element={<Summary />} />
+          <Route path="/progress" element={<Progress />} />
+          <Route path="/progress/exercise/:id" element={<ExerciseProgress />} />
+          <Route path="/habits" element={<Habits />} />
+          <Route path="/more" element={<More />} />
+          <Route path="/more/info/:page" element={<InfoPage />} />
+          <Route path="/more/settings" element={<SettingsScreen />} />
+          <Route path="/more/exercises" element={<ExerciseLibrary />} />
+          <Route path="/more/exercises/:id" element={<ExerciseDetail />} />
+          <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/styleguide" element={<Styleguide />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+      {!hideTabs && <TabBar />}
+    </>
+  );
+}

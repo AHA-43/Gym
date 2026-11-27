@@ -1,0 +1,700 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { BottomSheet } from '../components/BottomSheet';
+import { Caution, HowTo } from '../components/HowTo';
+import { Icon, type IconName } from '../components/Icon';
+import { Illustration } from '../components/Illustration';
+import { Stepper } from '../components/Stepper';
+import { useToast } from '../components/Toast';
+import { Badge, Button, Disclosure, EmptyState, IconButton, KgReps, Num, ProgressDots, Skeleton, T, cx } from '../components/ui';
+import { MachineSettingsSheet } from '../components/workout/MachineSettingsSheet';
+import { RestOverlay } from '../components/workout/RestOverlay';
+import { BusySheet, ConfirmJumpSheet, MoreSheet, OrderSheet, PainSheet } from '../components/workout/Sheets';
+import { getExercise, videoUrl } from '../data/exercises';
+import { WARMUP } from '../data/program';
+import {
+  applyLight,
+  deleteSet,
+  finishSession,
+  getActiveSession,
+  getMachineSetting,
+  lastPerformance,
+  logPain,
+  logSet,
+  saveSession,
+  sessionsWithExercise,
+  setEffort,
+  setsForSession,
+  suggestionFor,
+} from '../db/repo';
+import type { Session, SetLog, Settings } from '../db/schema';
+import { playDone, unlockAudio } from '../hooks/feedback';
+import { useSettings, useWakeLock } from '../hooks/useApp';
+import { HONESTY_INTRO, evaluateHonesty } from '../logic/honesty';
+import { EFFORT_HINT_AR, restSeconds, warmupSets } from '../logic/program';
+import { fmtKg, isBigJump } from '../logic/progression';
+import {
+  firstIncompleteBlock,
+  moveInOrder,
+  moveToLater,
+  nextIncompleteCursor,
+  replaceBlock,
+  slotComplete,
+  updateSlot,
+  workSetsFor,
+  type LiftBlock,
+} from '../logic/sessionModel';
+
+const BLOCK_LABEL: Record<LiftBlock['label'], string> = { main: 'تمرين', arms: 'ذراع', abs: 'بطن' };
+
+export function Workout() {
+  const session = useLiveQuery(async () => (await getActiveSession()) ?? null, []);
+  const sets = useLiveQuery(async () => (session ? setsForSession(session.id) : []), [session?.id]);
+  const settings = useSettings();
+  useWakeLock(!!session);
+
+  if (session === undefined || sets === undefined || !settings) {
+    return (
+      <div className="mx-auto max-w-xl space-y-3 p-4 pt-8" aria-busy="true" aria-label="جاري التحميل">
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+    );
+  }
+  if (session === null) {
+    return (
+      <main id="main" className="mx-auto max-w-xl p-4 pt-10">
+        <EmptyState
+          icon="lift"
+          title="ما فيه تمرين شغال الحين"
+          body="ابدئي تمرين اليوم من صفحة «اليوم»."
+          action={<NavButton to="/" label="روحي لليوم" />}
+        />
+      </main>
+    );
+  }
+  const block = session.blocks[session.blockIndex];
+  if (!block) return <Navigate to={`/summary/${session.id}`} replace />;
+  if (block.type === 'cardio') return <Navigate to="/cardio" replace />;
+  return <LiftView key={session.blockIndex} session={session} sets={sets} block={block} settings={settings} />;
+}
+
+function NavButton({ to, label }: { to: string; label: string }) {
+  const nav = useNavigate();
+  return (
+    <Button size="lg" onClick={() => nav(to)}>
+      {label}
+    </Button>
+  );
+}
+
+type SheetName = 'none' | 'machine' | 'busy' | 'pain' | 'order' | 'more' | 'howto' | 'confirm';
+
+function LiftView({ session, sets, block, settings }: { session: Session; sets: SetLog[]; block: LiftBlock; settings: Settings }) {
+  const nav = useNavigate();
+  const toast = useToast();
+  const bi = session.blockIndex;
+  const cursor = Math.min(Math.max(0, session.cursor), block.order.length - 1);
+  const si = block.order[cursor]!;
+  const slot = block.slots[si]!;
+  const main = getExercise(slot.exerciseId);
+  const alt = main.alternativeId ? getExercise(main.alternativeId) : undefined;
+  const ex = slot.useAlt && alt ? alt : main;
+  const done = workSetsFor(sets, bi, si);
+  const setIndex = done.length;
+  const complete = slotComplete(slot, done.length);
+  const [sheet, setSheet] = useState<SheetName>('none');
+  const [honestyMsg, setHonestyMsg] = useState<string | undefined>();
+  const [lastPR, setLastPR] = useState(false);
+  const busyRef = useRef(false);
+
+  const data = useLiveQuery(async () => {
+    const [sug, last, ms, count] = await Promise.all([
+      suggestionFor(ex.id, slot.reps, session.id),
+      lastPerformance(ex.id, session.id),
+      getMachineSetting(ex.id),
+      sessionsWithExercise(ex.id),
+    ]);
+    return { sug, last, ms, count };
+  }, [ex.id, session.id, slot.reps[0], slot.reps[1]]);
+
+  // ── Form state, pre-filled (recognition over recall) ──
+  const [weight, setWeight] = useState(0);
+  const [reps, setReps] = useState(10);
+  const initKey = useRef('');
+  const formKey = `${bi}-${si}-${ex.id}-${setIndex}`;
+  useEffect(() => {
+    if (!data || initKey.current === formKey) return;
+    initKey.current = formKey;
+    const prev = done.at(-1);
+    if (prev) {
+      setWeight(prev.weight);
+      setReps(Math.max(prev.reps, slot.reps[0]) > slot.reps[1] ? slot.reps[1] : Math.max(prev.reps, slot.reps[0]));
+    } else {
+      setWeight(data.sug.weight);
+      setReps(data.sug.kind === 'first-time' ? 12 : data.sug.targetReps);
+    }
+  }, [data, formKey, done, slot.reps]);
+
+  // Clear a rest timer that ended long ago (e.g. app reopened).
+  useEffect(() => {
+    if (session.restEndsAt && session.restEndsAt < Date.now() - 5000) void saveSession({ ...session, restEndsAt: undefined });
+  }, [session]);
+
+  const firstTime = !!data && !data.last && !slot.learnDone && done.length === 0 && ex.kind !== 'abs';
+  const pastSessions = data ? data.count - (done.length > 0 ? 1 : 0) : 0;
+  const showWarmup = block.label === 'main' && bi === 0 && !session.warmupDone && cursor === 0 && done.length === 0;
+  const isHonestySet = slot.honesty && !slot.useAlt && setIndex === slot.sets - 1 && !complete;
+  const lastLog = useMemo(() => [...sets].sort((a, b) => b.timestamp - a.timestamp)[0], [sets]);
+  const weightStep = data?.ms?.minJumpKg ?? 2.5;
+
+  const save = useCallback((s: Session) => saveSession(s), []);
+
+  const goCursor = (c: number) => void save({ ...session, cursor: c });
+
+  // ── Primary action: log the set (1 tap) ──
+  const doLog = async (confirmed = false) => {
+    if (busyRef.current) return;
+    if (reps <= 0) {
+      toast({ message: 'اكتبي عدد التكرارات', icon: 'info' });
+      return;
+    }
+    const prevW = done.at(-1)?.weight ?? data?.last?.weight;
+    if (!confirmed && isBigJump(weight, prevW)) {
+      setSheet('confirm');
+      return;
+    }
+    busyRef.current = true;
+    unlockAudio();
+    const before = session;
+    const honestyExtra = isHonestySet ? Math.max(0, reps - slot.reps[1]) : undefined;
+    const log = await logSet({
+      session,
+      blockIndex: bi,
+      slotIndex: si,
+      setIndex,
+      exerciseId: ex.id,
+      slotExerciseId: main.id,
+      weight,
+      reps,
+      isAlternative: slot.useAlt,
+      kind: 'work',
+      honestyExtra,
+    });
+    playDone(settings.sound);
+    setLastPR(!!log.isPR);
+    setHonestyMsg(honestyExtra !== undefined ? evaluateHonesty(reps, slot.reps[1], weight, ex.stepKg).messageAr : undefined);
+
+    const newSets = [...sets, log];
+    let s2: Session = { ...session, warmupDone: true };
+    if (!slot.learnDone) s2 = updateSlot(s2, bi, si, { learnDone: true });
+    const nowComplete = slotComplete(slot, done.length + 1);
+    const nextC = nowComplete ? nextIncompleteCursor(block, bi, newSets, cursor) : cursor;
+    const rest = restSeconds(ex.compound, { compound: settings.restCompound, other: settings.restOther });
+
+    if (nowComplete && nextC === -1) {
+      const nb = firstIncompleteBlock(s2, newSets, bi + 1);
+      s2 = { ...s2, restEndsAt: undefined };
+      if (nb === -1) {
+        await save(s2);
+        await finishSession(s2.id);
+        busyRef.current = false;
+        nav(`/summary/${s2.id}`);
+        return;
+      }
+      s2 = { ...s2, blockIndex: nb, cursor: 0 };
+      await save(s2);
+      busyRef.current = false;
+      const nextBlock = s2.blocks[nb]!;
+      if (nextBlock.type === 'cardio' && nextBlock.label === 'post') nav(`/summary/${s2.id}`);
+      else if (nextBlock.type === 'cardio') nav('/cardio');
+      return;
+    }
+    s2 = { ...s2, cursor: nextC, restEndsAt: Date.now() + rest * 1000, restTotal: rest };
+    await save(s2);
+    busyRef.current = false;
+    toast({
+      message: log.isPR ? 'رقم جديد! انحفظت الجولة' : 'انحفظت الجولة',
+      icon: log.isPR ? 'trophy' : 'check',
+      actionLabel: 'تراجعي',
+      onAction: () => {
+        void deleteSet(log.id).then(() => save({ ...before, restEndsAt: undefined }));
+      },
+    });
+  };
+
+  const endSession = async () => {
+    setSheet('none');
+    const before = session;
+    await finishSession(session.id);
+    nav(`/summary/${session.id}`);
+    toast({
+      message: 'خلصتي تمرين اليوم',
+      actionLabel: 'تراجعي',
+      onAction: () => {
+        void save({ ...before, status: 'active', finishedAt: undefined }).then(() => nav('/workout'));
+      },
+    });
+  };
+
+  const skipSlot = async () => {
+    setSheet('none');
+    let s2 = updateSlot(session, bi, si, { skipped: true });
+    const b2 = s2.blocks[bi] as LiftBlock;
+    const nc = nextIncompleteCursor(b2, bi, sets, cursor);
+    if (nc === -1) {
+      const nb = firstIncompleteBlock(s2, sets, bi + 1);
+      if (nb === -1) {
+        await save(s2);
+        await endSession();
+        return;
+      }
+      s2 = { ...s2, blockIndex: nb, cursor: 0 };
+    } else s2 = { ...s2, cursor: nc };
+    await save(s2);
+    toast({ message: 'تخطينا التمرين', actionLabel: 'تراجعي', onAction: () => void save(session) });
+  };
+
+  const useAlt = async (on: boolean, pain = false) => {
+    setSheet('none');
+    await save(updateSlot(session, bi, si, { useAlt: on, ...(pain ? { painFlag: true } : {}) }));
+    toast({ message: on ? `بدّلنا: ${alt?.nameAr ?? ''}` : `رجعنا لـ ${main.nameAr}`, icon: 'swap' });
+  };
+
+  const later = async () => {
+    setSheet('none');
+    const b2 = moveToLater(block, cursor);
+    await save({ ...replaceBlock(session, bi, b2), cursor: Math.min(cursor, b2.order.length - 1) });
+    toast({ message: 'حطيناه في «بعدين» — نرجع له آخر شي', icon: 'later', actionLabel: 'تراجعي', onAction: () => void save(session) });
+  };
+
+  const pain = async (action: 'alternative' | 'skip' | 'end') => {
+    await logPain({ sessionId: session.id, exerciseId: ex.id, action });
+    if (action === 'alternative') return useAlt(true, true);
+    if (action === 'skip') {
+      setSheet('none');
+      await save(updateSlot(session, bi, si, { painStopped: true }));
+      const s3 = updateSlot(session, bi, si, { painStopped: true });
+      const nc = nextIncompleteCursor(s3.blocks[bi] as LiftBlock, bi, sets, cursor);
+      if (nc === -1) {
+        const nb = firstIncompleteBlock(s3, sets, bi + 1);
+        if (nb === -1) return endSession();
+        await save({ ...s3, blockIndex: nb, cursor: 0 });
+      } else await save({ ...s3, cursor: nc });
+      toast({ message: 'تمام، وقفنا هالتمرين', icon: 'heart' });
+      return;
+    }
+    await save(updateSlot(session, bi, si, { painStopped: true }));
+    return endSession();
+  };
+
+  const toggleLight = async () => {
+    const on = !session.light;
+    await save(applyLight(session, on));
+    toast({ message: on ? 'يوم خفيف: جولة أقل بكل تمرين' : 'رجعنا للجولات العادية', icon: 'feather' });
+  };
+
+  // ── Swipe between exercises (RTL: next = swipe left) ──
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (t) touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const t = e.changedTouches[0];
+    const s = touch.current;
+    touch.current = null;
+    if (!t || !s) return;
+    const dx = t.clientX - s.x;
+    if (Math.abs(dx) < 70 || Math.abs(t.clientY - s.y) > 50) return;
+    if (dx < 0 && cursor < block.order.length - 1) goCursor(cursor + 1);
+    if (dx > 0 && cursor > 0) goCursor(cursor - 1);
+  };
+
+  // After logging, the view already shows the next set/exercise: preview it in the rest overlay.
+  const restPreview =
+    done.length > 0
+      ? { label: `الجولة ${done.length + 1} من ${slot.sets}`, detail: `${fmtKg(weight)} كجم × ${reps}` }
+      : { label: `التمرين الجاي: ${ex.nameAr}`, detail: `${slot.sets} × ${slot.reps[0]}–${slot.reps[1]}` };
+
+  const ms = data?.ms;
+  const msText = ms && (ms.seat || ms.pad || ms.note) ? [ms.seat && `المقعد ${ms.seat}`, ms.pad && `الوسادة ${ms.pad}`].filter(Boolean).join(' · ') || ms.note : null;
+  const sug = data?.sug;
+  const showSug =
+    !!sug &&
+    done.length === 0 &&
+    !firstTime &&
+    (['increase', 'back', 'deload', 'honesty-up', 'reps-first', 'hold-effort', 'hold-light'].includes(sug.kind) || !!sug.plateauNote);
+  const position = `${BLOCK_LABEL[block.label]} ${cursor + 1} من ${block.order.length}`;
+
+  return (
+    <div className="min-h-dvh bg-bg">
+      {/* Header: status (exercise n/5 + set dots) */}
+      <header className="safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
+        <div className="mx-auto flex max-w-xl items-center gap-2 px-2 py-1">
+          <IconButton
+            icon="close"
+            label="اطلعي — التمرين ينحفظ"
+            onClick={() => {
+              nav('/');
+              toast({ message: 'التمرين محفوظ، تكملين متى ما بغيتي', icon: 'check' });
+            }}
+          />
+          <div className="flex min-w-0 flex-1 flex-col items-center">
+            <p className="font-semibold" aria-live="polite">
+              {position}
+            </p>
+            <ProgressDots
+              total={slot.sets}
+              done={Math.min(done.length, slot.sets)}
+              label={`الجولة ${Math.min(done.length + 1, slot.sets)} من ${slot.sets}، خلصتي ${done.length}`}
+            />
+          </div>
+          <IconButton icon="list" label="ترتيب التمارين" onClick={() => setSheet('order')} />
+        </div>
+        {session.light && (
+          <p className="pb-1 text-center">
+            <Badge tone="pink" icon="feather">
+              يوم خفيف
+            </Badge>
+          </p>
+        )}
+      </header>
+
+      <main id="main" className="anim-screen mx-auto max-w-xl px-4 pb-48 pt-3" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} key={`${si}-${ex.id}`}>
+        <div className="flex items-start gap-3">
+          <Illustration name={ex.illustration} title={`رسمة توضيحية: ${ex.nameAr}`} className="h-24 w-36 shrink-0 rounded-lg" />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-title">{ex.nameAr}</h1>
+            {settings.showEnglish && (
+              <p className="text-caption text-muted" lang="en" dir="ltr" style={{ textAlign: 'right' }}>
+                {ex.nameEn}
+              </p>
+            )}
+            <p className="text-caption text-muted">{ex.muscles}</p>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {slot.useAlt && <Badge tone="warning" icon="swap">البديل</Badge>}
+              {slot.later && <Badge tone="neutral">من «بعدين»</Badge>}
+              {slot.heavy && <Badge tone="pink">أثقل · 8–10</Badge>}
+            </div>
+          </div>
+        </div>
+
+        {/* Machine settings chip — recognition over recall */}
+        <button
+          type="button"
+          onClick={() => setSheet('machine')}
+          className={cx(
+            'pressable mt-3 flex min-h-tap w-full items-center gap-2 rounded-lg px-3 text-start',
+            msText ? 'bg-blue-100 text-blue-ink' : 'border-2 border-dashed border-blue-300 text-blue-ink',
+          )}
+        >
+          <Icon name="settings" size={20} />
+          <span className="min-w-0 flex-1 truncate font-semibold">{msText ? `إعدادات الجهاز: ${msText}` : 'أضيفي إعدادات الجهاز'}</span>
+          {ms?.photo && <Icon name="camera" size={18} />}
+          <Icon name="next" size={18} />
+        </button>
+
+        {/* Plan + last time */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className="font-semibold">
+            <Num>
+              {slot.sets} × {slot.reps[0] === slot.reps[1] ? slot.reps[0] : `${slot.reps[0]}–${slot.reps[1]}`}
+            </Num>{' '}
+            {ex.repsNote ?? ''}
+          </p>
+          {data?.last ? (
+            <p className="text-muted">
+              المرة اللي فاتت: <KgReps className="font-semibold text-navy" kg={fmtKg(data.last.weight)} reps={data.last.reps} />
+            </p>
+          ) : (
+            data && <p className="text-muted">أول مرة على هالجهاز</p>
+          )}
+        </div>
+        <p className="text-caption text-muted">{EFFORT_HINT_AR[slot.effort]}</p>
+
+        {showWarmup && (
+          <div className="mt-3 rounded-xl bg-white p-3 shadow-soft">
+            <p className="flex items-center gap-2 font-semibold">
+              <Icon name="clock" size={20} className="text-blue-ink" /> الإحماء أول
+            </p>
+            <p className="mt-1">
+              <T>{WARMUP.warmup.headline}</T>
+            </p>
+            {!firstTime && weight > 2.5 && (
+              <p className="mt-1 text-muted">
+                بعدها:{' '}
+                {warmupSets(weight).map((w, i) => (
+                  <span key={i}>
+                    {i > 0 && '، '}
+                    جولة <KgReps kg={fmtKg(w.weight)} reps={w.reps} />
+                  </span>
+                ))}
+              </p>
+            )}
+            <Button variant="ghost" className="mt-1 -ms-3" icon="check" onClick={() => void save({ ...session, warmupDone: true })}>
+              خلصت الإحماء
+            </Button>
+          </div>
+        )}
+
+        {showSug && sug && (
+          <div className="mt-3 rounded-xl bg-blue-100 p-3 text-navy" role="note">
+            <p className="flex items-start gap-2">
+              <Icon name={sug.kind === 'increase' || sug.kind === 'honesty-up' ? 'star' : 'info'} size={20} className="mt-0.5 shrink-0 text-blue-ink" />
+              <span>
+                <T>{sug.messageAr}</T>
+              </span>
+            </p>
+            {sug.plateauNote && <p className="mt-2 text-muted">{sug.plateauNote}</p>}
+            <p className="mt-1 text-caption text-muted">اقتراح بس — تقدرين تغيّرين الوزن.</p>
+          </div>
+        )}
+
+        {isHonestySet && (
+          <div className="mt-3 rounded-xl border-2 border-pink-400 bg-pink-100 p-3">
+            <p className="flex items-center gap-2 font-bold text-pink-ink">
+              <Icon name="star" size={20} /> اختبار كل أسبوعين
+            </p>
+            <p className="mt-1">{HONESTY_INTRO}</p>
+          </div>
+        )}
+
+        {firstTime ? (
+          <LearnCard onSettings={() => setSheet('machine')} hasSettings={!!msText} />
+        ) : complete ? (
+          <div className="mt-4 rounded-xl bg-success-bg p-4 text-center">
+            <p className="flex items-center justify-center gap-2 font-semibold text-success">
+              <Icon name="check" /> {slot.skipped ? 'تخطيتيه' : slot.painStopped ? 'وقفتيه — ولا يهمك' : 'خلصتي هالتمرين'}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 space-y-3">
+            <Stepper label="الوزن" unit="كجم" value={weight} onChange={setWeight} step={weightStep} min={0} max={400} />
+            <Stepper label={ex.repsNote ? `التكرارات (${ex.repsNote})` : 'التكرارات'} value={reps} onChange={setReps} step={1} min={0} max={60} />
+          </div>
+        )}
+
+        {done.length > 0 && (
+          <ol className="mt-3 flex flex-wrap gap-2" aria-label="جولاتك اليوم">
+            {done.map((d, i) => (
+              <li key={d.id} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-caption font-semibold shadow-soft">
+                <Icon name="check" size={14} className="text-success" />
+                جولة {i + 1}: <Num>{fmtKg(d.weight)} × {d.reps}</Num>
+                {d.isPR && <Icon name="trophy" size={14} className="text-pink-ink" aria-label="رقم جديد" />}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <div className="mt-4">
+          <Disclosure key={`${ex.id}-${pastSessions < 2}`} title="طريقة الأداء" icon="list" defaultOpen={pastSessions < 2}>
+            <HowTo ex={ex} />
+          </Disclosure>
+        </div>
+        {pastSessions >= 2 && (
+          <div className="mt-3">
+            <Caution ex={ex} />
+          </div>
+        )}
+        <p className="mt-4 text-center text-caption text-muted">اسحبي يمين أو يسار للتمرين الثاني</p>
+      </main>
+
+      {/* Thumb zone: secondary row + one primary action */}
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur">
+        <div className="mx-auto max-w-xl px-3 pt-2">
+          <div className="mb-2 grid grid-cols-4 gap-1">
+            <SecondaryLink href={videoUrl(ex)} icon="play" label="فيديو" />
+            <Secondary icon="swap" label="مشغول؟" onClick={() => setSheet('busy')} />
+            <Secondary icon="heart" label="أحس بألم" onClick={() => setSheet('pain')} tone="pink" />
+            <Secondary icon="more" label="المزيد" onClick={() => setSheet('more')} />
+          </div>
+          {firstTime ? (
+            <Button
+              size="lg"
+              block
+              icon="check"
+              onClick={() => {
+                void save(updateSlot(session, bi, si, { learnDone: true }));
+                toast({ message: 'ممتازة! الحين اختاري وزن تسوين فيه 12', icon: 'star' });
+              }}
+            >
+              خلصت الجولة الخفيفة
+            </Button>
+          ) : complete ? (
+            <Button
+              size="lg"
+              block
+              iconEnd="next"
+              onClick={() => {
+                const nc = nextIncompleteCursor(block, bi, sets, cursor);
+                if (nc >= 0) goCursor(nc);
+                else void endSession();
+              }}
+            >
+              التمرين الجاي
+            </Button>
+          ) : (
+            <Button size="lg" block onClick={() => void doLog()} className="text-title" aria-label={`تم — سجّلي الجولة ${setIndex + 1}: ${fmtKg(weight)} كجم × ${reps}`}>
+              <Icon name="check" size={28} />
+              تم
+              <span className="text-body font-normal opacity-80">
+                · الجولة <Num>{setIndex + 1}</Num>
+              </span>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {session.restEndsAt && (
+        <RestOverlay
+          endsAt={session.restEndsAt}
+          total={session.restTotal ?? 90}
+          sound={settings.sound}
+          onAdd={() => void save({ ...session, restEndsAt: (session.restEndsAt ?? Date.now()) + 15_000, restTotal: (session.restTotal ?? 90) + 15 })}
+          onSkip={() => void save({ ...session, restEndsAt: undefined })}
+          onDone={() => void save({ ...session, restEndsAt: undefined })}
+          effort={lastLog?.effort}
+          onEffort={(e) => lastLog && void setEffort(lastLog.id, e)}
+          nextLabel={restPreview.label}
+          nextDetail={restPreview.detail}
+          isPR={lastPR}
+          honestyMessage={honestyMsg}
+        />
+      )}
+
+      <MachineSettingsSheet open={sheet === 'machine'} onClose={() => setSheet('none')} exerciseId={ex.id} exerciseName={ex.nameAr} current={ms} />
+      <BusySheet
+        open={sheet === 'busy'}
+        onClose={() => setSheet('none')}
+        main={main}
+        alt={alt}
+        usingAlt={slot.useAlt}
+        canLater={block.order.length > 1 && !complete}
+        onUseAlt={() => void useAlt(true)}
+        onUseMain={() => void useAlt(false)}
+        onLater={() => void later()}
+      />
+      <PainSheet
+        open={sheet === 'pain'}
+        onClose={() => setSheet('none')}
+        alt={alt}
+        usingAlt={slot.useAlt}
+        onAlt={() => void pain('alternative')}
+        onSkip={() => void pain('skip')}
+        onEnd={() => void pain('end')}
+      />
+      <OrderSheet
+        open={sheet === 'order'}
+        onClose={() => setSheet('none')}
+        block={block}
+        blockIndex={bi}
+        sets={sets}
+        cursor={cursor}
+        onJump={(c) => {
+          setSheet('none');
+          goCursor(c);
+        }}
+        onMove={(c, d) => {
+          const b2 = moveInOrder(block, c, d);
+          const newCursor = c === cursor ? c + d : c + d === cursor ? c : cursor;
+          void save({ ...replaceBlock(session, bi, b2), cursor: newCursor });
+        }}
+      />
+      <MoreSheet
+        open={sheet === 'more'}
+        onClose={() => setSheet('none')}
+        light={session.light}
+        onToggleLight={() => void toggleLight()}
+        onSkip={() => void skipSlot()}
+        onEnd={() => void endSession()}
+        onHowTo={() => setSheet('howto')}
+      />
+      <BottomSheet open={sheet === 'howto'} onClose={() => setSheet('none')} title={ex.nameAr}>
+        <HowTo ex={ex} />
+      </BottomSheet>
+      <ConfirmJumpSheet
+        open={sheet === 'confirm'}
+        onClose={() => setSheet('none')}
+        weight={weight}
+        prev={done.at(-1)?.weight ?? data?.last?.weight ?? 0}
+        onConfirm={() => {
+          setSheet('none');
+          void doLog(true);
+        }}
+      />
+    </div>
+  );
+}
+
+function Secondary({ icon, label, onClick, tone }: { icon: IconName; label: string; onClick: () => void; tone?: 'pink' }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cx(
+        'pressable flex min-h-tap flex-col items-center justify-center rounded-lg py-1 text-caption font-semibold hover:bg-bg',
+        tone === 'pink' ? 'text-pink-ink' : 'text-navy',
+      )}
+    >
+      <Icon name={icon} size={22} />
+      {label}
+    </button>
+  );
+}
+
+function SecondaryLink({ href, icon, label }: { href: string; icon: IconName; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="pressable flex min-h-tap flex-col items-center justify-center rounded-lg py-1 text-caption font-semibold text-navy hover:bg-bg"
+    >
+      <Icon name={icon} size={22} />
+      {label}
+      <span className="sr-only">فيديو الشرح على يوتيوب</span>
+    </a>
+  );
+}
+
+/** «تعرّفي على الجهاز» — first time on a machine. */
+function LearnCard({ onSettings, hasSettings }: { onSettings: () => void; hasSettings: boolean }) {
+  return (
+    <section className="mt-4 rounded-xl border-2 border-blue-300 bg-white p-4 shadow-soft" aria-labelledby="learn-title">
+      <h2 id="learn-title" className="flex items-center gap-2 text-heading">
+        <Icon name="star" className="text-pink-ink" /> تعرّفي على الجهاز
+      </h2>
+      <p className="mb-3 text-muted">أول مرة؟ ولا يهمك، نمشي خطوة خطوة.</p>
+      <ol className="space-y-3">
+        <li className="flex gap-3">
+          <StepNum n={1} />
+          <div className="flex-1">
+            <p className="font-semibold">اضبطي المقعد والوسادة</p>
+            <Button variant={hasSettings ? 'ghost' : 'secondary'} className="mt-1" icon={hasSettings ? 'check' : 'settings'} onClick={onSettings}>
+              {hasSettings ? 'انحفظت الإعدادات' : 'احفظي إعدادات الجهاز'}
+            </Button>
+          </div>
+        </li>
+        <li className="flex gap-3">
+          <StepNum n={2} />
+          <p className="flex-1">
+            <span className="font-semibold">جولة خفيفة جدًا × <Num>15</Num></span> عشان تتعلمين الحركة.
+          </p>
+        </li>
+        <li className="flex gap-3">
+          <StepNum n={3} />
+          <p className="flex-1">بعدها اختاري وزن تسوين فيه <Num>12</Num> تكرار وتحسين إنك تقدرين <Num>3</Num> زيادة.</p>
+        </li>
+      </ol>
+    </section>
+  );
+}
+
+const StepNum = ({ n }: { n: number }) => (
+  <span className="num inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-100 font-bold text-pink-ink">{n}</span>
+);
+

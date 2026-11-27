@@ -266,7 +266,7 @@ export async function historyFor(exerciseId: string, excludeSessionId?: string):
       sets: ss.map((x) => ({ weight: x.weight, reps: x.reps, effort: x.effort })),
       repsRange: range,
       plannedSets: slot?.sets ?? ss.length,
-      excluded: sess.light || !!slot?.painStopped,
+      excluded: sess.light || !!slot?.painStopped || !!slot?.painFlag,
       honestyExtra: ss.find((x) => x.honestyExtra !== undefined)?.honestyExtra,
     });
   }

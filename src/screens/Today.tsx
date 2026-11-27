@@ -1,0 +1,328 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useNavigate } from 'react-router-dom';
+import { DayHeader, Duration, ExerciseList, useStartWorkout } from '../components/DayPreview';
+import { Icon } from '../components/Icon';
+import { Ring } from '../components/Ring';
+import { Screen } from '../components/TabBar';
+import { Badge, Button, Card, Num, Skeleton, T } from '../components/ui';
+import { DAYS, SATURDAY_ARMS_FROM_WEEK, WEEKDAYS_AR } from '../data/days';
+import { EIGHT_STEPS, TIPS } from '../data/guide';
+import { INBODY_WEEKS } from '../data/inbody';
+import { CARDIO_DAY } from '../data/program';
+import type { DayId } from '../data/types';
+import { getActiveSession, updateSettings } from '../db/repo';
+import { db, type HabitLog, type Session } from '../db/schema';
+import { useProgram, useSettings, useToday } from '../hooks/useApp';
+import { addDays, daysBetween, formatDayMonthAr, weekdayOf } from '../logic/dates';
+import { dayIdForDate, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
+import { colors } from '../styles/tokens';
+
+interface TodayData {
+  active: Session | undefined;
+  recent: Session[];
+  habit: HabitLog | undefined;
+  yesterday: string;
+}
+
+export function Today() {
+  const settings = useSettings();
+  const today = useToday();
+  const prog = useProgram(settings, today);
+  const nav = useNavigate();
+
+  const data = useLiveQuery(async () => {
+    if (!settings) return null;
+    const active = await getActiveSession();
+    const yesterday = addDays(today, -1);
+    const recent = await db.sessions.where('date').between(addDays(today, -7), today, true, true).toArray();
+    const habit = await db.habits.get(today);
+    return { active, recent, habit, yesterday };
+  }, [settings, today]);
+
+  if (!settings || !prog || !data) {
+    return (
+      <Screen>
+        <Skeleton className="mt-6 h-6 w-1/2" />
+        <Skeleton className="mt-4 h-72 w-full" />
+      </Screen>
+    );
+  }
+  return <TodayView settings={settings} today={today} prog={prog} data={data} onNav={nav} />;
+}
+
+function TodayView({
+  settings,
+  today,
+  prog,
+  data,
+  onNav,
+}: {
+  settings: NonNullable<ReturnType<typeof useSettings>>;
+  today: string;
+  prog: NonNullable<ReturnType<typeof useProgram>>;
+  data: TodayData;
+  onNav: (to: string) => void;
+}) {
+  const start = useStartWorkout(settings, today, prog.week);
+  const { status, week } = prog;
+  const dayId = dayIdForDate(today);
+  const doneToday = data.recent.find((s) => s.date === today && s.status === 'done');
+  const wd = weekdayOf(today);
+  const dateLine = `${WEEKDAYS_AR[wd]} ${formatDayMonthAr(today)}`;
+
+  // Weekly consistency: sessions done in this program week out of 4 planned (A, B, C, D).
+  const weekStart = addDays(settings.startDate, (Math.max(1, week) - 1) * 7);
+  const doneThisWeek = new Set(
+    data.recent.filter((s) => s.status === 'done' && s.date >= weekStart && daysBetween(weekStart, s.date) < 7).map((s) => s.dayId),
+  ).size;
+  const nextInBody = INBODY_WEEKS.find((w) => w >= Math.max(1, week));
+
+  // Missed workout: on a rest day, offer yesterday's training if nothing was done yesterday.
+  const yDay = dayIdForDate(data.yesterday);
+  const missed: DayId | null =
+    !dayId && yDay && yDay !== 'D' && status.kind === 'active' && !data.recent.some((s) => s.date === data.yesterday) && !doneToday
+      ? yDay
+      : null;
+
+  return (
+    <Screen>
+      <header className="mb-4 mt-4">
+        <p className="text-caption font-semibold text-muted">{dateLine}</p>
+        <h1 className="text-title">{weekLabelAr(status)}</h1>
+      </header>
+
+      {data.active ? (
+        <Card className="border-2 border-pink-400">
+          <p className="flex items-center gap-2 font-semibold text-pink-ink">
+            <Icon name="later" size={20} /> عندك تمرين ما خلص
+          </p>
+          <h2 className="mt-1 text-heading">{DAYS[data.active.dayId].nameAr}</h2>
+          <Button size="lg" block className="mt-3" iconEnd="next" onClick={() => onNav('/workout')}>
+            نكمل من وين وقفتي؟
+          </Button>
+        </Card>
+      ) : status.kind === 'not-started' ? (
+        <NotStarted startDate={settings.startDate} today={today} />
+      ) : status.kind === 'finished' ? (
+        <Card>
+          <h2 className="text-title">خلصتي البرنامج! 🎉</h2>
+          <p className="mt-1 text-muted">12 أسبوع وأسبوع خفيف. فخورين فيك. تقدرين تبدين دورة جديدة وسجلك يبقى.</p>
+          <Button size="lg" block className="mt-3" onClick={() => onNav('/more/settings')}>
+            ابدئي دورة جديدة
+          </Button>
+        </Card>
+      ) : doneToday ? (
+        <Card className="text-center">
+          <span className="gradient-tile mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full text-pink-ink">
+            <Icon name="heart" size={32} />
+          </span>
+          <h2 className="mt-2 text-title">أحسنتي! خلصتي تمرين اليوم</h2>
+          <p className="text-muted">ارتاحي، واشربي موية، وكلي بروتين.</p>
+          <Button variant="secondary" className="mt-3" onClick={() => onNav(`/summary/${doneToday.id}`)}>
+            شوفي الملخص
+          </Button>
+        </Card>
+      ) : dayId && dayId !== 'D' ? (
+        <TrainingHero dayId={dayId} week={week} onStart={(l) => void start(dayId, l)} />
+      ) : dayId === 'D' ? (
+        <CardioHero week={week} arms={settings.saturdayArms} onStart={() => void start('D')} />
+      ) : (
+        <RestDay week={week} steps={data.habit?.steps ?? 0} stepsBase={settings.stepsBase} today={today} missed={missed} onMissed={(d) => void start(d)} onNav={onNav} />
+      )}
+
+      {/* Small cards */}
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Card className="flex flex-col items-center gap-2 text-center">
+          <Ring value={doneThisWeek / 4} size={84} stroke={9} label={`${doneThisWeek} من 4 هالأسبوع`}>
+            <span className="num text-heading font-bold">
+              {doneThisWeek}/4
+            </span>
+          </Ring>
+          <p className="text-caption font-semibold">التزامك هالأسبوع</p>
+          <p className="text-caption text-muted">{doneThisWeek === 0 ? 'عادي، نكمل اليوم' : doneThisWeek >= 4 ? 'أسبوع كامل!' : 'كل حصة تفرق'}</p>
+        </Card>
+        <button type="button" onClick={() => onNav('/progress?tab=body')} className="pressable rounded-xl bg-white p-4 text-start shadow-soft">
+          <Icon name="ruler" className="text-blue-ink" />
+          <p className="mt-1 font-semibold">فحص InBody</p>
+          <p className="text-caption text-muted">
+            {nextInBody ? (
+              <>
+                الجاي: أسبوع <Num>{nextInBody}</Num>
+                {nextInBody === Math.max(1, week) && <Badge tone="pink" className="ms-1">هالأسبوع</Badge>}
+              </>
+            ) : (
+              'خلصت فحوصات البرنامج'
+            )}
+          </p>
+          {wd === 0 && <p className="mt-1 text-caption font-semibold text-pink-ink">اليوم الأحد: قيسي الخصر</p>}
+        </button>
+      </div>
+    </Screen>
+  );
+}
+
+function NotStarted({ startDate, today }: { startDate: string; today: string }) {
+  const wd = weekdayOf(startDate);
+  return (
+    <Card>
+      <h2 className="text-heading">
+        البرنامج يبدأ {WEEKDAYS_AR[wd]} {formatDayMonthAr(startDate)}
+      </h2>
+      <p className="mt-1 text-muted">جهّزي ملابسك وقارورة موية. وأول أسبوع اطلبي من مدربة النادي توريك الأجهزة.</p>
+      <Button variant="secondary" className="mt-3" onClick={() => void updateSettings({ startDate: today })}>
+        أبي أبدأ من اليوم
+      </Button>
+      <div className="mt-4 border-t border-line pt-3">
+        <p className="mb-1 font-semibold">أول يوم: {DAYS.A.nameAr}</p>
+        <ExerciseList dayId="A" week={1} />
+      </div>
+    </Card>
+  );
+}
+
+function TrainingHero({ dayId, week, onStart }: { dayId: DayId; week: number; onStart: (light: boolean) => void }) {
+  const day = DAYS[dayId];
+  return (
+    <Card className="p-0">
+      <div className="gradient-tile rounded-t-xl p-4">
+        <DayHeader dayId={dayId} />
+        <div className="mt-2">
+          <Duration dayId={dayId} week={week} />
+        </div>
+      </div>
+      <div className="px-4">
+        <ExerciseList dayId={dayId} week={week} />
+        {day.postCardio && (
+          <p className="flex items-center gap-2 border-t border-line py-2 text-muted">
+            <Icon name="heart" size={18} className="text-pink-ink" />
+            وبعدها كارديو: {day.postCardio.nameAr} <Num>{day.postCardio.minutes}</Num> د
+          </p>
+        )}
+      </div>
+      <div className="p-4 pt-1">
+        <Button size="lg" block iconEnd="next" onClick={() => onStart(false)}>
+          ابدئي التمرين
+        </Button>
+        <Button variant="ghost" block className="mt-1" icon="feather" onClick={() => onStart(true)}>
+          يوم خفيف اليوم
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+function CardioHero({ week, arms, onStart }: { week: number; arms: boolean; onStart: () => void }) {
+  const plan = saturdayCardio(Math.max(1, week));
+  const armsAvailable = week >= SATURDAY_ARMS_FROM_WEEK && week <= 12;
+  return (
+    <Card className="p-0">
+      <div className="gradient-tile rounded-t-xl p-4">
+        <DayHeader dayId="D" />
+        <p className="mt-2 text-muted">
+          <T>{CARDIO_DAY.why}</T>
+        </p>
+      </div>
+      <div className="space-y-3 p-4">
+        <p className="text-heading">
+          اليوم: <Num>{plan.minutesAr}</Num> دقيقة {plan.intervalsAllowed ? 'أو متقطع' : 'متوسطة'}
+        </p>
+        {week <= 4 ? (
+          <p className="text-muted">
+            <T>{`${CARDIO_DAY.early.parts.map((p) => `${p.nameAr} ${p.minutes} د`).join(' + ')} — ${CARDIO_DAY.early.intensity}`}</T>
+          </p>
+        ) : (
+          <p className="text-muted">
+            <T>{CARDIO_DAY.later.intervals.body}</T>
+          </p>
+        )}
+        <p className="text-muted">
+          <T>{CARDIO_DAY.abs.title}</T>
+        </p>
+        {armsAvailable && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={arms}
+            onClick={() => void updateSettings({ saturdayArms: !arms })}
+            className="pressable flex min-h-tap w-full items-center gap-3 rounded-lg bg-bg p-3 text-start"
+          >
+            <span className="flex-1">
+              <span className="block font-semibold">ذراع قبل الكارديو (اختياري)</span>
+              <span className="block text-caption text-muted">لو حسيتي عضلك تعبان بكرة الأحد، خففي أو اكتفي بالكارديو.</span>
+            </span>
+            <Badge tone={arms ? 'success' : 'neutral'} icon={arms ? 'check' : undefined}>
+              {arms ? 'مضاف' : 'مو مضاف'}
+            </Badge>
+          </button>
+        )}
+        <Button size="lg" block iconEnd="next" onClick={onStart}>
+          ابدئي الكارديو
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+function RestDay({
+  week,
+  steps,
+  stepsBase,
+  today,
+  missed,
+  onMissed,
+  onNav,
+}: {
+  week: number;
+  steps: number;
+  stepsBase: number;
+  today: string;
+  missed: DayId | null;
+  onMissed: (d: DayId) => void;
+  onNav: (to: string) => void;
+}) {
+  const goal = stepsGoal(week, stepsBase).goal;
+  const tips = [...EIGHT_STEPS, ...TIPS.slice(0, 6)];
+  const tip = tips[Math.abs(daysBetween('2026-01-01', today)) % tips.length]!;
+  return (
+    <>
+      <Card>
+        <p className="font-semibold text-pink-ink">يوم راحة + مشي</p>
+        <div className="mt-2 flex items-center gap-4">
+          <Ring value={steps / goal} size={120} stroke={12} color={colors.blue.ink} label={`${steps} من ${goal} خطوة`}>
+            <span className="num text-heading font-bold">{steps.toLocaleString('en-US')}</span>
+            <span className="text-caption text-muted">
+              من <Num>{goal.toLocaleString('en-US')}</Num>
+            </span>
+          </Ring>
+          <div className="min-w-0 flex-1">
+            <p className="text-heading">هدف خطواتك</p>
+            <p className="text-muted">
+              <T>أسهل طريقة: مشي 10–15 د بعد الغدا والعشا.</T>
+            </p>
+            <Button variant="secondary" className="mt-2" icon="steps" onClick={() => onNav('/habits')}>
+              سجّلي خطواتك
+            </Button>
+          </div>
+        </div>
+      </Card>
+      {missed && (
+        <Card className="mt-3">
+          <p className="font-semibold">فاتك تمرين {DAYS[missed].weekdayAr}؟</p>
+          <p className="text-muted">عادي، تقدرين تسوينه اليوم — {DAYS[missed].nameAr}.</p>
+          <Button variant="secondary" className="mt-2" iconEnd="next" onClick={() => onMissed(missed)}>
+            سويه اليوم
+          </Button>
+        </Card>
+      )}
+      <Card className="mt-3">
+        <p className="flex items-center gap-2 text-caption font-semibold text-blue-ink">
+          <Icon name="star" size={18} /> نصيحة اليوم
+        </p>
+        <p className="mt-1 font-semibold">{tip.title}</p>
+        <p className="text-muted">
+          <T>{tip.body}</T>
+        </p>
+      </Card>
+    </>
+  );
+}
