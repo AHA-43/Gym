@@ -1,0 +1,70 @@
+# Design system, HCI and accessibility
+
+## Tokens (`src/styles/tokens.ts` → Tailwind)
+- **Brand:** blue `#6EA8DC/#A9CDEE/#E3F0FB`, pink `#EE8FAA/#FDE3EB/#D9688A`, navy `#2E3A59`, background `#F8FAFD`.
+- **Text-safe shades (WCAG AA on white, #F8FAFD, blue-100 and pink-100):**
+
+  | Token | Hex | Contrast on white |
+  |---|---|---|
+  | navy | `#2E3A59` | 11.3 |
+  | muted | `#56627C` | 6.1 |
+  | blue-ink | `#2A649A` | 6.2 |
+  | pink-ink | `#A8395C` | 6.2 |
+  | success | `#1F7A4D` | 5.3 |
+  | warning | `#9A5B00` | 5.4 |
+  | danger | `#B42318` | 6.6 |
+
+- The pastel brand colours are used only for fills, icons and illustrations, never for body text (their contrast is 2.2–3.3).
+- **Type:** Thmanyah Sans (self-hosted, licence in `src/assets/fonts`).
+  - Scale: display 40/48, title 24, heading 18, body 16 (line-height 1.6), caption 13 (minimum).
+  - Sizes are in rem, and iOS Dynamic Type is followed via `font: -apple-system-body`.
+- **Spacing and radius:** 4/8 px grid; radius 12–24; soft shadows only.
+- **Motion:** 150–250 ms ease-out, only for screen enter, sheets, set completion and the timer.
+  - Everything is disabled under `prefers-reduced-motion`.
+- **Components:** Button, IconButton, Chip, Card, Badge, Stepper, BottomSheet, SegmentedControl, ProgressDots, Ring (timer, consistency, steps), Toast with Undo, EmptyState, Skeleton, Disclosure, SwitchRow, CheckRow, LineChart, Sparkline, TabBar.
+  - All of them are shown at `/styleguide`.
+- **Illustrations (`components/figure.tsx`):**
+  - One style throughout: a woman figure with real proportions, built with forward kinematics (joint angles).
+  - Detailed machines: frame, upholstery, weight stack with selector pin, pulleys and cables.
+  - A pink arrow shows the direction of the movement.
+
+## Where each HCI principle is applied
+| Principle | Applied in |
+|---|---|
+| Context of use | Weight and reps at 44 px; high contrast; primary actions in the bottom thumb zone (Workout, Rest, Cardio, sheets). |
+| Fitts's law | Every control ≥ 48 px, primary actions 56 px. Enforced by the e2e test «tap targets». |
+| Hick's law | One primary action per screen. Secondary actions sit in a 4-item row plus the «المزيد» sheet. |
+| Recognition over recall | Pre-filled weight and reps; «المرة اللي فاتت»; machine-settings chip with photo; thumbnails everywhere. |
+| Visibility of status | «تمرين 2 من 5»; set dots; rest ring; «انحفظت الجولة» toast; weekly consistency ring. |
+| Feedback ≤ 100 ms | `.pressable` scale on press; Web Audio tones; vibration only when supported (Android). |
+| Error prevention | Steppers (typing still possible, Arabic digits accepted); jump > 50% asks for confirmation. |
+| Error recovery | Undo toast for logging, skipping, «later», ending a session, deleting measurements, import and reset. No confirm dialogs. |
+| Progressive disclosure | How-to steps are open for the first 2 sessions on a machine, then collapsed (the caution stays visible). |
+| Consistency | One component per job; «تم» and «next» always in the same place. |
+| Interruption tolerance | Auto-save after every set; resume card; rest timer restored from its stored end time. |
+| Ethical motivation | Personal records, first-machine badges, strength percentages, consistency ring. No streaks, no red. Waist before scale. |
+| Trust | Local IndexedDB, `storage.persist()`, no analytics; the only external links are YouTube searches. |
+
+## RTL craft
+- `dir="rtl" lang="ar"` and logical properties (`ps-`, `ms-`, `start-`).
+- Directional icons are drawn for RTL («next» points left). Play icons, clocks and checkmarks are not mirrored.
+- Swiping left goes to the next exercise.
+- Numbers use Western digits.
+  - `<Num>` isolates numbers.
+  - `<T>` auto-isolates every range or product («40–45», «3 × 12») inside PDF text, because Unicode bidi would otherwise flip en-dash ranges to «45–40».
+- Charts run time right-to-left.
+
+## Nielsen heuristic review of Workout mode
+Findings and fixes:
+1. **Match with the real world:** mixed number and Arabic isolates scrambled «كجم × 10». Fixed with `KgReps` and `T`.
+2. **Visibility of status:** the toast covered the secondary row. Moved it above the thumb zone.
+3. **User control:** the learn step's action was outside the thumb zone. Moved it into the bottom bar.
+4. **Flexibility:** effort chips read «+3». Changed to «3+».
+5. **Aesthetic:** ranges wrapped across lines. Added `white-space: nowrap` to number isolates.
+6. **Error prevention:** at 200% text the illustration overflowed and pushed the bottom bar off-screen. Switched it to a percentage width.
+
+## QA results
+- **Unit tests (Vitest):** 78 passing. They cover phases, progression, honesty test, stats, session model, repository, backup and bidi.
+- **End-to-end (Playwright):** 36 passing at 390×844 and 375×667. They cover the flows, axe (WCAG 2.2 AA tags), 200% text zoom, tap-target sizes and offline mode.
+- **Lighthouse:** Accessibility 100 · Best Practices 100 · PWA 100 (Lighthouse 11) · Performance 91–96 with simulated slow 4G.
+- **Initial JS:** 121 KB gzipped, against a 200 KB budget.
