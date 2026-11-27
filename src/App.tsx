@@ -34,6 +34,14 @@ function Loading() {
 
 const FULLSCREEN = ['/workout', '/cardio', '/onboarding', '/summary'];
 
+function alreadyWelcomed(): boolean {
+  try {
+    return sessionStorage.getItem('khotati-welcomed') === '1';
+  } catch {
+    return true;
+  }
+}
+
 export function App() {
   const settings = useSettings();
   const loc = useLocation();
@@ -66,7 +74,7 @@ export function App() {
   if (settings === null) return <Loading />;
 
   const hideTabs = FULLSCREEN.some((p) => loc.pathname.startsWith(p));
-  const showWelcome = welcome && settings.onboarded && !free && !loc.pathname.startsWith('/workout') && !loc.pathname.startsWith('/cardio');
+  const showWelcome = welcome && !alreadyWelcomed() && settings.onboarded && !free && !loc.pathname.startsWith('/workout') && !loc.pathname.startsWith('/cardio');
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-white focus:p-3">
