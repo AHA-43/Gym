@@ -15,6 +15,8 @@ import { getExercise, videoUrl } from '../data/exercises';
 import { WARMUP } from '../data/program';
 import {
   applyLight,
+  deleteSession,
+  restoreSession,
   deleteSet,
   finishSession,
   getActiveSession,
@@ -239,6 +241,20 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         void save({ ...before, status: 'active', finishedAt: undefined }).then(() => nav('/workout'));
       },
     });
+  };
+
+  const removeWorkout = async () => {
+    setSheet('none');
+    const snap = await deleteSession(session.id);
+    nav('/');
+    if (snap)
+      toast({
+        message: 'حذفنا التمرين',
+        icon: 'trash',
+        actionLabel: 'تراجعي',
+        durationMs: 8000,
+        onAction: () => void restoreSession(snap).then(() => nav('/workout')),
+      });
   };
 
   const skipSlot = async () => {
@@ -649,6 +665,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         onSkip={() => void skipSlot()}
         onEnd={() => void endSession()}
         onHowTo={() => setSheet('howto')}
+        onDelete={() => void removeWorkout()}
       />
       <BottomSheet open={sheet === 'zoom'} onClose={() => setSheet('none')} title={ex.nameAr}>
         <Illustration name={ex.illustration} title={`رسمة توضيحية: ${ex.nameAr}`} className="w-full rounded-xl" />

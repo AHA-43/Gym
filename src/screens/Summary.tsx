@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { AchievementTile, Confetti } from '../components/motivation';
-import { updateSettings } from '../db/repo';
+import { deleteSession, restoreSession, updateSettings } from '../db/repo';
+import { useToast } from '../components/Toast';
 import { loadAchievementInput } from '../hooks/useAchievements';
 import { ACHIEVEMENTS, isUnlocked, totalVolume, volumeComparison, type Achievement } from '../logic/achievements';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -55,6 +56,7 @@ function SummaryView({
   onNav: (to: string) => void;
 }) {
   const { s, sets, firstTimes } = data;
+  const toast = useToast();
   const [newBadges, setNewBadges] = useState<{ a: Achievement; current: number; target: number }[]>([]);
   const [party, setParty] = useState(false);
   useEffect(() => {
@@ -188,6 +190,26 @@ function SummaryView({
             رجوع لليوم
           </Button>
         )}
+        <Button
+          variant="ghost"
+          block
+          icon="trash"
+          onClick={() =>
+            void deleteSession(s.id).then((snap) => {
+              nav('/');
+              if (snap)
+                toast({
+                  message: 'حذفنا التمرين',
+                  icon: 'trash',
+                  actionLabel: 'تراجعي',
+                  durationMs: 8000,
+                  onAction: () => void restoreSession(snap),
+                });
+            })
+          }
+        >
+          احذفي هالتمرين (كان تجربة)
+        </Button>
       </div>
     </main>
   );

@@ -208,6 +208,7 @@ export function MoreSheet({
   onSkip,
   onEnd,
   onHowTo,
+  onDelete,
 }: {
   open: boolean;
   onClose: () => void;
@@ -216,6 +217,7 @@ export function MoreSheet({
   onSkip: () => void;
   onEnd: () => void;
   onHowTo: () => void;
+  onDelete: () => void;
 }) {
   return (
     <BottomSheet open={open} onClose={onClose} title="خيارات">
@@ -250,6 +252,7 @@ export function MoreSheet({
         <OptionButton title="طريقة الأداء" body="الخطوات والتنبيه" icon="list" onClick={onHowTo} />
         <OptionButton title="تخطي هالتمرين" icon="next" onClick={onSkip} />
         <OptionButton title="أنهي تمرين اليوم" body="ينحفظ اللي سويتيه" icon="check" onClick={onEnd} />
+        <OptionButton title="احذفي هالتمرين" body="كان تجربة؟ نحذفه كأنه ما صار (وتقدرين تتراجعين)" icon="trash" onClick={onDelete} />
       </div>
     </BottomSheet>
   );

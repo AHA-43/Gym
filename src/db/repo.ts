@@ -377,3 +377,33 @@ export async function deletePeriod(id: string): Promise<void> {
 export async function putPeriod(p: Period): Promise<void> {
   await db.periods.put(p);
 }
+
+// ───────────── Delete a session (e.g. a trial run) with undo ─────────────
+
+export interface SessionSnapshot {
+  session: Session;
+  sets: SetLog[];
+  pain: PainEvent[];
+}
+
+/** Removes a session with its sets and pain events. Returns a snapshot for undo. */
+export async function deleteSession(id: string): Promise<SessionSnapshot | null> {
+  return db.transaction('rw', db.sessions, db.sets, db.pain, async () => {
+    const session = await db.sessions.get(id);
+    if (!session) return null;
+    const sets = await db.sets.where('sessionId').equals(id).toArray();
+    const pain = await db.pain.where('sessionId').equals(id).toArray();
+    await db.sets.bulkDelete(sets.map((s) => s.id));
+    await db.pain.bulkDelete(pain.map((p) => p.id));
+    await db.sessions.delete(id);
+    return { session, sets, pain };
+  });
+}
+
+export async function restoreSession(s: SessionSnapshot): Promise<void> {
+  await db.transaction('rw', db.sessions, db.sets, db.pain, async () => {
+    await db.sessions.put(s.session);
+    if (s.sets.length) await db.sets.bulkPut(s.sets);
+    if (s.pain.length) await db.pain.bulkPut(s.pain);
+  });
+}

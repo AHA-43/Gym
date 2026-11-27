@@ -7,6 +7,8 @@ import {
   historyFor,
   lastPerformance,
   logSet,
+  deleteSession,
+  restoreSession,
   startPeriod,
   suggestionFor,
   updateSettings,
@@ -128,6 +130,20 @@ describe('cycle-aware sessions', () => {
     await startPeriod('2026-12-26');
     const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5, startDate: '2026-11-29' });
     expect(s.period).toBeUndefined();
+  });
+});
+
+describe('delete session', () => {
+  it('removes the session and its sets, and undo restores them', async () => {
+    const s = await createSession({ dayId: 'A', date: '2026-11-29', week: 1, startDate: '2026-11-29' });
+    await logSet({ session: s, blockIndex: 0, slotIndex: 0, setIndex: 0, exerciseId: 'hip-thrust', slotExerciseId: 'hip-thrust', weight: 10, reps: 12, isAlternative: false, kind: 'work' });
+    const snap = await deleteSession(s.id);
+    expect(await db.sessions.count()).toBe(0);
+    expect(await db.sets.count()).toBe(0);
+    expect(await historyFor('hip-thrust')).toEqual([]);
+    await restoreSession(snap!);
+    expect(await db.sets.count()).toBe(1);
+    expect(await deleteSession('nope')).toBeNull();
   });
 });
 

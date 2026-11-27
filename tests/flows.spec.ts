@@ -232,3 +232,24 @@ test('setup guide: where the seat, shoulders and knees go — in workout and the
   await page.goto('/more/exercises/pec-deck');
   await expect(page.getByText(/الكتف بمحاذاة محور الجهاز/)).toBeVisible();
 });
+
+test('delete a trial workout (with undo) — from workout mode and from the summary', async ({ page }) => {
+  await setup(page);
+  await startWorkout(page);
+  await passLearn(page);
+  await logSet(page);
+  await skipRest(page);
+  await page.getByRole('button', { name: 'المزيد' }).click();
+  await page.getByRole('button', { name: /احذفي هالتمرين/ }).click();
+  await expect(page.getByText('حذفنا التمرين')).toBeVisible();
+  await expect(page.getByRole('button', { name: /ابدئي التمرين/ })).toBeVisible();
+  // Finished workout → delete from the summary
+  await startWorkout(page);
+  await passLearn(page);
+  await logSet(page);
+  await skipRest(page);
+  await page.getByRole('button', { name: 'المزيد' }).click();
+  await page.getByRole('button', { name: /أنهي تمرين اليوم/ }).click();
+  await page.getByRole('button', { name: /احذفي هالتمرين/ }).click();
+  await expect(page.getByRole('button', { name: /ابدئي التمرين/ })).toBeVisible();
+});
