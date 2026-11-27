@@ -1,0 +1,355 @@
+/**
+ * Repository layer: the only module that talks to IndexedDB.
+ * Screens call these functions; a future cloud sync can wrap them.
+ */
+import { getExercise } from '../data/exercises';
+import { INBODY_BASELINE } from '../data/inbody';
+import type { DayId, RepRange } from '../data/types';
+import { nextSunday, toISODate } from '../logic/dates';
+import { isHonestySlot } from '../logic/honesty';
+import { planSession } from '../logic/program';
+import { suggestNext, type Effort, type SessionPerf, type Suggestion } from '../logic/progression';
+import { isPersonalRecord } from '../logic/stats';
+import {
+  DEFAULT_SETTINGS,
+  db,
+  uid,
+  type HabitLog,
+  type InBodyScan,
+  type MachineSetting,
+  type Measurement,
+  type PainEvent,
+  type Session,
+  type SessionBlock,
+  type SetLog,
+  type Settings,
+  type SlotState,
+} from './schema';
+
+// ───────────── Settings ─────────────
+
+export async function getSettings(): Promise<Settings | undefined> {
+  return db.settings.get('app');
+}
+
+export async function ensureSettings(today = toISODate(new Date())): Promise<Settings> {
+  const s = await db.settings.get('app');
+  if (s) return s;
+  const fresh: Settings = { ...DEFAULT_SETTINGS, startDate: nextSunday(today) };
+  await db.settings.put(fresh);
+  await seedBaseline();
+  return fresh;
+}
+
+export async function updateSettings(patch: Partial<Omit<Settings, 'key'>>): Promise<void> {
+  await db.settings.update('app', patch);
+}
+
+/** First InBody scan from the PDF, marked approximate (wrong height). */
+export async function seedBaseline(): Promise<void> {
+  if ((await db.inbody.count()) > 0) return;
+  await db.inbody.put({
+    id: 'baseline',
+    date: INBODY_BASELINE.dateIso,
+    weightKg: INBODY_BASELINE.weightKg,
+    fatPct: INBODY_BASELINE.fatPct,
+    muscleKg: INBODY_BASELINE.muscleKg,
+    visceral: INBODY_BASELINE.visceral,
+    approximate: true,
+    note: 'تقريبي — الطول كان خطأ',
+  });
+}
+
+export async function requestPersistence(): Promise<boolean> {
+  try {
+    if (navigator.storage?.persist) return await navigator.storage.persist();
+  } catch {
+    /* ignore */
+  }
+  return false;
+}
+
+// ───────────── Sessions ─────────────
+
+export async function getActiveSession(): Promise<Session | undefined> {
+  return db.sessions.where('status').equals('active').first();
+}
+
+async function honestyDoneInWeek(week: number, startDate: string): Promise<boolean> {
+  const sessions = await db.sessions.where('week').equals(week).toArray();
+  return sessions.some(
+    (s) =>
+      s.date >= startDate &&
+      s.blocks.some((b) => b.type === 'lift' && b.slots.some((sl) => sl.honesty && !sl.skipped)),
+  );
+}
+
+export interface CreateSessionInput {
+  dayId: DayId;
+  date: string;
+  week: number;
+  light?: boolean;
+  saturdayArms?: boolean;
+  startDate: string;
+}
+
+export async function createSession(i: CreateSessionInput): Promise<Session> {
+  const existing = await getActiveSession();
+  if (existing) return existing;
+  const light = i.light ?? false;
+  const done = await honestyDoneInWeek(i.week, i.startDate);
+  let honestyAssigned = false;
+  const basePlan = planSession(i.dayId, i.week, { saturdayArms: i.saturdayArms });
+  const plan = planSession(i.dayId, i.week, { light, saturdayArms: i.saturdayArms });
+  const blocks: SessionBlock[] = plan.map((b, bi) => {
+    if (b.type === 'cardio') return { type: 'cardio', label: b.label, done: false };
+    const base = basePlan[bi];
+    const slots: SlotState[] = b.slots.map((sl, si) => {
+      const eligible =
+        b.label === 'main' &&
+        !honestyAssigned &&
+        isHonestySlot({ week: i.week, exerciseId: sl.exerciseId, light: false, isAlternative: false, doneThisWeek: done });
+      if (eligible) honestyAssigned = true;
+      const baseSets = base?.type === 'lift' ? (base.slots[si]?.prescription.sets ?? sl.prescription.sets) : sl.prescription.sets;
+      return {
+        exerciseId: sl.exerciseId,
+        position: sl.position,
+        baseSets,
+        sets: sl.prescription.sets,
+        reps: sl.prescription.reps,
+        effort: sl.prescription.effort,
+        heavy: sl.prescription.heavy,
+        useAlt: false,
+        skipped: false,
+        later: false,
+        painStopped: false,
+        learnDone: false,
+        honestyEligible: eligible,
+        honesty: eligible && !light,
+      };
+    });
+    return { type: 'lift', label: b.label, slots, order: slots.map((_, idx) => idx) };
+  });
+  const s: Session = {
+    id: uid(),
+    date: i.date,
+    dayId: i.dayId,
+    week: i.week,
+    startedAt: Date.now(),
+    status: 'active',
+    light,
+    blocks,
+    blockIndex: 0,
+    cursor: 0,
+    warmupDone: false,
+  };
+  await db.sessions.put(s);
+  return s;
+}
+
+export async function saveSession(s: Session): Promise<void> {
+  await db.sessions.put(s);
+}
+
+export async function getSession(id: string): Promise<Session | undefined> {
+  return db.sessions.get(id);
+}
+
+/** Toggle «يوم خفيف»: one set fewer per exercise, honesty test hidden. */
+export function applyLight(s: Session, light: boolean): Session {
+  return {
+    ...s,
+    light,
+    blocks: s.blocks.map((b) =>
+      b.type !== 'lift'
+        ? b
+        : {
+            ...b,
+            slots: b.slots.map((sl) => ({
+              ...sl,
+              sets: light ? Math.max(1, sl.baseSets - 1) : sl.baseSets,
+              honesty: sl.honestyEligible && !light,
+            })),
+          },
+    ),
+  };
+}
+
+export async function finishSession(id: string): Promise<void> {
+  await db.sessions.update(id, { status: 'done', finishedAt: Date.now(), restEndsAt: undefined });
+}
+
+export async function discardSessionIfEmpty(id: string): Promise<boolean> {
+  const n = await db.sets.where('sessionId').equals(id).count();
+  if (n === 0) {
+    await db.sessions.delete(id);
+    return true;
+  }
+  return false;
+}
+
+// ───────────── Sets ─────────────
+
+export interface LogSetInput {
+  session: Session;
+  blockIndex: number;
+  slotIndex: number;
+  setIndex: number;
+  exerciseId: string;
+  slotExerciseId: string;
+  weight: number;
+  reps: number;
+  isAlternative: boolean;
+  kind: 'work' | 'learn';
+  honestyExtra?: number;
+}
+
+export async function logSet(i: LogSetInput): Promise<SetLog> {
+  const prev = await db.sets
+    .where('exerciseId')
+    .equals(i.exerciseId)
+    .filter((x) => x.kind === 'work' && x.sessionId !== i.session.id)
+    .toArray();
+  const log: SetLog = {
+    id: uid(),
+    sessionId: i.session.id,
+    date: i.session.date,
+    exerciseId: i.exerciseId,
+    slotExerciseId: i.slotExerciseId,
+    blockIndex: i.blockIndex,
+    slotIndex: i.slotIndex,
+    setIndex: i.setIndex,
+    weight: i.weight,
+    reps: i.reps,
+    isAlternative: i.isAlternative,
+    kind: i.kind,
+    honestyExtra: i.honestyExtra,
+    isPR: i.kind === 'work' && isPersonalRecord(prev, i),
+    timestamp: Date.now(),
+  };
+  await db.sets.put(log);
+  return log;
+}
+
+export async function setEffort(setId: string, effort: Effort | undefined): Promise<void> {
+  await db.sets.update(setId, { effort });
+}
+
+export async function deleteSet(id: string): Promise<void> {
+  await db.sets.delete(id);
+}
+
+export async function setsForSession(sessionId: string): Promise<SetLog[]> {
+  return db.sets.where('sessionId').equals(sessionId).sortBy('timestamp');
+}
+
+/** Work sets for an exercise grouped into SessionPerf (oldest → newest). */
+export async function historyFor(exerciseId: string, excludeSessionId?: string): Promise<SessionPerf[]> {
+  const sets = (await db.sets.where('exerciseId').equals(exerciseId).toArray()).filter(
+    (x) => x.kind === 'work' && x.sessionId !== excludeSessionId,
+  );
+  if (!sets.length) return [];
+  const bySession = new Map<string, SetLog[]>();
+  for (const s of sets) bySession.set(s.sessionId, [...(bySession.get(s.sessionId) ?? []), s]);
+  const sessions = await db.sessions.bulkGet([...bySession.keys()]);
+  const out: (SessionPerf & { ts: number })[] = [];
+  for (const sess of sessions) {
+    if (!sess) continue;
+    const ss = (bySession.get(sess.id) ?? []).sort((a, b) => a.setIndex - b.setIndex);
+    const first = ss[0]!;
+    const block = sess.blocks[first.blockIndex];
+    const slot = block?.type === 'lift' ? block.slots[first.slotIndex] : undefined;
+    const range: RepRange = slot?.reps ?? [10, 12];
+    out.push({
+      date: sess.date,
+      ts: sess.startedAt,
+      sets: ss.map((x) => ({ weight: x.weight, reps: x.reps, effort: x.effort })),
+      repsRange: range,
+      plannedSets: slot?.sets ?? ss.length,
+      excluded: sess.light || !!slot?.painStopped,
+      honestyExtra: ss.find((x) => x.honestyExtra !== undefined)?.honestyExtra,
+    });
+  }
+  return out.sort((a, b) => a.ts - b.ts).map(({ ts: _ts, ...rest }) => rest);
+}
+
+export async function suggestionFor(exerciseId: string, nextRange: RepRange, excludeSessionId?: string): Promise<Suggestion> {
+  const ex = getExercise(exerciseId);
+  const [history, ms] = await Promise.all([historyFor(exerciseId, excludeSessionId), db.machineSettings.get(exerciseId)]);
+  return suggestNext({
+    history,
+    stepKg: ex.stepKg,
+    nextRange,
+    startKg: ex.startKg,
+    machineMinJumpKg: ms?.minJumpKg,
+  });
+}
+
+/** Last time's top set: «المرة اللي فاتت: 15 كجم × 12». */
+export async function lastPerformance(
+  exerciseId: string,
+  excludeSessionId?: string,
+): Promise<{ weight: number; reps: number; date: string } | undefined> {
+  const h = await historyFor(exerciseId, excludeSessionId);
+  const last = h.at(-1);
+  if (!last) return undefined;
+  const top = last.sets.reduce((a, b) => (b.weight > a.weight || (b.weight === a.weight && b.reps > a.reps) ? b : a));
+  return { weight: top.weight, reps: top.reps, date: last.date };
+}
+
+export async function sessionsWithExercise(exerciseId: string): Promise<number> {
+  const sets = await db.sets.where('exerciseId').equals(exerciseId).toArray();
+  return new Set(sets.map((s) => s.sessionId)).size;
+}
+
+// ───────────── Machine settings ─────────────
+
+export async function getMachineSetting(exerciseId: string): Promise<MachineSetting | undefined> {
+  return db.machineSettings.get(exerciseId);
+}
+
+export async function saveMachineSetting(m: Omit<MachineSetting, 'updatedAt'>): Promise<void> {
+  await db.machineSettings.put({ ...m, updatedAt: Date.now() });
+}
+
+// ───────────── Pain ─────────────
+
+export async function logPain(e: Omit<PainEvent, 'id' | 'timestamp'>): Promise<PainEvent> {
+  const ev: PainEvent = { ...e, id: uid(), timestamp: Date.now() };
+  await db.pain.put(ev);
+  return ev;
+}
+
+export async function updatePainAction(id: string, action: PainEvent['action']): Promise<void> {
+  await db.pain.update(id, { action });
+}
+
+// ───────────── Body & habits ─────────────
+
+export async function saveMeasurement(m: Omit<Measurement, 'id'> & { id?: string }): Promise<Measurement> {
+  const rec: Measurement = { ...m, id: m.id ?? uid() };
+  await db.measurements.put(rec);
+  return rec;
+}
+
+export async function deleteMeasurement(id: string): Promise<void> {
+  await db.measurements.delete(id);
+}
+
+export async function saveInBody(s: Omit<InBodyScan, 'id'> & { id?: string }): Promise<InBodyScan> {
+  const rec: InBodyScan = { ...s, id: s.id ?? uid() };
+  await db.inbody.put(rec);
+  return rec;
+}
+
+export async function deleteInBody(id: string): Promise<void> {
+  await db.inbody.delete(id);
+}
+
+export async function getHabit(date: string): Promise<HabitLog> {
+  return (await db.habits.get(date)) ?? { date };
+}
+
+export async function saveHabit(h: HabitLog): Promise<void> {
+  await db.habits.put(h);
+}

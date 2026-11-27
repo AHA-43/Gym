@@ -1,0 +1,172 @@
+import Dexie, { type Table } from 'dexie';
+import type { DayId, RepRange } from '../data/types';
+import type { EffortHint } from '../logic/program';
+import type { Effort } from '../logic/progression';
+
+export interface Settings {
+  key: 'app';
+  onboarded: boolean;
+  startDate: string;
+  sound: boolean;
+  restCompound: number;
+  restOther: number;
+  saturdayArms: boolean;
+  stepsBase: number;
+  showEnglish: boolean;
+}
+
+export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
+  key: 'app',
+  onboarded: false,
+  sound: true,
+  restCompound: 120,
+  restOther: 90,
+  saturdayArms: false,
+  stepsBase: 3000,
+  showEnglish: true,
+};
+
+export interface SlotState {
+  /** Main exercise of the slot (template). */
+  exerciseId: string;
+  position: number;
+  /** Sets before the light-day adjustment. */
+  baseSets: number;
+  sets: number;
+  reps: RepRange;
+  effort: EffortHint;
+  heavy: boolean;
+  useAlt: boolean;
+  skipped: boolean;
+  later: boolean;
+  painStopped: boolean;
+  learnDone: boolean;
+  honesty: boolean;
+  honestyEligible: boolean;
+}
+
+export type SessionBlock =
+  | { type: 'lift'; label: 'main' | 'arms' | 'abs'; slots: SlotState[]; order: number[] }
+  | { type: 'cardio'; label: 'post' | 'main'; done: boolean; minutes?: number; machine?: string; skipped?: boolean };
+
+export interface Session {
+  id: string;
+  date: string;
+  dayId: DayId;
+  week: number;
+  startedAt: number;
+  finishedAt?: number;
+  status: 'active' | 'done';
+  light: boolean;
+  blocks: SessionBlock[];
+  blockIndex: number;
+  /** Index into the current lift block's `order` being viewed. */
+  cursor: number;
+  warmupDone: boolean;
+  restEndsAt?: number;
+  restTotal?: number;
+  stretchDone?: boolean;
+}
+
+export interface SetLog {
+  id: string;
+  sessionId: string;
+  date: string;
+  /** Exercise actually performed (alternative id when swapped). */
+  exerciseId: string;
+  /** Main exercise of the slot. */
+  slotExerciseId: string;
+  blockIndex: number;
+  slotIndex: number;
+  setIndex: number;
+  weight: number;
+  reps: number;
+  effort?: Effort;
+  isAlternative: boolean;
+  kind: 'work' | 'learn';
+  honestyExtra?: number;
+  isPR?: boolean;
+  timestamp: number;
+}
+
+export interface MachineSetting {
+  exerciseId: string;
+  seat?: string;
+  pad?: string;
+  note?: string;
+  minJumpKg?: number;
+  photo?: Blob;
+  updatedAt: number;
+}
+
+export interface Measurement {
+  id: string;
+  date: string;
+  waistCm?: number;
+  armCm?: number;
+  hipsCm?: number;
+}
+
+export interface InBodyScan {
+  id: string;
+  date: string;
+  weightKg?: number;
+  fatPct?: number;
+  muscleKg?: number;
+  visceral?: number;
+  approximate?: boolean;
+  note?: string;
+}
+
+export interface HabitLog {
+  date: string;
+  training?: boolean;
+  protein?: boolean;
+  steps?: number;
+  water?: boolean;
+  sleep?: boolean;
+}
+
+export interface PainEvent {
+  id: string;
+  sessionId?: string;
+  exerciseId: string;
+  timestamp: number;
+  action: 'alternative' | 'skip' | 'end' | 'none';
+}
+
+export class KhotatiDB extends Dexie {
+  settings!: Table<Settings, string>;
+  sessions!: Table<Session, string>;
+  sets!: Table<SetLog, string>;
+  machineSettings!: Table<MachineSetting, string>;
+  measurements!: Table<Measurement, string>;
+  inbody!: Table<InBodyScan, string>;
+  habits!: Table<HabitLog, string>;
+  pain!: Table<PainEvent, string>;
+
+  constructor(name = 'khotati') {
+    super(name);
+    // Version 1. Add future migrations with this.version(2).stores({...}).upgrade(tx => ...).
+    this.version(1).stores({
+      settings: '&key',
+      sessions: '&id, date, dayId, status, week',
+      sets: '&id, sessionId, exerciseId, slotExerciseId, date, [exerciseId+date]',
+      machineSettings: '&exerciseId',
+      measurements: '&id, date',
+      inbody: '&id, date',
+      habits: '&date',
+      pain: '&id, sessionId, exerciseId, timestamp',
+    });
+  }
+}
+
+export const db = new KhotatiDB();
+
+export const TABLES = ['settings', 'sessions', 'sets', 'machineSettings', 'measurements', 'inbody', 'habits', 'pain'] as const;
+export type TableName = (typeof TABLES)[number];
+
+export function uid(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
