@@ -1,4 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useState } from 'react';
+import { AchievementTile, Confetti } from '../components/motivation';
+import { updateSettings } from '../db/repo';
+import { loadAchievementInput } from '../hooks/useAchievements';
+import { ACHIEVEMENTS, isUnlocked, totalVolume, volumeComparison, type Achievement } from '../logic/achievements';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { Illustration } from '../components/Illustration';
@@ -37,7 +42,44 @@ export default function Summary() {
       </main>
     );
 
+  return <SummaryView data={data} onNav={nav} />;
+}
+
+const CLOSERS = ['جسمك يشكرك على هالحصة.', 'كل حصة تقربك من هدفك.', 'فخورين فيك — ارتاحي وكلي بروتين.', 'خطوة جديدة في رحلتك. كمّلي!'];
+
+function SummaryView({
+  data,
+  onNav: nav,
+}: {
+  data: { s: import('../db/schema').Session; sets: import('../db/schema').SetLog[]; firstTimes: string[] };
+  onNav: (to: string) => void;
+}) {
   const { s, sets, firstTimes } = data;
+  const [newBadges, setNewBadges] = useState<{ a: Achievement; current: number; target: number }[]>([]);
+  const [party, setParty] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const settings = await db.settings.get('app');
+      const input = await loadAchievementInput(s.week);
+      const seen = new Set(settings?.seenBadges ?? []);
+      const fresh = ACHIEVEMENTS.filter((a) => isUnlocked(a, input) && !seen.has(a.id)).map((a) => {
+        const [current, target] = a.progress(input);
+        return { a, current, target };
+      });
+      if (!alive) return;
+      setNewBadges(fresh);
+      setParty(sets.length > 0 || fresh.length > 0);
+      if (fresh.length) await updateSettings({ seenBadges: [...seen, ...fresh.map((f) => f.a.id)] });
+    })();
+    return () => {
+      alive = false;
+    };
+    // Celebrate once per visit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.id]);
+  const volume = totalVolume(sets);
+  const compare = volumeComparison(volume);
   const end = s.finishedAt ?? Date.now();
   const minutes = Math.max(1, Math.round((end - s.startedAt) / 60000));
   const prs = sets.filter((x) => x.isPR);
@@ -48,12 +90,15 @@ export default function Summary() {
 
   return (
     <main id="main" className="anim-screen safe-top mx-auto flex min-h-dvh max-w-xl flex-col px-4 pb-6">
+      {party && <Confetti />}
       <div className="mt-8 text-center">
-        <span className="gradient-tile anim-pop mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full text-pink-ink">
+        <span className="medal anim-cheer mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full text-white">
           <Icon name="heart" size={40} />
         </span>
         <h1 className="mt-3 text-display">أحسنتي!</h1>
-        <p className="text-muted">{DAYS[s.dayId].nameAr}</p>
+        <p className="text-muted">
+          {DAYS[s.dayId].nameAr} · {CLOSERS[(s.startedAt / 1000) % CLOSERS.length | 0]}
+        </p>
       </div>
 
       <div className="mt-6 grid grid-cols-3 gap-3 text-center">
@@ -61,6 +106,29 @@ export default function Summary() {
         <Stat value={String(minutes)} label="دقيقة" />
         <Stat value={String(prs.length)} label="رقم جديد" />
       </div>
+      {volume > 0 && (
+        <Card className="hero-glow mt-4 text-center">
+          <p className="text-caption font-semibold text-muted">مجموع اللي رفعتيه اليوم</p>
+          <p>
+            <Num className="text-display">{volume.toLocaleString('en-US')}</Num> <span className="text-heading">كجم</span>
+          </p>
+          {compare && <p className="font-semibold text-pink-ink">يعني تقريبًا {compare}</p>}
+        </Card>
+      )}
+
+      {newBadges.length > 0 && (
+        <section className="mt-4" aria-live="polite">
+          <h2 className="mb-2 text-center text-heading">{newBadges.length > 1 ? 'إنجازات جديدة! 🎉' : 'إنجاز جديد! 🎉'}</h2>
+          <ul className={newBadges.length > 1 ? 'grid grid-cols-2 gap-3' : 'mx-auto max-w-[220px]'}>
+            {newBadges.map((b) => (
+              <li key={b.a.id} className="anim-cheer">
+                <AchievementTile a={b.a} unlocked current={b.current} target={b.target} size="lg" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {cardioDone > 0 && (
         <p className="mt-3 text-center text-muted">
           + كارديو <Num>{cardioDone}</Num> د

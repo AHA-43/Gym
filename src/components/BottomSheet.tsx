@@ -26,6 +26,7 @@ export function BottomSheet({
 
   useEffect(() => {
     if (!open) return;
+    window.dispatchEvent(new Event('khotati:hide-toast'));
     const prev = document.activeElement as HTMLElement | null;
     const el = ref.current;
     const focusables = () =>

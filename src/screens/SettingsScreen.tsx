@@ -81,6 +81,17 @@ export default function SettingsScreen() {
 
       <SectionTitle>البرنامج</SectionTitle>
       <Card>
+        <label className="mb-3 block font-semibold">
+          اسمك (للترحيب)
+          <input
+            defaultValue={s.name ?? ''}
+            onBlur={(e) => void updateSettings({ name: e.target.value.trim() })}
+            maxLength={20}
+            autoComplete="given-name"
+            placeholder="اختياري"
+            className="mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-white px-3"
+          />
+        </label>
         <label className="block font-semibold">
           تاريخ بداية البرنامج
           <input

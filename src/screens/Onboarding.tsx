@@ -17,6 +17,7 @@ export default function Onboarding() {
   const steps = (['welcome', 'date', ...(standalone ? [] : ['install']), 'privacy'] as const).slice();
   const [i, setI] = useState(0);
   const [date, setDate] = useState<string>(() => settings?.startDate ?? nextSunday(today));
+  const [name, setName] = useState('');
   const step = steps[i]!;
   const last = i === steps.length - 1;
 
@@ -25,7 +26,7 @@ export default function Onboarding() {
     if (settings?.onboarded) nav('/', { replace: true });
   }, [settings?.onboarded, nav]);
   const finish = async () => {
-    await updateSettings({ onboarded: true, startDate: date });
+    await updateSettings({ onboarded: true, startDate: date, name: name.trim() });
   };
   const next = () => (last ? void finish() : setI(i + 1));
 
@@ -52,6 +53,17 @@ export default function Onboarding() {
               <Line icon="check" text="تسجلين الجولة بضغطة وحدة." />
               <Line icon="chart" text="وتشوفين قوتك تزيد أسبوع بعد أسبوع." />
             </ul>
+            <label className="block font-semibold">
+              وش نسميك؟ <span className="text-caption font-normal text-muted">(اختياري)</span>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="given-name"
+                maxLength={20}
+                placeholder="اسمك الأول"
+                className="mt-1 block min-h-tap-lg w-full rounded-lg border-2 border-line bg-white px-3 text-heading"
+              />
+            </label>
           </>
         )}
         {step === 'date' && (

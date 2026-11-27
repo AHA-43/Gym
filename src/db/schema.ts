@@ -13,6 +13,10 @@ export interface Settings {
   saturdayArms: boolean;
   stepsBase: number;
   showEnglish: boolean;
+  /** Optional first name for a personal greeting. */
+  name?: string;
+  /** Achievement ids already celebrated. */
+  seenBadges?: string[];
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
@@ -24,6 +28,8 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
   saturdayArms: false,
   stepsBase: 3000,
   showEnglish: true,
+  name: '',
+  seenBadges: [],
 };
 
 export interface SlotState {

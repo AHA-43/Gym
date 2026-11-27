@@ -15,25 +15,30 @@ import { deleteInBody, deleteMeasurement, saveInBody, saveMeasurement } from '..
 import { db, type InBodyScan, type Measurement } from '../db/schema';
 import { useToday } from '../hooks/useApp';
 import { formatDayMonthAr, weekdayOf } from '../logic/dates';
-import { bestByDate, strengthMessages, type LoggedSet } from '../logic/stats';
+import { bestByDate, percentChange, strengthMessages, type LoggedSet } from '../logic/stats';
+import { AchievementTile } from '../components/motivation';
+import { useAchievements } from '../hooks/useAchievements';
+import { useProgram, useSettings } from '../hooks/useApp';
 
-type Tab = 'strength' | 'body';
+type Tab = 'strength' | 'body' | 'badges';
 
 export default function Progress() {
   const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get('tab') === 'body' ? 'body' : 'strength';
+  const q = params.get('tab');
+  const tab: Tab = q === 'body' || q === 'badges' ? q : 'strength';
   return (
     <Screen title="التقدم">
       <SegmentedControl<Tab>
         label="نوع التقدم"
         value={tab}
-        onChange={(t) => setParams(t === 'body' ? { tab: 'body' } : {}, { replace: true })}
+        onChange={(t) => setParams(t === 'strength' ? {} : { tab: t }, { replace: true })}
         options={[
           { value: 'strength', label: 'القوة' },
           { value: 'body', label: 'الجسم' },
+          { value: 'badges', label: 'الإنجازات' },
         ]}
       />
-      <div className="mt-4">{tab === 'strength' ? <Strength /> : <Body />}</div>
+      <div className="mt-4">{tab === 'strength' ? <Strength /> : tab === 'body' ? <Body /> : <Badges />}</div>
     </Screen>
   );
 }
@@ -101,6 +106,7 @@ function Strength() {
           const ex = getExercise(id);
           const series = bestByDate(data.filter((d) => d.exerciseId === id));
           const best = series.reduce((a, b) => (b.weight > a.weight || (b.weight === a.weight && b.reps > a.reps) ? b : a));
+          const gain = series.length > 1 ? percentChange(series[0]!.weight, best.weight) : 0;
           return (
             <li key={id}>
               <button
@@ -115,7 +121,14 @@ function Strength() {
                     أفضل جولة: <KgReps kg={fmt(best.weight)} reps={best.reps} />
                   </span>
                 </span>
-                <Sparkline values={series.map((s) => s.weight)} label={`تطور ${ex.nameAr}`} />
+                <span className="flex flex-col items-end gap-1">
+                  <Sparkline values={series.map((s) => s.weight)} label={`تطور ${ex.nameAr}`} />
+                  {gain > 0 && (
+                    <Badge tone="success" icon="up">
+                      <Num>{`${gain}%`}</Num>
+                    </Badge>
+                  )}
+                </span>
               </button>
             </li>
           );
@@ -377,5 +390,46 @@ function InBodySheet({ open, onClose, last, today }: { open: boolean; onClose: (
         <Stepper label="الوزن" unit="كجم" value={weight} onChange={setWeight} step={0.1} min={30} max={200} size="md" />
       </div>
     </BottomSheet>
+  );
+}
+
+function Badges() {
+  const today = useToday();
+  const settings = useSettings();
+  const prog = useProgram(settings, today);
+  const ach = useAchievements(prog?.week ?? 1);
+  if (!ach) return <Skeleton className="h-64" />;
+  const done = ach.list.filter((x) => x.unlocked);
+  const todo = ach.list.filter((x) => !x.unlocked).sort((a, b) => b.current / b.target - a.current / a.target);
+  return (
+    <>
+      <Card className="hero-glow text-center">
+        <p className="num text-display">
+          {done.length}/{ach.list.length}
+        </p>
+        <p className="font-semibold">إنجازاتك</p>
+        <p className="text-caption text-muted">كل إنجاز يحتفل بجهدك — مو بالكمال.</p>
+      </Card>
+      {done.length > 0 && (
+        <>
+          <SectionTitle>حققتيها 🎉</SectionTitle>
+          <ul className="grid grid-cols-2 gap-3">
+            {done.map((x) => (
+              <li key={x.a.id}>
+                <AchievementTile a={x.a} unlocked current={x.current} target={x.target} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <SectionTitle>الجاية</SectionTitle>
+      <ul className="grid grid-cols-2 gap-3">
+        {todo.map((x) => (
+          <li key={x.a.id}>
+            <AchievementTile a={x.a} unlocked={false} current={x.current} target={x.target} />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

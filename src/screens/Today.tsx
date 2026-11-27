@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { DayHeader, Duration, ExerciseList, useStartWorkout } from '../components/DayPreview';
 import { Icon } from '../components/Icon';
-import { Ring } from '../components/Ring';
+import { AchievementTile, Journey, WeekStrip } from '../components/motivation';
 import { Screen } from '../components/TabBar';
 import { Badge, Button, Card, Num, Skeleton, T } from '../components/ui';
 import { DAYS, SATURDAY_ARMS_FROM_WEEK, WEEKDAYS_AR } from '../data/days';
@@ -12,10 +12,13 @@ import { CARDIO_DAY } from '../data/program';
 import type { DayId } from '../data/types';
 import { getActiveSession, updateSettings } from '../db/repo';
 import { db, type HabitLog, type Session } from '../db/schema';
+import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
-import { addDays, daysBetween, formatDayMonthAr, weekdayOf } from '../logic/dates';
+import { DAILY_LINES, greeting, pick } from '../logic/achievements';
+import { addDays, daysBetween, formatDayMonthAr, weekStartSunday, weekdayOf } from '../logic/dates';
 import { dayIdForDate, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
 import { colors } from '../styles/tokens';
+import { Ring } from '../components/Ring';
 
 interface TodayData {
   active: Session | undefined;
@@ -76,6 +79,12 @@ function TodayView({
     data.recent.filter((s) => s.status === 'done' && s.date >= weekStart && daysBetween(weekStart, s.date) < 7).map((s) => s.dayId),
   ).size;
   const nextInBody = INBODY_WEEKS.find((w) => w >= Math.max(1, week));
+  const ach = useAchievements(week);
+  const latest = ach?.list.filter((x) => x.unlocked).at(-1);
+  const nextGoal = ach?.list.filter((x) => !x.unlocked).sort((a, b) => b.current / b.target - a.current / a.target)[0];
+  const calStart = weekStartSunday(today);
+  const doneDates = new Set(data.recent.filter((s) => s.status === 'done').map((s) => s.date));
+  const dayNum = daysBetween('2026-01-01', today);
 
   // Missed workout: on a rest day, offer yesterday's training if nothing was done yesterday.
   const yDay = dayIdForDate(data.yesterday);
@@ -88,7 +97,13 @@ function TodayView({
     <Screen>
       <header className="mb-4 mt-4">
         <p className="text-caption font-semibold text-muted">{dateLine}</p>
-        <h1 className="text-title">{weekLabelAr(status)}</h1>
+        <h1 className="text-title">{greeting(new Date().getHours(), settings.name?.trim() || undefined)} 👋</h1>
+        <p className="mt-0.5 text-muted">{pick(DAILY_LINES, dayNum)}</p>
+        <p className="mt-2">
+          <Badge tone="blue" icon="star">
+            {weekLabelAr(status)}
+          </Badge>
+        </p>
       </header>
 
       {data.active ? (
@@ -130,17 +145,48 @@ function TodayView({
         <RestDay week={week} steps={data.habit?.steps ?? 0} stepsBase={settings.stepsBase} today={today} missed={missed} onMissed={(d) => void start(d)} onNav={onNav} />
       )}
 
-      {/* Small cards */}
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <Card className="flex flex-col items-center gap-2 text-center">
-          <Ring value={doneThisWeek / 4} size={84} stroke={9} label={`${doneThisWeek} من 4 هالأسبوع`}>
-            <span className="num text-heading font-bold">
-              {doneThisWeek}/4
-            </span>
-          </Ring>
-          <p className="text-caption font-semibold">التزامك هالأسبوع</p>
-          <p className="text-caption text-muted">{doneThisWeek === 0 ? 'عادي، نكمل اليوم' : doneThisWeek >= 4 ? 'أسبوع كامل!' : 'كل حصة تفرق'}</p>
+      {/* This week at a glance */}
+      <Card className="mt-4">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h2 className="text-heading">هالأسبوع</h2>
+          <p className="text-caption font-semibold text-muted">
+            <Num>{doneThisWeek}</Num> من <Num>4</Num> ·{' '}
+            {doneThisWeek === 0 ? 'عادي، نبدأ اليوم' : doneThisWeek >= 4 ? 'أسبوع كامل! 🎉' : 'كل حصة تفرق'}
+          </p>
+        </div>
+        <WeekStrip weekStart={calStart} today={today} doneDates={doneDates} />
+      </Card>
+
+      {(status.kind === 'active' || status.kind === 'light-week') && (
+        <Card className="mt-3">
+          <Journey week={week} />
         </Card>
+      )}
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => onNav('/progress?tab=badges')}
+          className="pressable flex flex-col items-center gap-1 rounded-xl bg-white p-3 text-center shadow-soft"
+        >
+          {latest ? (
+            <>
+              <span className="medal inline-flex h-12 w-12 items-center justify-center rounded-full text-white">
+                <Icon name="trophy" size={24} />
+              </span>
+              <p className="font-semibold">{latest.a.title}</p>
+              <p className="text-caption text-muted">
+                إنجازاتك: <Num>{ach?.unlocked.length ?? 0}</Num> من <Num>{ach?.list.length ?? 0}</Num>
+              </p>
+            </>
+          ) : (
+            nextGoal && (
+              <div className="w-full">
+                <AchievementTile a={nextGoal.a} unlocked={false} current={nextGoal.current} target={nextGoal.target} />
+              </div>
+            )
+          )}
+        </button>
         <button type="button" onClick={() => onNav('/progress?tab=body')} className="pressable rounded-xl bg-white p-4 text-start shadow-soft">
           <Icon name="ruler" className="text-blue-ink" />
           <p className="mt-1 font-semibold">فحص InBody</p>
@@ -184,7 +230,7 @@ function TrainingHero({ dayId, week, onStart }: { dayId: DayId; week: number; on
   const day = DAYS[dayId];
   return (
     <Card className="p-0">
-      <div className="gradient-tile rounded-t-xl p-4">
+      <div className="hero-glow rounded-t-xl p-4">
         <DayHeader dayId={dayId} />
         <div className="mt-2">
           <Duration dayId={dayId} week={week} />
@@ -216,7 +262,7 @@ function CardioHero({ week, arms, onStart }: { week: number; arms: boolean; onSt
   const armsAvailable = week >= SATURDAY_ARMS_FROM_WEEK && week <= 12;
   return (
     <Card className="p-0">
-      <div className="gradient-tile rounded-t-xl p-4">
+      <div className="hero-glow rounded-t-xl p-4">
         <DayHeader dayId="D" />
         <p className="mt-2 text-muted">
           <T>{CARDIO_DAY.why}</T>

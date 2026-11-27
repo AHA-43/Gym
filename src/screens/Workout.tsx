@@ -34,6 +34,7 @@ import { useSettings, useWakeLock } from '../hooks/useApp';
 import { HONESTY_INTRO, evaluateHonesty } from '../logic/honesty';
 import { EFFORT_HINT_AR, restSeconds, warmupSets } from '../logic/program';
 import { fmtKg, isBigJump } from '../logic/progression';
+import { REST_LINES, SET_CHEERS, pick } from '../logic/achievements';
 import {
   firstIncompleteBlock,
   moveInOrder,
@@ -217,7 +218,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     await save(s2);
     busyRef.current = false;
     toast({
-      message: log.isPR ? 'رقم جديد! انحفظت الجولة' : 'انحفظت الجولة',
+      message: log.isPR ? 'رقم جديد! انحفظت الجولة 🏆' : `${pick(SET_CHEERS, sets.length)} انحفظت الجولة`,
       icon: log.isPR ? 'trophy' : 'check',
       actionLabel: 'تراجعي',
       onAction: () => {
@@ -355,6 +356,19 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
           </div>
           <IconButton icon="list" label="ترتيب التمارين" onClick={() => setSheet('order')} />
         </div>
+        {/* Exercise progress: one segment per exercise (filled = done, partial = in progress) */}
+        <div className="mx-auto flex max-w-xl gap-1 px-4 pb-2" aria-hidden="true">
+          {block.order.map((oi, c) => {
+            const sl = block.slots[oi]!;
+            const n = workSetsFor(sets, bi, oi).length;
+            const frac = slotComplete(sl, n) ? 1 : Math.min(1, n / sl.sets);
+            return (
+              <span key={oi} className={cx('h-1.5 flex-1 overflow-hidden rounded-full bg-[#DCE3EE]', c === cursor && 'ring-2 ring-pink-100')}>
+                <span className="journey-fill block h-full rounded-full transition-all duration-slow" style={{ width: `${frac * 100}%` }} />
+              </span>
+            );
+          })}
+        </div>
         {session.light && (
           <p className="pb-1 text-center">
             <Badge tone="pink" icon="feather">
@@ -452,6 +466,12 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             {sug.plateauNote && <p className="mt-2 text-muted">{sug.plateauNote}</p>}
             <p className="mt-1 text-caption text-muted">اقتراح بس — تقدرين تغيّرين الوزن.</p>
           </div>
+        )}
+
+        {!complete && !firstTime && setIndex === slot.sets - 1 && slot.sets > 1 && !isHonestySet && (
+          <p className="mt-3 flex items-center justify-center gap-2 rounded-full bg-pink-100 px-3 py-1.5 font-semibold text-pink-ink anim-cheer">
+            <Icon name="star" size={18} /> آخر جولة بهالتمرين — يلا!
+          </p>
         )}
 
         {isHonestySet && (
@@ -561,6 +581,8 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
           onEffort={(e) => lastLog && void setEffort(lastLog.id, e)}
           nextLabel={restPreview.label}
           nextDetail={restPreview.detail}
+          cue={done.length === 0 ? ex.caution : undefined}
+          cheer={pick(REST_LINES, sets.length)}
           isPR={lastPR}
           honestyMessage={honestyMsg}
         />

@@ -30,6 +30,8 @@ export function RestOverlay({
   nextDetail,
   isPR,
   honestyMessage,
+  cue,
+  cheer,
 }: {
   endsAt: number;
   total: number;
@@ -43,6 +45,9 @@ export function RestOverlay({
   nextDetail?: string;
   isPR?: boolean;
   honestyMessage?: string;
+  /** Caution for the next exercise (first set). */
+  cue?: string;
+  cheer?: string;
 }) {
   const now = useNow(250);
   const left = Math.max(0, Math.ceil((endsAt - now) / 1000));
@@ -76,7 +81,10 @@ export function RestOverlay({
       className="anim-screen fixed inset-0 z-50 flex flex-col overflow-y-auto bg-bg"
     >
       <div className="safe-top mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-4 px-4 pb-4 pt-6">
-        <p className="text-heading text-muted">{finished ? 'يلا، الجولة الجاية!' : 'خذي راحتك'}</p>
+        <div className="text-center">
+          <p className="text-heading">{finished ? 'يلا، الجولة الجاية!' : 'خذي راحتك'}</p>
+          {cheer && !finished && <p className="mt-0.5 text-muted">{cheer}</p>}
+        </div>
         {isPR && (
           <Badge tone="pink" icon="trophy" className="anim-pop px-4 py-1 text-body">
             رقم جديد لك! أحسنتي
@@ -129,6 +137,11 @@ export function RestOverlay({
           {nextDetail && (
             <p className="text-muted">
               <T>{nextDetail}</T>
+            </p>
+          )}
+          {cue && (
+            <p className="mt-2 rounded-lg bg-pink-100 px-3 py-2 text-caption font-semibold text-pink-ink">
+              انتبهي: <span className="font-normal text-navy">{cue}</span>
             </p>
           )}
         </div>

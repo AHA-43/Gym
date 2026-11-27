@@ -64,6 +64,24 @@ export default function Habits() {
         </div>
       </Card>
 
+      {doneToday === HABITS.length ? (
+        <div className="hero-glow anim-cheer mt-3 flex items-center gap-3 rounded-xl p-4 shadow-soft" role="status">
+          <span className="medal inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white">
+            <Icon name="star" size={24} />
+          </span>
+          <div>
+            <p className="text-heading">يوم مثالي! 🎉</p>
+            <p className="text-muted">كل عاداتك اليوم. هذا اللي يصنع الفرق.</p>
+          </div>
+        </div>
+      ) : (
+        doneToday > 0 && (
+          <p className="mt-3 text-center text-muted">
+            باقي <Num>{HABITS.length - doneToday}</Num> ويصير يومك مثالي ✨
+          </p>
+        )
+      )}
+
       <SectionTitle>هالأسبوع</SectionTitle>
       <div className="overflow-x-auto rounded-xl bg-white p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">
         <table className="w-full border-separate border-spacing-y-1 text-center">

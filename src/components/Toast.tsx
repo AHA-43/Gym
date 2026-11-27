@@ -27,9 +27,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     const t = { ...o, id: Date.now() };
     setToast(t);
-    timer.current = window.setTimeout(() => setToast((cur) => (cur?.id === t.id ? null : cur)), o.durationMs ?? 5000);
+    timer.current = window.setTimeout(() => setToast((cur) => (cur?.id === t.id ? null : cur)), o.durationMs ?? 4000);
   }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  // Sheets and overlays ask the toast to step aside so it never covers their options.
+  useEffect(() => {
+    const hide = () => setToast(null);
+    window.addEventListener('khotati:hide-toast', hide);
+    return () => window.removeEventListener('khotati:hide-toast', hide);
+  }, []);
 
   return (
     <Ctx.Provider value={show}>

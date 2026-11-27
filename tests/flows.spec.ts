@@ -12,12 +12,14 @@ test('first run: onboarding in ≤ 4 screens, RTL Arabic, privacy sentence', asy
   await page.getByRole('button', { name: 'التالي' }).click();
   await expect(page.getByText('كل اللي تسجلينه يبقى في جوالك')).toBeVisible();
   await page.getByRole('button', { name: 'تمام، يلا!' }).click();
-  await expect(page.getByRole('heading', { name: 'البرنامج يبدأ بعد 2 أيام' })).toBeVisible();
+  await expect(page.getByText('البرنامج يبدأ بعد 2 أيام')).toBeVisible();
 });
 
 test('today detects day, week and phase; starting the workout takes 1 tap', async ({ page }) => {
   await setup(page, '2026-12-13'); // Sunday of week 3
-  await expect(page.getByRole('heading', { name: 'الأسبوع 3 من 12 — التأسيس' })).toBeVisible();
+  await expect(page.getByText('الأسبوع 3 من 12 — التأسيس')).toBeVisible();
+  await expect(page.getByLabel(/الأحد: يوم الأرداف والظهر، اليوم/)).toBeVisible();
+  await expect(page.getByText('رحلتك')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'يوم الأرداف والظهر' })).toBeVisible();
   await page.getByRole('button', { name: 'ابدئي التمرين' }).click(); // tap 1
   await expect(page.getByRole('heading', { name: 'جهاز الهيب ثرست' })).toBeVisible();
@@ -155,4 +157,23 @@ test('backup export produces a valid file', async ({ page }) => {
   await page.getByRole('button', { name: /نسخة احتياطية/ }).click();
   const file = await dl;
   expect(file.suggestedFilename()).toMatch(/^khotati-backup-.*\.json$/);
+});
+
+test('motivation: personal greeting, summary celebration and first achievement', async ({ page }) => {
+  await page.goto('/?date=2026-11-29');
+  await page.getByLabel(/وش نسميك/).fill('أسماء');
+  await page.getByRole('button', { name: 'يلا نبدأ' }).click();
+  await page.getByRole('button', { name: 'تخطي' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /يا أسماء/ })).toBeVisible();
+  await page.getByRole('button', { name: 'ابدئي التمرين' }).click();
+  await page.getByRole('button', { name: 'خلصت الجولة الخفيفة' }).click();
+  await page.getByRole('button', { name: /^تم/ }).click();
+  await page.getByRole('button', { name: /تخطي الراحة/ }).click();
+  await page.getByRole('button', { name: 'المزيد' }).click();
+  await page.getByRole('button', { name: /أنهي تمرين اليوم/ }).click();
+  await expect(page.getByText('مجموع اللي رفعتيه اليوم')).toBeVisible();
+  await expect(page.getByText('إنجاز جديد! 🎉')).toBeVisible();
+  await expect(page.getByText('أول خطوة').first()).toBeVisible();
+  await page.goto('/progress?tab=badges');
+  await expect(page.getByText('حققتيها 🎉')).toBeVisible();
 });
