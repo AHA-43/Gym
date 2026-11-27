@@ -366,7 +366,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
 
       <main id="main" className="anim-screen mx-auto max-w-xl px-4 pb-48 pt-3" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} key={`${si}-${ex.id}`}>
         <div className="flex items-start gap-3">
-          <Illustration name={ex.illustration} title={`رسمة توضيحية: ${ex.nameAr}`} className="h-24 w-36 shrink-0 rounded-lg" />
+          <Illustration name={ex.illustration} title={`رسمة توضيحية: ${ex.nameAr}`} className="h-auto w-[38%] max-w-[144px] shrink-0 rounded-lg" />
           <div className="min-w-0 flex-1">
             <h1 className="text-title">{ex.nameAr}</h1>
             {settings.showEnglish && (

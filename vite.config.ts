@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['icons/*.png', 'splash/*.png', 'favicon.svg'],
+      includeAssets: ['icons/*.png', 'favicon.svg'],
       manifest: {
         name: 'خطتي — رفيقتك في النادي',
         short_name: 'خطتي',
@@ -30,6 +30,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globIgnores: ['splash/**'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },

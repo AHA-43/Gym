@@ -43,7 +43,7 @@ export function TabBar() {
   );
 }
 
-export function Screen({ children, title, className }: { children: React.ReactNode; title?: string; className?: string }) {
+export function Screen({ children, title, className }: { children?: React.ReactNode; title?: string; className?: string }) {
   return (
     <main id="main" className={cx('anim-screen safe-top mx-auto w-full max-w-xl px-4 pb-32', className)}>
       {title && <h1 className="mb-4 mt-4 text-title">{title}</h1>}

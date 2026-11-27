@@ -1,3 +1,115 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Icon } from '../components/Icon';
+import { Stepper } from '../components/Stepper';
+import { Screen } from '../components/TabBar';
+import { Card, CheckRow, Num, SectionTitle, Skeleton, cx } from '../components/ui';
+import { HABITS, type HabitKey } from '../data/guide';
+import { WEEKDAYS_AR } from '../data/days';
+import { saveHabit } from '../db/repo';
+import { db, type HabitLog } from '../db/schema';
+import { useProgram, useSettings, useToday } from '../hooks/useApp';
+import { addDays, weekStartSunday } from '../logic/dates';
+import { stepsGoal } from '../logic/program';
+
+const BOOL_KEYS: Exclude<HabitKey, 'steps'>[] = ['training', 'protein', 'water', 'sleep'];
+
 export default function Habits() {
-  return <main id="main" className="p-4">Habits</main>;
+  const today = useToday();
+  const settings = useSettings();
+  const prog = useProgram(settings, today);
+  const weekStart = weekStartSunday(today);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const data = useLiveQuery(async () => {
+    const logs = await db.habits.where('date').between(days[0]!, days[6]!, true, true).toArray();
+    const sessions = await db.sessions.where('date').between(days[0]!, days[6]!, true, true).toArray();
+    return { logs, sessions };
+  }, [today]);
+  if (!data || !settings || !prog) return <Screen title="العادات"><Skeleton className="h-64" /></Screen>;
+
+  const goal = stepsGoal(prog.week, settings.stepsBase).goal;
+  const map = new Map(data.logs.map((l) => [l.date, l]));
+  const trainedOn = new Set(data.sessions.filter((s) => s.status === 'done').map((s) => s.date));
+  const h: HabitLog = { ...(map.get(today) ?? { date: today }) };
+  const value = (log: HabitLog | undefined, k: HabitKey, date: string): boolean =>
+    k === 'steps' ? (log?.steps ?? 0) >= 8000 : k === 'training' ? !!log?.training || trainedOn.has(date) : !!log?.[k];
+  const set = (patch: Partial<HabitLog>) => void saveHabit({ ...h, ...patch });
+  const doneToday = HABITS.filter((x) => value(h, x.key, today)).length;
+
+  return (
+    <Screen title="العادات">
+      <Card>
+        <div className="flex items-center justify-between">
+          <h2 className="text-heading">اليوم</h2>
+          <p className="text-muted">
+            <Num>{doneToday}</Num> من <Num>{HABITS.length}</Num>
+          </p>
+        </div>
+        <div className="mt-1">
+          {BOOL_KEYS.map((k) => {
+            const label = HABITS.find((x) => x.key === k)!.labelAr;
+            const auto = k === 'training' && trainedOn.has(today);
+            return <CheckRow key={k} label={auto ? `${label} ✓ سجلناه من تمرينك` : label} checked={value(h, k, today)} onChange={(v) => set({ [k]: v })} />;
+          })}
+        </div>
+        <div className="mt-3 border-t border-line pt-3">
+          <Stepper
+            label={`الخطوات — هدف هالأسبوع ${goal.toLocaleString('en-US')}`}
+            value={h.steps ?? 0}
+            onChange={(v) => set({ steps: Math.round(v) })}
+            step={500}
+            min={0}
+            max={60000}
+            size="md"
+          />
+        </div>
+      </Card>
+
+      <SectionTitle>هالأسبوع</SectionTitle>
+      <Card className="overflow-x-auto p-3">
+        <table className="w-full border-separate border-spacing-y-1 text-center">
+          <caption className="sr-only">عاداتك هالأسبوع</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="text-start text-caption font-semibold text-muted">
+                العادة
+              </th>
+              {days.map((d, i) => (
+                <th key={d} scope="col" className={cx('text-caption font-semibold', d === today ? 'text-pink-ink' : 'text-muted')}>
+                  {WEEKDAYS_AR[i]!.replace('ال', '').slice(0, 3)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {HABITS.map((hb) => (
+              <tr key={hb.key}>
+                <th scope="row" className="whitespace-nowrap pe-2 text-start text-caption font-semibold">
+                  {hb.labelAr}
+                </th>
+                {days.map((d) => {
+                  const on = value(map.get(d), hb.key, d);
+                  const future = d > today;
+                  return (
+                    <td key={d}>
+                      <span
+                        className={cx(
+                          'mx-auto inline-flex h-7 w-7 items-center justify-center rounded-full',
+                          on ? 'bg-success text-white' : future ? 'border border-dashed border-line' : 'border-2 border-line',
+                        )}
+                        aria-label={on ? 'تم' : future ? 'لسه' : 'ما تسجل'}
+                        role="img"
+                      >
+                        {on && <Icon name="check" size={16} />}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      <p className="mt-3 text-center text-muted">فاتك يوم؟ عادي، نكمل اليوم. الاستمرار أهم من الكمال.</p>
+    </Screen>
+  );
 }

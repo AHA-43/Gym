@@ -1,3 +1,104 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useNavigate, useParams } from 'react-router-dom';
+import { HowTo, VideoLink } from '../components/HowTo';
+import { Illustration } from '../components/Illustration';
+import { Screen } from '../components/TabBar';
+import { Badge, Card, IconButton, Num, RowLink, SectionTitle, cx } from '../components/ui';
+import { EXERCISES, findExercise, getExercise } from '../data/exercises';
+import type { ExerciseDef } from '../data/types';
+import { db } from '../db/schema';
+import { fmtKg } from '../logic/progression';
+
+export function Targets({ ex, current }: { ex: ExerciseDef; current?: number }) {
+  if (!ex.targets) return null;
+  const cells = [
+    { label: 'البداية', value: ex.startDisplay ?? '—' },
+    { label: 'أسبوع 4', value: ex.targets.w4 },
+    { label: 'أسبوع 8', value: ex.targets.w8 },
+    { label: 'أسبوع 12', value: ex.targets.w12 },
+  ];
+  return (
+    <div>
+      <div className="grid grid-cols-4 gap-2">
+        {cells.map((c, i) => (
+          <div key={c.label} className={cx('rounded-lg p-2 text-center', i === 3 ? 'bg-pink-100' : i === 0 ? 'bg-blue-100' : 'bg-white shadow-soft')}>
+            <p className="num font-bold">{c.value}</p>
+            <p className="text-caption text-muted">{c.label}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-caption text-muted">
+        الأوزان بالكجم · الزيادة: <Num>+{ex.stepKg}</Num> كجم
+        {current !== undefined && (
+          <>
+            {' '}· وزنك الحين <Num className="font-semibold text-navy">{fmtKg(current)}</Num> كجم
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
 export default function ExerciseDetail() {
-  return <main id="main" className="p-4">ExerciseDetail</main>;
+  const { id = '' } = useParams();
+  const nav = useNavigate();
+  const ex = findExercise(id);
+  const ms = useLiveQuery(() => db.machineSettings.get(id), [id]);
+  if (!ex) return <Screen title="ما لقينا التمرين" />;
+  const alt = ex.alternativeId ? getExercise(ex.alternativeId) : undefined;
+  const mainFor = EXERCISES.filter((e) => e.alternativeId === ex.id);
+  return (
+    <Screen>
+      <div className="mt-2 flex items-center gap-2">
+        <IconButton icon="back" label="رجوع" onClick={() => nav(-1)} />
+        <div className="min-w-0">
+          <h1 className="text-title">{ex.nameAr}</h1>
+          <p className="text-caption text-muted" lang="en" dir="ltr" style={{ textAlign: 'right' }}>
+            {ex.nameEn}
+          </p>
+        </div>
+      </div>
+      <Illustration name={ex.illustration} className="mt-2 w-full rounded-xl" title={`رسمة توضيحية: ${ex.nameAr}`} />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Badge>{ex.muscles}</Badge>
+        {ex.kind === 'alternative' && <Badge tone="warning">بديل</Badge>}
+        <VideoLink ex={ex} compact />
+      </div>
+      {ms && (ms.seat || ms.pad || ms.note) && (
+        <Card className="mt-3 bg-blue-100">
+          <p className="font-semibold text-blue-ink">إعدادات جهازك</p>
+          <p>{[ms.seat && `المقعد ${ms.seat}`, ms.pad && `الوسادة ${ms.pad}`, ms.note].filter(Boolean).join(' · ')}</p>
+        </Card>
+      )}
+      <SectionTitle>طريقة الأداء</SectionTitle>
+      <Card>
+        <HowTo ex={ex} />
+      </Card>
+      {ex.targets && (
+        <>
+          <SectionTitle>الوزن</SectionTitle>
+          <Targets ex={ex} />
+        </>
+      )}
+      {alt && (
+        <>
+          <SectionTitle>الجهاز مشغول؟ البديل</SectionTitle>
+          <Card className="p-2">
+            <RowLink title={alt.nameAr} subtitle={ex.alternativeNote ?? alt.nameEn} onClick={() => nav(`/more/exercises/${alt.id}`)} />
+          </Card>
+        </>
+      )}
+      {mainFor.length > 0 && (
+        <>
+          <SectionTitle>بديل لـ</SectionTitle>
+          <Card className="p-2">
+            {mainFor.map((m) => (
+              <RowLink key={m.id} title={m.nameAr} onClick={() => nav(`/more/exercises/${m.id}`)} />
+            ))}
+          </Card>
+        </>
+      )}
+      {ex.addedContent && <p className="mt-3 text-caption text-muted">خطوات هالتمرين مضافة من المدربة (الملف فيه الاسم بس).</p>}
+    </Screen>
+  );
 }

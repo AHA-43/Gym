@@ -362,3 +362,66 @@ export function RowLink({
     </button>
   );
 }
+
+/** Toggle row (role="switch"), state shown by text + position, not colour only. */
+export function SwitchRow({
+  label,
+  description,
+  checked,
+  onChange,
+  icon,
+}: {
+  label: string;
+  description?: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  icon?: IconName;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-bg"
+    >
+      {icon && (
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-100 text-blue-ink">
+          <Icon name={icon} size={22} />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{label}</span>
+        {description && <span className="block text-caption text-muted">{description}</span>}
+      </span>
+      <span aria-hidden="true" className={cx('relative h-8 w-14 shrink-0 rounded-full transition-colors duration-base', checked ? 'bg-pink-ink' : 'bg-[#B7C2D3]')}>
+        <span className={cx('absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all duration-base', checked ? 'start-7' : 'start-1')} />
+      </span>
+    </button>
+  );
+}
+
+/** Check row for checklists (habits, InBody conditions). */
+export function CheckRow({ label, checked, onChange, children }: { label: string; checked: boolean; onChange: (v: boolean) => void; children?: ReactNode }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-bg"
+    >
+      <span
+        aria-hidden="true"
+        className={cx(
+          'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 transition-colors duration-fast',
+          checked ? 'border-success bg-success text-white' : 'border-[#B7C2D3] bg-white',
+        )}
+      >
+        {checked && <Icon name="check" size={20} />}
+      </span>
+      <span className="min-w-0 flex-1 font-semibold">{label}</span>
+      {children}
+    </button>
+  );
+}

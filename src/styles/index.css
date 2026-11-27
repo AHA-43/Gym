@@ -71,6 +71,7 @@
 @layer components {
   .num {
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     unicode-bidi: isolate;
     direction: ltr;
   }
