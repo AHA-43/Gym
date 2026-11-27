@@ -31,6 +31,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,webmanifest}'],
         globIgnores: ['splash/**'],
+        importScripts: ['push-sw.js'],
+        navigateFallbackDenylist: [/^\/api\//],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },

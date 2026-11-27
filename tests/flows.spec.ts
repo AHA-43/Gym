@@ -253,3 +253,15 @@ test('delete a trial workout (with undo) — from workout mode and from the summ
   await page.getByRole('button', { name: /احذفي هالتمرين/ }).click();
   await expect(page.getByRole('button', { name: /ابدئي التمرين/ })).toBeVisible();
 });
+
+test('daily reminder card: preview with her name, hour picker, dismissable invite on Today', async ({ page }) => {
+  await setup(page);
+  const card = page.getByText('🔔 تذكير يومي بالنادي').first();
+  await expect(card).toBeVisible();
+  await expect(page.getByLabel('مثال على الإشعار')).toBeVisible();
+  await page.getByRole('button', { name: 'لا شكرًا' }).click();
+  await expect(page.getByText('🔔 تذكير يومي بالنادي')).toHaveCount(0);
+  await page.goto('/more/settings');
+  await expect(page.getByRole('combobox', { name: 'الساعة' })).toHaveValue('17');
+  await expect(page.getByRole('button', { name: /فعّلي التذكير اليومي/ })).toBeVisible();
+});

@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { AchievementTile, Confetti } from '../components/motivation';
 import { deleteSession, restoreSession, updateSettings } from '../db/repo';
+import { markTrainedToday } from '../lib/push';
 import { useToast } from '../components/Toast';
 import { loadAchievementInput } from '../hooks/useAchievements';
 import { ACHIEVEMENTS, isUnlocked, totalVolume, volumeComparison, type Achievement } from '../logic/achievements';
@@ -63,6 +64,7 @@ function SummaryView({
     let alive = true;
     void (async () => {
       const settings = await db.settings.get('app');
+      if (s.status === 'done' && settings?.reminder?.enabled) void markTrainedToday(s.date);
       const input = await loadAchievementInput(s.week);
       const seen = new Set(settings?.seenBadges ?? []);
       const fresh = ACHIEVEMENTS.filter((a) => isUnlocked(a, input) && !seen.has(a.id)).map((a) => {

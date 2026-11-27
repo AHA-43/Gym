@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BottomSheet } from '../components/BottomSheet';
+import { RemindersCard } from '../components/Reminders';
 import { Stepper } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
@@ -78,6 +79,11 @@ export default function SettingsScreen() {
       <div className="mt-2 flex items-center gap-2">
         <IconButton icon="back" label="رجوع" onClick={() => nav(-1)} />
         <h1 className="text-title">الإعدادات</h1>
+      </div>
+
+      <SectionTitle>التذكير اليومي</SectionTitle>
+      <div id="reminders">
+        <RemindersCard settings={s} />
       </div>
 
       <SectionTitle>البرنامج</SectionTitle>

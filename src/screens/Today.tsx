@@ -13,6 +13,7 @@ import type { DayId } from '../data/types';
 import { getActiveSession, updateSettings } from '../db/repo';
 import { db, type HabitLog, type Session } from '../db/schema';
 import { EnergyCheckin } from '../components/health';
+import { RemindersCard } from '../components/Reminders';
 import { PHASE_INFO, cycleStatus, type Period } from '../logic/cycle';
 import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
@@ -185,6 +186,12 @@ function TodayView({
         </div>
         <WeekStrip weekStart={calStart} today={today} doneDates={doneDates} />
       </Card>
+
+      {!settings.reminder?.enabled && !settings.reminderPromptDismissed && (
+        <div className="mt-3">
+          <RemindersCard settings={settings} compact onDismiss={() => void updateSettings({ reminderPromptDismissed: true })} />
+        </div>
+      )}
 
       {(status.kind === 'active' || status.kind === 'light-week') && (
         <Card className="mt-3">

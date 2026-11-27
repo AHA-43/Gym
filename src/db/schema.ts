@@ -22,6 +22,9 @@ export interface Settings {
   cycleTracking?: boolean;
   /** First-time guided tour completed. */
   tourSeen?: boolean;
+  /** Daily push reminder (server stores only subscription, hour, first name). */
+  reminder?: { enabled: boolean; hour: number; days: 'training' | 'all' };
+  reminderPromptDismissed?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
