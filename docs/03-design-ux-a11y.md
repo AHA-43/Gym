@@ -64,7 +64,18 @@ Findings and fixes:
 6. **Error prevention:** at 200% text the illustration overflowed and pushed the bottom bar off-screen. Switched it to a percentage width.
 
 ## QA results
-- **Unit tests (Vitest):** 78 passing. They cover phases, progression, honesty test, stats, session model, repository, backup and bidi.
-- **End-to-end (Playwright):** 36 passing at 390×844 and 375×667. They cover the flows, axe (WCAG 2.2 AA tags), 200% text zoom, tap-target sizes and offline mode.
+- **Unit tests (Vitest):** 87 passing. They cover phases, progression, honesty test, stats, session model, repository, backup and bidi.
+- **End-to-end (Playwright):** 38 passing at 390×844 and 375×667. They cover the flows, axe (WCAG 2.2 AA tags), 200% text zoom, tap-target sizes and offline mode.
 - **Lighthouse:** Accessibility 100 · Best Practices 100 · PWA 100 (Lighthouse 11) · Performance 91–96 with simulated slow 4G.
 - **Initial JS:** 121 KB gzipped, against a 200 KB budget.
+
+## Motivation layer (v2)
+| Feature | Why it helps | Where |
+|---|---|---|
+| Personal greeting + daily encouraging line | Warmth and identity; makes the app feel like her coach | `Today.tsx`, `logic/achievements.ts` (`greeting`, `DAILY_LINES`) |
+| Week strip (Sun–Sat) | Plan at a glance; done days get a ✓; nothing is ever marked «missed» | `components/motivation.tsx` (`WeekStrip`) |
+| 12-week journey card | Progress across the 3 phases with «you are here» and weeks left in the phase | `Journey` |
+| 15 achievements | Reward effort, consistency, learning and listening to the body («سمعتي جسمك»). Locked badges show progress, never failure | `logic/achievements.ts` (unit-tested), Progress → «الإنجازات» |
+| Summary celebration | Confetti (hidden under reduced motion), total kg with a fun comparison («وزن جمل 🐪»), newly unlocked badges (celebrated once) | `Summary.tsx` |
+| Workout micro-motivation | Exercise progress bar, varied cheers in the save toast, a «last set» nudge, breathing/water tip and the next exercise's caution during rest | `Workout.tsx`, `RestOverlay.tsx` |
+| Habits | «يوم مثالي» banner; «باقي X» nudge | `Habits.tsx` |
