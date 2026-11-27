@@ -56,3 +56,13 @@ To set it up again from scratch:
 **Guide PDF for Asmaa:** `docs/khotati-guide.pdf` (regenerate: `node scripts/guide-shots.mjs && node scripts/gen-guide-pdf.mjs`).
 
 Docs: `docs/01-discovery.md`, `docs/02-content-and-coach-decisions.md`, `docs/03-design-ux-a11y.md`, `docs/how-to-ar.md` (the guide to send to Asmaa).
+
+## Daily reminders (Web Push)
+- **Client:** `src/lib/push.ts`, `src/components/Reminders.tsx`; push handlers are in `public/push-sw.js` (imported into the Workbox SW).
+- **Server (Vercel Functions):**
+  - `api/push/key`, `subscribe`, `unsubscribe`, `done` (skip today after training), `test`.
+  - `api/cron/reminders`, triggered by 24 daily Vercel Cron schedules (the Hobby plan only allows daily crons). It sends each due reminder once, in the chosen hour (or up to 2 h late).
+- **Messages and timing logic:** `api/_lib/reminders.ts` (unit-tested via `src/shared/reminders.test.ts`).
+- **Storage:** private Vercel Blob store `khotati-reminders`, holding only subscription, hour, time zone, days and first name.
+- **Env vars (Vercel):** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`, `BLOB_READ_WRITE_TOKEN`. Never commit them.
+- **iPhone:** notifications work only when the app is added to the home screen (iOS 16.4+).
