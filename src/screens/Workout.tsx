@@ -258,7 +258,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     toast({ message: 'تخطينا التمرين', actionLabel: 'تراجعي', onAction: () => void save(session) });
   };
 
-  const useAlt = async (on: boolean, pain = false) => {
+  const switchAlt = async (on: boolean, pain = false) => {
     setSheet('none');
     await save(updateSlot(session, bi, si, { useAlt: on, ...(pain ? { painFlag: true } : {}) }));
     toast({ message: on ? `بدّلنا: ${alt?.nameAr ?? ''}` : `رجعنا لـ ${main.nameAr}`, icon: 'swap' });
@@ -273,7 +273,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
 
   const pain = async (action: 'alternative' | 'skip' | 'end') => {
     await logPain({ sessionId: session.id, exerciseId: ex.id, action });
-    if (action === 'alternative') return useAlt(true, true);
+    if (action === 'alternative') return switchAlt(true, true);
     if (action === 'skip') {
       setSheet('none');
       await save(updateSlot(session, bi, si, { painStopped: true }));
@@ -574,8 +574,8 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         alt={alt}
         usingAlt={slot.useAlt}
         canLater={block.order.length > 1 && !complete}
-        onUseAlt={() => void useAlt(true)}
-        onUseMain={() => void useAlt(false)}
+        onUseAlt={() => void switchAlt(true)}
+        onUseMain={() => void switchAlt(false)}
         onLater={() => void later()}
       />
       <PainSheet

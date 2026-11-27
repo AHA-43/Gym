@@ -5,9 +5,9 @@ import { Skeleton } from './components/ui';
 import { ensureSettings, requestPersistence } from './db/repo';
 import { useSettings } from './hooks/useApp';
 import { Today } from './screens/Today';
-import { Train } from './screens/Train';
-import { Workout } from './screens/Workout';
 
+const Workout = lazy(() => import('./screens/Workout').then((m) => ({ default: m.Workout })));
+const Train = lazy(() => import('./screens/Train').then((m) => ({ default: m.Train })));
 const Summary = lazy(() => import('./screens/Summary'));
 const Cardio = lazy(() => import('./screens/Cardio'));
 const Progress = lazy(() => import('./screens/Progress'));
