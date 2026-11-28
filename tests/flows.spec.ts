@@ -298,3 +298,31 @@ test('weekly challenge, theme switch and favourite in-app video', async ({ page 
   await page.getByRole('button', { name: 'فيديوي' }).click();
   await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]')).toHaveCount(1);
 });
+
+test('InBody trend appears after a second scan', async ({ page }) => {
+  await setup(page);
+  await page.getByRole('link', { name: 'التقدم' }).click();
+  await page.getByRole('radio', { name: 'الجسم' }).click();
+  await expect(page.getByRole('radio', { name: 'الدهون %' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'أضيفي فحص جديد' }).click();
+  await page.getByRole('button', { name: 'احفظي', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'الدهون %' })).toBeVisible();
+  await page.getByRole('radio', { name: 'العضل كجم' }).click();
+  await expect(page.getByText('من البداية').first()).toBeVisible();
+});
+
+test('vacation mode: pauses the program, then resumes in the same week', async ({ page }) => {
+  await setup(page, '2026-12-10', '2026-11-29');
+  await page.goto('/more/settings?date=2026-12-10');
+  await page.getByRole('switch', { name: /وضع الإجازة/ }).click();
+  await expect(page.getByRole('switch', { name: /وضع الإجازة/ })).toHaveAttribute('aria-checked', 'true');
+  await page.goto('/?date=2026-12-10');
+  await expect(page.getByRole('heading', { name: 'وضع الإجازة' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ابدئي التمرين' })).toHaveCount(0);
+  // Back a week later: the start date moved by 7 days, so the week stays the same.
+  await page.goto('/?date=2026-12-17');
+  await page.getByRole('button', { name: 'رجعت، يلا نكمل' }).click();
+  await expect(page.getByRole('heading', { name: 'وضع الإجازة' })).toHaveCount(0);
+  await page.goto('/more/settings?date=2026-12-17');
+  await expect(page.getByLabel('تاريخ بداية البرنامج')).toHaveValue('2026-12-06');
+});

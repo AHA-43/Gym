@@ -248,6 +248,7 @@ function Body() {
         فحوصات InBody
       </SectionTitle>
       <p className="mb-2 text-muted">في أسبوع 1 و6 و12. الأهم نسبة الدهون والعضل، مو الوزن.</p>
+      <InBodyTrend scans={scans} />
       <ul className="space-y-2">
         {[...scans].reverse().map((s) => (
           <ScanCard key={s.id} s={s} onDelete={() => {
@@ -269,6 +270,48 @@ function Body() {
       <MeasureSheet open={sheet === 'measure'} onClose={() => setSheet('none')} last={last} today={today} />
       <InBodySheet open={sheet === 'inbody'} onClose={() => setSheet('none')} last={scans.at(-1)} today={today} />
     </>
+  );
+}
+
+const TREND = {
+  fat: { label: 'الدهون %', unit: '%', pick: (s: InBodyScan) => s.fatPct, good: 'down' },
+  muscle: { label: 'العضل كجم', unit: 'كجم', pick: (s: InBodyScan) => s.muscleKg, good: 'up' },
+  weight: { label: 'الوزن', unit: 'كجم', pick: (s: InBodyScan) => s.weightKg, good: 'none' },
+} as const;
+
+/** Trend line across InBody scans (needs 2+ values for the chosen metric). */
+function InBodyTrend({ scans }: { scans: InBodyScan[] }) {
+  const [k, setK] = useState<keyof typeof TREND>('fat');
+  const t = TREND[k];
+  const pts = scans.filter((s) => t.pick(s) !== undefined).map((s) => ({ label: formatDayMonthAr(s.date), value: t.pick(s)! }));
+  if (scans.length < 2) return null;
+  const first = pts[0]?.value;
+  const last = pts.at(-1)?.value;
+  const diff = first !== undefined && last !== undefined ? Math.round((last - first) * 10) / 10 : 0;
+  const good = t.good === 'none' ? true : t.good === 'down' ? diff <= 0 : diff >= 0;
+  return (
+    <Card className="mb-3">
+      <SegmentedControl
+        label="المؤشر"
+        value={k}
+        onChange={setK}
+        options={(Object.keys(TREND) as (keyof typeof TREND)[]).map((x) => ({ value: x, label: TREND[x].label }))}
+      />
+      {pts.length >= 2 ? (
+        <>
+          <p className="mt-2">
+            <Num className="text-display">{fmt(last!)}</Num> {t.unit}
+            <span className={good ? 'ms-2 font-semibold text-success' : 'ms-2 font-semibold text-muted'}>
+              <Num>{diff > 0 ? `+${fmt(diff)}` : diff < 0 ? `−${fmt(Math.abs(diff))}` : '0'}</Num> من البداية
+            </span>
+          </p>
+          <LineChart title={t.label} unit={t.unit} points={pts} />
+          {scans[0]?.approximate && <p className="text-caption text-muted">الفحص الأول تقريبي (الطول كان غلط)، فلا تقارنين نفسك فيه بدقة.</p>}
+        </>
+      ) : (
+        <p className="mt-2 text-muted">نحتاج فحصين فيهم هالمؤشر عشان نرسم الخط.</p>
+      )}
+    </Card>
   );
 }
 

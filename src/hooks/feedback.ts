@@ -55,6 +55,36 @@ export function playDone(enabled: boolean): void {
   vibrate(20);
 }
 
+/** Set logged: rotates through four short happy motifs so it never feels repetitive. */
+const DONE_MOTIFS: readonly (readonly [number, number][])[] = [
+  [[660, 0], [990, 0.1]],
+  [[587, 0], [740, 0.09], [988, 0.18]],
+  [[784, 0], [1047, 0.1]],
+  [[523, 0], [659, 0.08], [784, 0.16], [1047, 0.24]],
+];
+let doneCount = 0;
+export function playCheer(enabled: boolean): void {
+  const m = DONE_MOTIFS[doneCount++ % DONE_MOTIFS.length]!;
+  if (enabled) m.forEach(([f, t]) => tone(f, t, 0.14));
+  vibrate(20);
+}
+
+/** New personal record: a rising sparkle. */
+export function playPR(enabled: boolean): void {
+  if (enabled) [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.07, 0.18, 0.16));
+  vibrate([30, 40, 30]);
+}
+
+/** Session finished / badge unlocked: a short fanfare. */
+export function playFanfare(enabled: boolean): void {
+  if (enabled) {
+    [[523, 0], [523, 0.12], [523, 0.24], [698, 0.36], [880, 0.6], [1047, 0.78]].forEach(([f, t], i, a) =>
+      tone(f!, t!, i === a.length - 1 ? 0.5 : 0.16, 0.18),
+    );
+  }
+  vibrate([40, 40, 40, 40, 80]);
+}
+
 export function playTimerEnd(enabled: boolean): void {
   if (enabled) {
     tone(784, 0, 0.18, 0.25);

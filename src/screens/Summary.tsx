@@ -7,6 +7,7 @@ import { useToast } from '../components/Toast';
 import { loadAchievementInput } from '../hooks/useAchievements';
 import { ACHIEVEMENTS, isUnlocked, totalVolume, volumeComparison, type Achievement } from '../logic/achievements';
 import { useNavigate, useParams } from 'react-router-dom';
+import { playFanfare } from '../hooks/feedback';
 import { DuoIcon, type DuoName, type DuoTone } from '../components/DuoIcon';
 import { Illustration } from '../components/Illustration';
 import { Badge, Button, Card, EmptyState, KgReps, Num, Skeleton, T } from '../components/ui';
@@ -74,6 +75,7 @@ function SummaryView({
       if (!alive) return;
       setNewBadges(fresh);
       setParty(sets.length > 0 || fresh.length > 0);
+      if ((sets.length > 0 || fresh.length > 0) && Date.now() - (s.finishedAt ?? 0) < 120000) playFanfare(settings?.sound !== false);
       if (fresh.length) await updateSettings({ seenBadges: [...seen, ...fresh.map((f) => f.a.id)] });
     })();
     return () => {

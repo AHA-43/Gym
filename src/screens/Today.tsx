@@ -25,6 +25,7 @@ import { addDays, daysBetween, formatDayMonthAr, weekStartSunday, weekdayOf } fr
 import { dayIdForDate, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
 import { colors } from '../styles/tokens';
 import { Ring } from '../components/Ring';
+import { VacationCard } from '../components/Vacation';
 
 interface TodayData {
   active: Session | undefined;
@@ -102,6 +103,18 @@ function TodayView({
     !dayId && yDay && yDay !== 'D' && status.kind === 'active' && !data.recent.some((s) => s.date === data.yesterday) && !doneToday
       ? yDay
       : null;
+
+  if (settings.pause) {
+    return (
+      <Screen>
+        <header className="mb-4 mt-4">
+          <p className="text-caption font-semibold text-muted">{dateLine}</p>
+          <h1 className="text-title">{greeting(new Date().getHours(), settings.name?.trim() || undefined)}</h1>
+        </header>
+        <VacationCard settings={settings} today={today} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

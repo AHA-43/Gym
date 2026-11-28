@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { DuoIcon } from '../components/DuoIcon';
 import { BottomSheet } from '../components/BottomSheet';
 import { RemindersCard } from '../components/Reminders';
+import { useVacation } from '../components/Vacation';
 import { Stepper } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
@@ -32,6 +33,7 @@ export default function SettingsScreen() {
   const toast = useToast();
   const today = useToday();
   const fileRef = useRef<HTMLInputElement>(null);
+  const vac = useVacation(s ?? ({} as never), today);
   const [preview, setPreview] = useState<{ file: BackupFile; counts: Record<TableName, number> } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   if (!s) return <Skeleton className="m-4 h-64" />;
@@ -184,6 +186,14 @@ export default function SettingsScreen() {
             ]}
           />
         </div>
+        <SwitchRow
+          duo="palm"
+          tone="sun"
+          label="وضع الإجازة"
+          description="يوقف البرنامج والتذكيرات، وترجعين لنفس الأسبوع. تقدمك محفوظ."
+          checked={!!s.pause}
+          onChange={(v) => void (v ? vac.start() : vac.end())}
+        />
         <SwitchRow
           duo="flower"
           tone="pink"

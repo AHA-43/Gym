@@ -32,7 +32,7 @@ import {
   suggestionFor,
 } from '../db/repo';
 import type { Session, SetLog, Settings } from '../db/schema';
-import { playDone, unlockAudio } from '../hooks/feedback';
+import { playCheer, playPR, unlockAudio } from '../hooks/feedback';
 import { useSettings, useWakeLock } from '../hooks/useApp';
 import { HONESTY_INTRO, evaluateHonesty } from '../logic/honesty';
 import { EFFORT_HINT_AR, restSeconds, warmupSets } from '../logic/program';
@@ -188,7 +188,8 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
       kind: 'work',
       honestyExtra,
     });
-    playDone(settings.sound);
+    if (log.isPR) playPR(settings.sound);
+    else playCheer(settings.sound);
     setLastPR(!!log.isPR);
     setHonestyMsg(honestyExtra !== undefined ? evaluateHonesty(reps, slot.reps[1], weight, ex.stepKg).messageAr : undefined);
 

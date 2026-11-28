@@ -107,3 +107,9 @@ Findings and fixes:
   - Icon tiles tilt on press; bell rings once; tour bullets cascade.
   - «تم» pulse ring.
   - Bottom sheets can be dragged down to close (the close button and Esc still work).
+
+## v7
+- **InBody trend:** a line chart for fat %, muscle kg or weight once there are two scans. The approximate first scan is flagged.
+- **Varied sounds:** four rotating «set done» motifs, a rising sparkle for a personal record, and a short fanfare when a session ends (only within 2 minutes of finishing). All follow the sound setting.
+- **Vacation mode (Settings):** stops the program clock and the reminders, and nothing counts as missed. On return the start date moves by the paused days, so she lands in the same week and phase. The reminder is restored.
+- **Home file:** `ملف-البيت` holds nutrition, InBody and the goals. It has no home exercises, so no home-workout mode was invented.

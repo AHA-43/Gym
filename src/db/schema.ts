@@ -3,6 +3,7 @@ import type { DayId, RepRange } from '../data/types';
 import type { EffortHint } from '../logic/program';
 import type { Effort } from '../logic/progression';
 import type { Period } from '../logic/cycle';
+import type { Pause } from '../logic/pause';
 
 export interface Settings {
   key: 'app';
@@ -26,6 +27,8 @@ export interface Settings {
   reminder?: { enabled: boolean; hour: number; days: 'training' | 'all' };
   reminderPromptDismissed?: boolean;
   theme?: 'auto' | 'light' | 'dark';
+  /** Vacation mode: program clock and reminders are paused. */
+  pause?: Pause;
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {

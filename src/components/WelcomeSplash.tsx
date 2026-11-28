@@ -58,7 +58,9 @@ export function WelcomeSplash({ settings, onClose }: { settings: Settings; onClo
   let line = 'جاهزة؟';
   let cta = 'يلا ندخل 💕';
   let action: () => void = onClose;
-  if (data?.active) {
+  if (settings.pause) {
+    line = 'إجازة سعيدة! نكمل لما ترجعين 🌴';
+  } else if (data?.active) {
     line = 'تمرينك ينتظرك — نكمل من وين وقفتي؟';
     cta = 'نكمل التمرين 💪';
     action = () => {
