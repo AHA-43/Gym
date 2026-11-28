@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { DuoIcon } from '../components/DuoIcon';
 import { BottomSheet } from '../components/BottomSheet';
 import { RemindersCard } from '../components/Reminders';
 import { Stepper } from '../components/Stepper';
@@ -81,12 +82,12 @@ export default function SettingsScreen() {
         <h1 className="text-title">الإعدادات</h1>
       </div>
 
-      <SectionTitle>التذكير اليومي</SectionTitle>
+      <SectionTitle duo="bell" tone="sun">التذكير اليومي</SectionTitle>
       <div id="reminders">
         <RemindersCard settings={s} />
       </div>
 
-      <SectionTitle>البرنامج</SectionTitle>
+      <SectionTitle duo="calendar" tone="blue">البرنامج</SectionTitle>
       <Card>
         <label className="mb-3 block font-semibold">
           اسمك (للترحيب)
@@ -125,7 +126,7 @@ export default function SettingsScreen() {
         </div>
       </Card>
 
-      <SectionTitle>التمرين</SectionTitle>
+      <SectionTitle duo="dumbbell">التمرين</SectionTitle>
       <Card className="space-y-3">
         <div>
           <p className="mb-1 font-semibold">الراحة للتمارين الكبيرة</p>
@@ -168,27 +169,31 @@ export default function SettingsScreen() {
           }}
         />
         <div>
-          <p className="mb-1 font-semibold">المظهر 🌙</p>
+          <p className="mb-1 flex items-center gap-2 font-semibold">
+            <DuoIcon name="moonStars" tone="blue" size={24} className="text-navy" />
+            المظهر
+          </p>
           <SegmentedControl
             label="المظهر"
             value={s.theme ?? 'auto'}
             onChange={(v) => void updateSettings({ theme: v as 'auto' | 'light' | 'dark' })}
             options={[
               { value: 'auto', label: 'تلقائي' },
-              { value: 'light', label: 'فاتح ☀️' },
-              { value: 'dark', label: 'داكن 🌙' },
+              { value: 'light', label: 'فاتح' },
+              { value: 'dark', label: 'داكن' },
             ]}
           />
         </div>
         <SwitchRow
-          icon="heart"
-          label="متابعة الدورة 🌸"
+          duo="flower"
+          tone="pink"
+          label="متابعة الدورة"
           description="خاصة ومحفوظة في جوالك بس. تخفف التمرين أيامها وما تزيد الوزن فيها."
           checked={!!s.cycleTracking}
           onChange={(v) => void updateSettings({ cycleTracking: v })}
         />
         <SwitchRow
-          icon="info"
+          duo="book"
           label="أسماء الأجهزة بالإنجليزي"
           description="تحت الاسم العربي، تساعدك تعرفين الجهاز"
           checked={s.showEnglish}
@@ -199,7 +204,7 @@ export default function SettingsScreen() {
         </p>
       </Card>
 
-      <SectionTitle>بياناتك</SectionTitle>
+      <SectionTitle duo="lock" tone="blue">بياناتك</SectionTitle>
       <Card className="p-2">
         <RowLink
           icon="download"

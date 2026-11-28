@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Icon } from './Icon';
+import { DuoIcon, DuoTile, type DuoName, type DuoTone } from './DuoIcon';
 import { Sparkles } from './motivation';
 import { Button, cx } from './ui';
 
@@ -8,43 +8,56 @@ interface Slide {
   title: string;
   body: string;
   img?: string;
-  points?: readonly string[];
+  icon: DuoName;
+  points?: readonly (readonly [DuoName, DuoTone, string])[];
 }
 
 const SLIDES = (name: string): Slide[] => [
   {
-    title: `هلا ${name} 💗`,
+    title: `هلا ${name}`,
+    icon: 'heart',
     body: 'خليني أوريك التطبيق بدقيقة وحدة — بعدها كل شي بيكون واضح وسهل.',
-    points: ['🏠 اليوم: وش تسوين اليوم', '💪 التمرين: خطوة بخطوة', '🌸 صحتي: طاقتك، موية، ودورتك', '🏆 التقدم: قوتك تزيد'],
+    points: [
+      ['sun', 'sun', 'اليوم: وش تسوين اليوم'],
+      ['dumbbell', 'pink', 'التمرين: خطوة بخطوة'],
+      ['flower', 'pink', 'صحتي: طاقتك، موية، ودورتك'],
+      ['trophy', 'sun', 'التقدم: قوتك تزيد'],
+    ],
   },
   {
-    title: 'صفحة اليوم 🏠',
+    title: 'صفحة اليوم',
+    icon: 'sun',
     body: 'تعرف يومك لحالها: تمرين، كارديو، أو راحة. قولي لنا كيف طاقتك، واضغطي «ابدئي التمرين».',
     img: '/tour/2-today.jpg',
   },
   {
-    title: 'أول مرة على جهاز؟ ⚙️',
+    title: 'أول مرة على جهاز؟',
+    icon: 'gear',
     body: 'نوريك كيف تضبطين المقعد على جسمك (وين الكتف والركبة)، واحفظي رقم المقعد عشان المرة الجاية.',
     img: '/tour/3-learn.jpg',
   },
   {
-    title: 'سجلي الجولة بضغطة ✓',
+    title: 'سجلي الجولة بضغطة',
+    icon: 'checklist',
     body: 'الوزن والتكرار جاهزة لك. سويتي الجولة؟ اضغطي «تم» بس. تحت: فيديو، مشغول؟، أحس بألم، والمزيد.',
     img: '/tour/4-workout.jpg',
   },
   {
-    title: 'خذي راحتك ⏱️',
+    title: 'خذي راحتك',
+    icon: 'timer',
     body: 'المؤقت يبدأ لحاله ويعطيك نصيحة صغيرة. وغلطتي؟ «تراجعي» تحت ترجّع الجولة.',
     img: '/tour/5-rest.jpg',
   },
   {
-    title: 'صحتي ودورتي 🌸',
+    title: 'صحتي ودورتي',
+    icon: 'flower',
     body: 'سجلي طاقتك وأكواب الموية. ولو تبين، فعّلي «دورتي» — خاصة بالكامل ومحفوظة في جوالك بس.',
     img: '/tour/7-health.jpg',
   },
   {
-    title: 'إنجازاتك 🏆',
-    body: 'كل جهد يتحسب لك. وتلقين هذا الدليل في «المزيد ← لك 💗» متى ما بغيتي.',
+    title: 'إنجازاتك',
+    icon: 'trophy',
+    body: 'كل جهد يتحسب لك. وتلقين هذا الدليل في «المزيد ← لك» متى ما بغيتي.',
     img: '/tour/9-badges.jpg',
   },
 ];
@@ -117,16 +130,20 @@ export function Tour({ name, onDone }: { name: string; onDone: () => void }) {
           <div className="mt-10 flex flex-col items-center">
             <Sparkles className="h-14 w-24" />
             <span className="medal mt-2 inline-flex h-24 w-24 items-center justify-center rounded-full text-white">
-              <Icon name="heart" size={48} />
+              <DuoIcon name="heart" tone="pink" size={56} className="text-white" />
             </span>
           </div>
         )}
-        <h2 className="mt-1 text-title text-pink-ink">{s.title}</h2>
+        <h2 className="mt-1 flex items-center gap-2 text-title text-pink-ink">
+          {s.img && <DuoTile name={s.icon} size="sm" />}
+          {s.title}
+        </h2>
         <p className="text-heading font-normal">{s.body}</p>
         {s.points && (
           <ul className="mt-1 w-full space-y-2 text-start">
-            {s.points.map((pt) => (
-              <li key={pt} className="rounded-xl bg-surface p-3 font-semibold shadow-soft">
+            {s.points.map(([ic, tn, pt], k) => (
+              <li key={pt} className="tour-point flex items-center gap-3 rounded-xl bg-surface p-3 font-semibold shadow-soft" style={{ animationDelay: `${120 + k * 90}ms` }}>
+                <DuoTile name={ic} tone={tn} size="sm" />
                 {pt}
               </li>
             ))}

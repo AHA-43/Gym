@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DayLetter } from '../components/DayPreview';
 import { Icon } from '../components/Icon';
+import { DuoIcon, DuoTile, type DuoName } from '../components/DuoIcon';
 import { Illustration } from '../components/Illustration';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, SectionTitle, T, cx } from '../components/ui';
@@ -15,16 +16,41 @@ import { HAND_PORTIONS, HOME_FOOD, MEAL_DAYS, NUTRITION, SUBSTITUTIONS } from '.
 import { BUSY_MACHINE_INTRO, CARDIO_DAY, PHASES, PHASES_INTRO, WARMUP, WEIGHT_RULES } from '../data/program';
 import { FOR_YOU_PAGES, INFO_PAGES } from './More';
 
+const MACRO_ICON: Record<string, DuoName> = {
+  protein: 'protein',
+  carbs: 'bread',
+  fat: 'avocado',
+  بروتين: 'protein',
+  دهون: 'avocado',
+  كارب: 'bread',
+  خضار: 'leaf',
+};
+
+function mealIcon(name: string): DuoName {
+  if (name.includes('فطور')) return 'egg';
+  if (name.includes('سناك')) return 'apple';
+  if (name.includes('قبل التمرين')) return 'banana';
+  if (name.includes('مشروب')) return 'cup';
+  if (name.includes('تحلية')) return 'gift';
+  if (name.includes('العشاء')) return 'moonStars';
+  return 'bowl';
+}
+
 const P = ({ children, className }: { children: string; className?: string }) => (
   <p className={className}>
     <T>{children}</T>
   </p>
 );
 
-function Box({ title, children, tone }: { title?: string; children: ReactNode; tone?: 'blue' | 'pink' }) {
+function Box({ title, children, tone, duo }: { title?: string; children: ReactNode; tone?: 'blue' | 'pink'; duo?: DuoName }) {
   return (
     <Card className={cx('mt-3', tone === 'blue' && 'bg-blue-100', tone === 'pink' && 'bg-pink-100')}>
-      {title && <h2 className="mb-1 text-heading">{title}</h2>}
+      {title && (
+        <h2 className="mb-2 flex items-center gap-2 text-heading">
+          {duo && <DuoTile name={duo} size="sm" tone={tone === 'pink' ? 'blue' : 'pink'} />}
+          {title}
+        </h2>
+      )}
       {children}
     </Card>
   );
@@ -54,7 +80,7 @@ function BagChecklist() {
       <p className="text-muted">علّمي اللي حطيتيه، وتقدرين تبدين من جديد كل مرة.</p>
       <Card className="mt-3 p-1">
         {GYM_BAG.map((i) => (
-          <CheckRow key={i} label={i} checked={done.includes(i)} onChange={() => toggle(i)} />
+          <CheckRow key={i.label} label={i.label} duo={i.icon} tone="blue" checked={done.includes(i.label)} onChange={() => toggle(i.label)} />
         ))}
       </Card>
       {all && <p className="anim-cheer mt-3 rounded-xl bg-success-bg p-3 text-center font-semibold text-success">شنطتك جاهزة! يلا على النادي 💪</p>}
@@ -83,7 +109,7 @@ const PAGES: Record<string, () => ReactNode> = {
     <>
       <p className="text-muted">هلا! هذا تطبيقك في النادي. يقولك كل يوم وش تسوين، على أي جهاز، وبأي وزن — وكيف تسوينه صح.</p>
       {APP_GUIDE.map((g) => (
-        <Box key={g.title} title={`${g.emoji} ${g.title}`}>
+        <Box key={g.title} title={g.title} duo={g.icon}>
           <ol className="list-decimal space-y-1 ps-5">
             {g.points.map((pt) => (
               <li key={pt}>
@@ -102,10 +128,7 @@ const PAGES: Record<string, () => ReactNode> = {
   girls: () => (
     <>
       {GIRL_TIPS.map((t) => (
-        <Box key={t.title}>
-          <h2 className="text-heading">
-            <span aria-hidden="true">{t.emoji}</span> {t.title}
-          </h2>
+        <Box key={t.title} title={t.title} duo={t.icon}>
           <P>{t.body}</P>
         </Box>
       ))}
@@ -393,6 +416,7 @@ const PAGES: Record<string, () => ReactNode> = {
         <div className="mt-3 grid grid-cols-3 gap-2">
           {NUTRITION.macros.map((m) => (
             <div key={m.key} className="rounded-lg bg-blue-100 p-2">
+              <DuoIcon name={MACRO_ICON[m.key] ?? 'bowl'} size={28} className="mx-auto mb-1 text-navy" />
               <Num className="text-heading font-bold">{m.grams}</Num>
               <p className="text-caption">جرام {m.labelAr}</p>
               <p className="text-caption text-muted">
@@ -406,7 +430,8 @@ const PAGES: Record<string, () => ReactNode> = {
         <ul className="grid grid-cols-2 gap-2">
           {HAND_PORTIONS.items.map((h) => (
             <li key={h.labelAr} className="rounded-lg bg-pink-100 p-2">
-              <p className="font-bold text-pink-ink">
+              <p className="flex items-center gap-1.5 font-bold text-pink-ink">
+                <DuoIcon name={MACRO_ICON[h.labelAr] ?? 'palm'} size={24} tone="blue" className="text-navy" />
                 {h.hand} {h.labelAr}
               </p>
               <p className="text-caption">{h.examples}</p>
@@ -428,7 +453,10 @@ const PAGES: Record<string, () => ReactNode> = {
             {d.meals.map((m) => (
               <li key={m.nameAr} className="py-2">
                 <p className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-semibold">{m.nameAr}</span>
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    <DuoIcon name={mealIcon(m.nameAr)} size={22} className="text-navy" />
+                    {m.nameAr}
+                  </span>
                   <span className="text-caption text-muted">
                     ~<Num>{m.kcal}</Num> سعرة · <Num>{m.proteinG}</Num>ج بروتين
                   </span>

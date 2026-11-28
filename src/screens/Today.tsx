@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { DayHeader, Duration, ExerciseList, useStartWorkout } from '../components/DayPreview';
 import { Icon } from '../components/Icon';
+import { DuoIcon, DuoTile } from '../components/DuoIcon';
 import { AchievementTile, Journey, WeekStrip } from '../components/motivation';
 import { Screen } from '../components/TabBar';
 import { Badge, Button, Card, Num, Skeleton, T } from '../components/ui';
@@ -121,9 +122,7 @@ function TodayView({
           onClick={() => onNav('/habits')}
           className="pressable mb-3 flex w-full items-center gap-3 rounded-xl bg-pink-100 p-3 text-start"
         >
-          <span className="text-title" aria-hidden="true">
-            {PHASE_INFO[cyc.phase].emoji}
-          </span>
+          <DuoTile name={PHASE_INFO[cyc.phase].icon} tone="pink" size="sm" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-pink-ink">{PHASE_INFO[cyc.phase].name}</span>
             <span className="block text-caption text-navy">{cyc.onPeriod ? 'خذيها بهدوء — «يوم خفيف» موجود، والوزن ما يزيد هالأيام.' : PHASE_INFO[cyc.phase].train}</span>
@@ -160,8 +159,8 @@ function TodayView({
         </Card>
       ) : doneToday ? (
         <Card className="text-center">
-          <span className="gradient-tile mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full text-pink-ink">
-            <Icon name="heart" size={32} />
+          <span className="gradient-tile anim-pop mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full text-navy">
+            <DuoIcon name="medal" tone="sun" size={36} />
           </span>
           <h2 className="mt-2 text-title">أحسنتي! خلصتي تمرين اليوم</h2>
           <p className="text-muted">ارتاحي، واشربي موية، وكلي بروتين.</p>
@@ -191,7 +190,10 @@ function TodayView({
       {/* This week at a glance */}
       <Card className="mt-4">
         <div className="mb-3 flex items-baseline justify-between gap-2">
-          <h2 className="text-heading">هالأسبوع</h2>
+          <h2 className="flex items-center gap-2 text-heading">
+            <DuoIcon name="calendar" tone="blue" size={26} className="text-navy" />
+            هالأسبوع
+          </h2>
           <p className="text-caption font-semibold text-muted">
             <Num>{doneThisWeek}</Num> من <Num>4</Num> ·{' '}
             {doneThisWeek === 0 ? 'عادي، نبدأ اليوم' : doneThisWeek >= 4 ? 'أسبوع كامل! 🎉' : 'كل حصة تفرق'}
@@ -227,7 +229,7 @@ function TodayView({
           {latest ? (
             <>
               <span className="medal inline-flex h-12 w-12 items-center justify-center rounded-full text-white">
-                <Icon name="trophy" size={24} />
+                <DuoIcon name="trophy" tone="sun" size={28} />
               </span>
               <p className="font-semibold">{latest.a.title}</p>
               <p className="text-caption text-muted">
@@ -243,7 +245,7 @@ function TodayView({
           )}
         </button>
         <button type="button" onClick={() => onNav('/progress?tab=body')} className="pressable rounded-xl bg-surface p-4 text-start shadow-soft">
-          <Icon name="ruler" className="text-blue-ink" />
+          <DuoTile name="scale" tone="blue" size="sm" />
           <p className="mt-1 font-semibold">فحص InBody</p>
           <p className="text-caption text-muted">
             {nextInBody ? (
@@ -295,7 +297,7 @@ function TrainingHero({ dayId, week, onStart, suggestLight }: { dayId: DayId; we
         <ExerciseList dayId={dayId} week={week} />
         {day.postCardio && (
           <p className="flex items-center gap-2 border-t border-line py-2 text-muted">
-            <Icon name="heart" size={18} className="text-pink-ink" />
+            <DuoIcon name="run" tone="mint" size={22} className="text-navy" />
             وبعدها كارديو: {day.postCardio.nameAr} <Num>{day.postCardio.minutes}</Num> د
           </p>
         )}
@@ -400,7 +402,10 @@ function RestDay({
   return (
     <>
       <Card>
-        <p className="font-semibold text-pink-ink">يوم راحة + مشي</p>
+        <p className="flex items-center gap-2 font-semibold text-pink-ink">
+          <DuoIcon name="sneaker" tone="mint" size={26} className="text-navy" />
+          يوم راحة + مشي
+        </p>
         <div className="mt-2 flex items-center gap-4">
           <Ring value={steps / goal} size={120} stroke={12} color={colors.blue.ink} label={`${steps} من ${goal} خطوة`}>
             <span className="num text-heading font-bold">{steps.toLocaleString('en-US')}</span>
@@ -430,7 +435,7 @@ function RestDay({
       )}
       <Card className="mt-3">
         <p className="flex items-center gap-2 text-caption font-semibold text-blue-ink">
-          <Icon name="star" size={18} /> نصيحة اليوم
+          <DuoIcon name="sparkle" tone="sun" size={22} className="text-navy" /> نصيحة اليوم
         </p>
         <p className="mt-1 font-semibold">{tip.title}</p>
         <p className="text-muted">

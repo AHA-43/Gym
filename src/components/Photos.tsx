@@ -1,3 +1,4 @@
+import { DuoIcon } from './DuoIcon';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db, uid, type ProgressPhoto } from '../db/schema';
@@ -95,8 +96,11 @@ export function ProgressPhotos({ today }: { today: string }) {
     <Card>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-heading">صوري 📸</h2>
-          <p className="text-caption text-muted">كل 4 أسابيع، نفس المكان والإضاءة واللبس. محفوظة في جوالك بس — ما ترتفع لأي موقع 🔒</p>
+          <h2 className="flex items-center gap-2 text-heading">
+            <DuoIcon name="camera" size={28} className="text-navy" />
+            صوري
+          </h2>
+          <p className="text-caption text-muted">كل 4 أسابيع، نفس المكان والإضاءة واللبس. محفوظة في جوالك بس — ما ترتفع لأي موقع</p>
         </div>
         {lastAge !== null && lastAge >= 28 && <span className="rounded-full bg-pink-100 px-2.5 py-0.5 text-caption font-semibold text-pink-ink">وقت صورة جديدة!</span>}
       </div>

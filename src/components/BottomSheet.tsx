@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { IconButton } from './ui';
 
@@ -62,6 +62,36 @@ export function BottomSheet({
     };
   }, [open]);
 
+  // Drag the handle/header down to dismiss (the close button and Esc still work).
+  const drag = useRef<{ y: number; dy: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => {
+    drag.current = { y: e.touches[0]!.clientY, dy: 0 };
+    if (ref.current) {
+      // The entrance animation's fill would override the inline transform.
+      ref.current.style.animation = 'none';
+      ref.current.style.transition = 'none';
+    }
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    if (!drag.current || !ref.current) return;
+    const dy = Math.max(0, e.touches[0]!.clientY - drag.current.y);
+    drag.current.dy = dy;
+    ref.current.style.transform = `translateY(${dy}px)`;
+  };
+  const onTouchEnd = () => {
+    const el = ref.current;
+    const dy = drag.current?.dy ?? 0;
+    drag.current = null;
+    if (!el) return;
+    el.style.transition = 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+    if (dy > 90) {
+      el.style.transform = 'translateY(100%)';
+      window.setTimeout(() => onCloseRef.current(), 180);
+    } else {
+      el.style.transform = '';
+    }
+  };
+
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
@@ -73,8 +103,10 @@ export function BottomSheet({
         aria-labelledby={titleId}
         className="anim-sheet relative mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-xl bg-bg shadow-lift"
       >
-        <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-[#C9D2E0]" aria-hidden="true" />
-        <div className="flex items-center gap-2 px-4 pt-1">
+        <div className="touch-none pt-2" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} aria-hidden="true">
+          <div className="mx-auto h-1.5 w-10 rounded-full bg-[#C9D2E0]" />
+        </div>
+        <div className="flex items-center gap-2 px-4 pt-1" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
           <h2 id={titleId} className="flex-1 text-heading">
             {title}
           </h2>

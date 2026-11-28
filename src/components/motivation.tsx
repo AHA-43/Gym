@@ -6,6 +6,25 @@ import { addDays } from '../logic/dates';
 import { colors } from '../styles/tokens';
 import { Icon, type IconName } from './Icon';
 import { Num, cx } from './ui';
+import { DuoIcon, type DuoName } from './DuoIcon';
+
+const BADGE_DUO: Record<string, DuoName> = {
+  'first-step': 'sneaker',
+  three: 'flame',
+  'full-week': 'crown',
+  ten: 'dumbbell',
+  'first-pr': 'trophy',
+  'ten-prs': 'medal',
+  explorer: 'map',
+  organized: 'gear',
+  honest: 'shield',
+  listen: 'leaf',
+  'cardio-150': 'heart',
+  measured: 'tape',
+  'perfect-day': 'sparkle',
+  'phase-1': 'flower',
+  tonnage: 'muscle',
+};
 
 /**
  * Lightweight CSS confetti (no canvas, no library). Purely decorative:
@@ -119,7 +138,11 @@ export function AchievementTile({
           unlocked ? 'medal text-white' : 'bg-surface text-muted',
         )}
       >
-        <Icon name={ICON[a.icon]} size={size === 'lg' ? 38 : 26} />
+        {BADGE_DUO[a.id] ? (
+          <DuoIcon name={BADGE_DUO[a.id]!} tone={unlocked ? 'sun' : 'blue'} size={size === 'lg' ? 42 : 30} className={unlocked ? 'text-white' : 'text-muted'} />
+        ) : (
+          <Icon name={ICON[a.icon]} size={size === 'lg' ? 38 : 26} />
+        )}
         {!unlocked && (
           <svg className="absolute inset-0" viewBox="0 0 56 56" aria-hidden="true">
             <circle cx="28" cy="28" r="26" fill="none" stroke={colors.line} strokeWidth="3" />

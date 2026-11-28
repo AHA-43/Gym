@@ -7,7 +7,7 @@ import { useToast } from '../components/Toast';
 import { loadAchievementInput } from '../hooks/useAchievements';
 import { ACHIEVEMENTS, isUnlocked, totalVolume, volumeComparison, type Achievement } from '../logic/achievements';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Icon } from '../components/Icon';
+import { DuoIcon, type DuoName, type DuoTone } from '../components/DuoIcon';
 import { Illustration } from '../components/Illustration';
 import { Badge, Button, Card, EmptyState, KgReps, Num, Skeleton, T } from '../components/ui';
 import { DAYS } from '../data/days';
@@ -97,7 +97,7 @@ function SummaryView({
       {party && <Confetti />}
       <div className="mt-8 text-center">
         <span className="medal anim-cheer mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full text-white">
-          <Icon name="heart" size={40} />
+          <DuoIcon name="medal" tone="sun" size={46} />
         </span>
         <h1 className="mt-3 text-display">أحسنتي!</h1>
         <p className="text-muted">
@@ -106,9 +106,9 @@ function SummaryView({
       </div>
 
       <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-        <Stat value={String(sets.length)} label="جولة" />
-        <Stat value={String(minutes)} label="دقيقة" />
-        <Stat value={String(prs.length)} label="رقم جديد" />
+        <Stat value={String(sets.length)} label="جولة" duo="dumbbell" tone="pink" />
+        <Stat value={String(minutes)} label="دقيقة" duo="timer" tone="blue" />
+        <Stat value={String(prs.length)} label="رقم جديد" duo="trophy" tone="sun" />
       </div>
       {volume > 0 && (
         <Card className="hero-glow mt-4 text-center">
@@ -122,7 +122,7 @@ function SummaryView({
 
       {newBadges.length > 0 && (
         <section className="mt-4" aria-live="polite">
-          <h2 className="mb-2 text-center text-heading">{newBadges.length > 1 ? 'إنجازات جديدة! 🎉' : 'إنجاز جديد! 🎉'}</h2>
+          <h2 className="mb-2 text-center text-heading">{newBadges.length > 1 ? 'إنجازات جديدة!' : 'إنجاز جديد!'}</h2>
           <ul className={newBadges.length > 1 ? 'grid grid-cols-2 gap-3' : 'mx-auto max-w-[220px]'}>
             {newBadges.map((b) => (
               <li key={b.a.id} className="anim-cheer">
@@ -142,7 +142,7 @@ function SummaryView({
       {prs.length > 0 && (
         <Card className="mt-4">
           <h2 className="mb-2 flex items-center gap-2 text-heading">
-            <Icon name="trophy" className="text-pink-ink" /> أرقامك الجديدة
+            <DuoIcon name="trophy" tone="sun" size={28} className="text-navy" /> أرقامك الجديدة
           </h2>
           <ul className="space-y-1">
             {prs.map((p) => (
@@ -158,7 +158,7 @@ function SummaryView({
       {firstTimes.length > 0 && (
         <Card className="mt-4">
           <h2 className="mb-2 flex items-center gap-2 text-heading">
-            <Icon name="star" className="text-blue-ink" /> أول مرة على جهاز جديد
+            <DuoIcon name="sparkle" tone="blue" size={28} className="text-navy" /> أول مرة على جهاز جديد
           </h2>
           <ul className="flex flex-wrap gap-2">
             {firstTimes.map((e) => {
@@ -217,9 +217,10 @@ function SummaryView({
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label, duo, tone }: { value: string; label: string; duo: DuoName; tone: DuoTone }) {
   return (
     <div className="rounded-xl bg-surface p-3 shadow-soft">
+      <DuoIcon name={duo} tone={tone} size={26} className="mx-auto text-navy" />
       <p className="num text-display">{value}</p>
       <p className="text-caption text-muted">{label}</p>
     </div>

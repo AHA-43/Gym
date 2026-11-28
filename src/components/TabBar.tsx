@@ -29,8 +29,8 @@ export function TabBar() {
             >
               {({ isActive }) => (
                 <>
-                  <span className={cx('inline-flex h-8 w-12 items-center justify-center rounded-full', isActive && 'bg-pink-100')}>
-                    <Icon name={t.icon} size={22} />
+                  <span className={cx('tab-pill inline-flex h-8 w-12 items-center justify-center rounded-full', isActive && 'is-active bg-pink-100')}>
+                    <Icon name={t.icon} size={22} className={isActive ? 'tab-icon-bounce' : undefined} />
                   </span>
                   <span>{t.label}</span>
                 </>

@@ -8,6 +8,7 @@ import { Illustration } from '../components/Illustration';
 import { Stepper, fmt } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
+import { DuoIcon } from '../components/DuoIcon';
 import { Badge, Button, Card, CheckRow, EmptyState, KgReps, Num, RowLink, SectionTitle, SegmentedControl, Skeleton, T } from '../components/ui';
 import { getExercise } from '../data/exercises';
 import { INBODY_CONDITIONS, INBODY_SCAN } from '../data/inbody';
@@ -101,14 +102,14 @@ function Strength() {
           <ul className="space-y-1">
             {msgs.slice(0, 3).map((m) => (
               <li key={m.labelAr} className="flex items-center gap-2 font-semibold">
-                <Icon name="star" size={20} className="text-pink-ink" />
+                <DuoIcon name="sparkle" tone="sun" size={22} className="text-navy" />
                 <T>{m.textAr}</T>
               </li>
             ))}
           </ul>
         </Card>
       )}
-      <SectionTitle>كل جهاز</SectionTitle>
+      <SectionTitle duo="dumbbell">كل جهاز</SectionTitle>
       <ul className="space-y-2">
         {ids.map((id) => {
           const ex = getExercise(id);
@@ -168,7 +169,10 @@ function Body() {
       <Card>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-heading">محيط الخصر</h2>
+            <h2 className="flex items-center gap-2 text-heading">
+              <DuoIcon name="tape" size={26} className="text-navy" />
+              محيط الخصر
+            </h2>
             <p className="text-caption text-muted">عند السرة، كل أحد الصبح</p>
           </div>
           {isSunday && <Badge tone="pink">اليوم يوم القياس</Badge>}
@@ -240,7 +244,7 @@ function Body() {
         )}
       </Card>
 
-      <SectionTitle>
+      <SectionTitle duo="scale" tone="blue">
         فحوصات InBody
       </SectionTitle>
       <p className="mb-2 text-muted">في أسبوع 1 و6 و12. الأهم نسبة الدهون والعضل، مو الوزن.</p>
@@ -429,7 +433,7 @@ function Badges() {
       </Card>
       {done.length > 0 && (
         <>
-          <SectionTitle>حققتيها 🎉</SectionTitle>
+          <SectionTitle duo="trophy" tone="sun">حققتيها</SectionTitle>
           <ul className="grid grid-cols-2 gap-3">
             {done.map((x) => (
               <li key={x.a.id}>
@@ -439,7 +443,7 @@ function Badges() {
           </ul>
         </>
       )}
-      <SectionTitle>الجاية</SectionTitle>
+      <SectionTitle duo="target" tone="blue">الجاية</SectionTitle>
       <ul className="grid grid-cols-2 gap-3">
         {todo.map((x) => (
           <li key={x.a.id}>

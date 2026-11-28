@@ -1,3 +1,4 @@
+import type { DuoName } from '../components/DuoIcon';
 /** «ملف البيت» pages 1, 8, 13–15: overview, why these exercises, 8 steps, habits, tips. */
 
 export const OVERVIEW = {
@@ -103,10 +104,10 @@ export type HabitKey = (typeof HABITS)[number]['key'];
 /* ───────────── Added content (not in the PDFs): general, non-medical ───────────── */
 
 /** «كيف تستخدمين التطبيق» — in-app guide (mirrors docs/how-to-ar.md). */
-export const APP_GUIDE: readonly { title: string; emoji: string; points: readonly string[] }[] = [
+export const APP_GUIDE: readonly { title: string; icon: DuoName; points: readonly string[] }[] = [
   {
     title: 'أول مرة',
-    emoji: '📲',
+    icon: 'phone',
     points: [
       'افتحي الرابط في سفاري، واضغطي زر المشاركة ← «إضافة إلى الشاشة الرئيسية».',
       'افتحيه من أيقونة «خطتي» — يشتغل حتى بدون نت في النادي.',
@@ -115,7 +116,7 @@ export const APP_GUIDE: readonly { title: string; emoji: string; points: readonl
   },
   {
     title: 'في النادي',
-    emoji: '🏋️‍♀️',
+    icon: 'dumbbell',
     points: [
       'صفحة «اليوم» تعرف يومك لحالها. اضغطي «ابدئي التمرين».',
       'أول مرة على أي جهاز: اضبطي المقعد واحفظي إعداداته، وبعدها جولة خفيفة × 15.',
@@ -126,7 +127,7 @@ export const APP_GUIDE: readonly { title: string; emoji: string; points: readonl
   },
   {
     title: 'الأزرار تحت',
-    emoji: '👇',
+    icon: 'checklist',
     points: [
       '«فيديو»: شرح التمرين على يوتيوب.',
       '«مشغول؟»: البديل، أو سوّي اللي بعده وارجعي له.',
@@ -137,7 +138,7 @@ export const APP_GUIDE: readonly { title: string; emoji: string; points: readonl
   },
   {
     title: 'صحتي ودورتي',
-    emoji: '🌸',
+    icon: 'flower',
     points: [
       'سجلي طاقتك وأكواب الموية وعاداتك كل يوم.',
       'فعّلي «دورتي» لو تبين: التطبيق يخفف التمرين في أيامها، وما يزيد الوزن، وكل شي يبقى في جوالك.',
@@ -145,7 +146,7 @@ export const APP_GUIDE: readonly { title: string; emoji: string; points: readonl
   },
   {
     title: 'تقدمك وإنجازاتك',
-    emoji: '🏆',
+    icon: 'trophy',
     points: [
       'في «التقدم» تشوفين قوتك تزيد، والخصر، والإنجازات.',
       'كل شهر خذي نسخة احتياطية من «المزيد ← الإعدادات».',
@@ -153,28 +154,28 @@ export const APP_GUIDE: readonly { title: string; emoji: string; points: readonl
   },
 ];
 
-export const GYM_BAG: readonly string[] = [
-  'قارورة موية 💧',
-  'منشفة صغيرة',
-  'سماعات 🎧',
-  'ربطة شعر',
-  'جوارب إضافية',
-  'مزيل عرق',
-  'سناك خفيف (موزة أو زبادي) 🍌',
-  'الجوال مشحون 🔋',
-  'بطاقة النادي',
-  'مناديل معقمة',
-  'جاكيت خفيف',
+export const GYM_BAG: readonly { label: string; icon: DuoName }[] = [
+  { label: 'قارورة موية', icon: 'water' },
+  { label: 'منشفة صغيرة', icon: 'towel' },
+  { label: 'سماعات', icon: 'headphones' },
+  { label: 'ربطة شعر', icon: 'hairtie' },
+  { label: 'جوارب إضافية', icon: 'sock' },
+  { label: 'مزيل عرق', icon: 'deodorant' },
+  { label: 'سناك خفيف (موزة أو زبادي)', icon: 'banana' },
+  { label: 'الجوال مشحون', icon: 'battery' },
+  { label: 'بطاقة النادي', icon: 'card' },
+  { label: 'مناديل معقمة', icon: 'tissue' },
+  { label: 'جاكيت خفيف', icon: 'jacket' },
 ];
 
-export const GIRL_TIPS: readonly { title: string; emoji: string; body: string }[] = [
-  { title: 'أول مرة بالنادي؟', emoji: '🌷', body: 'كل وحدة في النادي كانت مبتدئة يوم. محد يراقبك — الكل مشغول بنفسه. ركزي على خطتك وبس.' },
-  { title: 'اطلبي مساعدة المدربة', emoji: '🙋‍♀️', body: 'أول أسبوع خلّي مدربة النادي توريك كيف تضبطين الأجهزة. هذا من ذكائك مو ضعف.' },
-  { title: 'لبسك يفرق', emoji: '👟', body: 'ستيان رياضي داعم، ليقنز مريح، جزمة رياضية مقفلة، وشعرك مربوط بعيد عن الأجهزة.' },
-  { title: 'قبل التمرين', emoji: '🍌', body: 'كلي وجبة خفيفة قبل التمرين بساعة إلى ساعتين، واشربي موية. لا تتمرنين على معدة فاضية.' },
-  { title: 'آداب النادي', emoji: '🧼', body: 'امسحي الجهاز بعد ما تخلصين، ورجعي الدبوس والأوزان مكانها، ولو أحد ينتظر خلّيه يتناوب معك بين الجولات.' },
-  { title: 'البشرة والشعر', emoji: '✨', body: 'الأفضل تتمرنين بدون مكياج، واغسلي وجهك بعد التمرين. وربطة الشعر لا تكون مشدودة مرة.' },
-  { title: 'أيام الدورة', emoji: '🌸', body: 'طبيعي تكون الطاقة أقل. خففي الأوزان أو اكتفي بالمشي، ولا تتوقفين بالكامل.' },
-  { title: 'قارني نفسك بنفسك', emoji: '💗', body: 'جسمك يتغير بهدوء. القوة والطاقة تبان أول 3–4 أسابيع، والملابس والخصر بعد 6–8 أسابيع.' },
-  { title: 'النوم سلاحك', emoji: '😴', body: 'العضل يتبني وقت النوم. 7–9 ساعات تفرق في قوتك ومزاجك وجوعك.' },
+export const GIRL_TIPS: readonly { title: string; icon: DuoName; body: string }[] = [
+  { title: 'أول مرة بالنادي؟', icon: 'flower', body: 'كل وحدة في النادي كانت مبتدئة يوم. محد يراقبك — الكل مشغول بنفسه. ركزي على خطتك وبس.' },
+  { title: 'اطلبي مساعدة المدربة', icon: 'smile', body: 'أول أسبوع خلّي مدربة النادي توريك كيف تضبطين الأجهزة. هذا من ذكائك مو ضعف.' },
+  { title: 'لبسك يفرق', icon: 'sneaker', body: 'ستيان رياضي داعم، ليقنز مريح، جزمة رياضية مقفلة، وشعرك مربوط بعيد عن الأجهزة.' },
+  { title: 'قبل التمرين', icon: 'banana', body: 'كلي وجبة خفيفة قبل التمرين بساعة إلى ساعتين، واشربي موية. لا تتمرنين على معدة فاضية.' },
+  { title: 'آداب النادي', icon: 'sparkle', body: 'امسحي الجهاز بعد ما تخلصين، ورجعي الدبوس والأوزان مكانها، ولو أحد ينتظر خلّيه يتناوب معك بين الجولات.' },
+  { title: 'البشرة والشعر', icon: 'mirror', body: 'الأفضل تتمرنين بدون مكياج، واغسلي وجهك بعد التمرين. وربطة الشعر لا تكون مشدودة مرة.' },
+  { title: 'أيام الدورة', icon: 'moonStars', body: 'طبيعي تكون الطاقة أقل. خففي الأوزان أو اكتفي بالمشي، ولا تتوقفين بالكامل.' },
+  { title: 'قارني نفسك بنفسك', icon: 'heart', body: 'جسمك يتغير بهدوء. القوة والطاقة تبان أول 3–4 أسابيع، والملابس والخصر بعد 6–8 أسابيع.' },
+  { title: 'النوم سلاحك', icon: 'sleep', body: 'العضل يتبني وقت النوم. 7–9 ساعات تفرق في قوتك ومزاجك وجوعك.' },
 ];

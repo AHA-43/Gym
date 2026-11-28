@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BottomSheet } from '../components/BottomSheet';
 import { LineChart, Sparkline } from '../components/Chart';
 import { Icon, type IconName } from '../components/Icon';
+import { ALL_DUO, DuoTile, type DuoTone } from '../components/DuoIcon';
 import { Illustration } from '../components/Illustration';
 import { Ring } from '../components/Ring';
 import { Stepper } from '../components/Stepper';
@@ -106,6 +107,16 @@ export default function Styleguide() {
           أرقام معزولة: <Num>3 × 12</Num> · <Num>15–20</Num> · <KgReps kg="17.5" reps={12} /> · <T>من أسبوع 5: 40–45 د</T>
         </p>
       </Card>
+
+      <SectionTitle duo="sparkle">أيقونات خطتي (Duotone)</SectionTitle>
+      <p className="mb-2 text-caption text-muted">مرسومة خصيصًا: خط كحلي 1.8 + لمسة لون (وردي، أزرق، نعناعي، شمسي). <bdi dir="ltr">{ALL_DUO.length}</bdi> أيقونة.</p>
+      <ul className="grid grid-cols-6 gap-2" aria-label="مجموعة الأيقونات">
+        {ALL_DUO.map((n, i) => (
+          <li key={n} className="flex justify-center" title={n}>
+            <DuoTile name={n} size="sm" tone={(['pink', 'blue', 'mint', 'sun'] as DuoTone[])[i % 4]} />
+          </li>
+        ))}
+      </ul>
 
       <SectionTitle>الأزرار</SectionTitle>
       <div className="flex flex-wrap gap-2">

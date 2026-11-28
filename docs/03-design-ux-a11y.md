@@ -92,3 +92,18 @@ Findings and fixes:
 - **Weekly challenge:** one light challenge per week, rotating (`logic/challenges.ts`). It celebrates once.
 - **Progress photos:** stay on the phone. They can be saved to the Photos app via the share sheet. A branded before/after collage (1080×1350) is drawn on canvas on the device.
 - **Favourite video per exercise:** a YouTube link saved locally, played in-app via youtube-nocookie.
+
+## v6: custom icons and micro-interactions
+- **Duotone icon set (`components/DuoIcon.tsx`):** 56 custom icons. Navy 1.8 px line plus a soft colour shape (pink, blue, mint or sun).
+  - They replace generic emoji in titles and lists: habits, gym bag, girls tips, app guide, macros and hand portions, meals, More rows, settings, challenges, recap, summary stats, tour and badges.
+  - All are `aria-hidden`; the text label carries the meaning.
+- **Micro-interactions (all off under `prefers-reduced-motion`):**
+  - Tick draws itself and the box pops (CheckRow).
+  - Stepper number ticks up or down.
+  - Tab pill grows in and the icon hops.
+  - Water glass fills from the bottom.
+  - Done set-dot pops; selected chip pops.
+  - Springy switch knob; toast springs in.
+  - Icon tiles tilt on press; bell rings once; tour bullets cascade.
+  - «تم» pulse ring.
+  - Bottom sheets can be dragged down to close (the close button and Esc still work).

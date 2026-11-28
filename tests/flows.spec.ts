@@ -14,7 +14,7 @@ test('first run: onboarding in ≤ 4 screens, RTL Arabic, privacy sentence', asy
   await page.getByRole('button', { name: 'تمام، يلا!' }).click();
   // First-time guided tour, then Today.
   const tour = page.getByRole('dialog', { name: 'جولة سريعة في التطبيق' });
-  await expect(tour.getByRole('heading', { name: 'هلا اسما 💗' })).toBeVisible();
+  await expect(tour.getByRole('heading', { name: 'هلا اسما' })).toBeVisible();
   for (let i = 0; i < 6; i++) await tour.getByRole('button', { name: /وريني|التالي/ }).click();
   await tour.getByRole('button', { name: 'يلا نبدأ! 💪' }).click();
   await expect(tour).toHaveCount(0);
@@ -216,10 +216,10 @@ test('motivation: personal greeting, summary celebration and first achievement',
   await page.getByRole('button', { name: 'المزيد' }).click();
   await page.getByRole('button', { name: /أنهي تمرين اليوم/ }).click();
   await expect(page.getByText('مجموع اللي رفعتيه اليوم')).toBeVisible();
-  await expect(page.getByText('إنجاز جديد! 🎉')).toBeVisible();
+  await expect(page.getByText('إنجاز جديد!')).toBeVisible();
   await expect(page.getByText('أول خطوة').first()).toBeVisible();
   await page.goto('/progress?tab=badges');
-  await expect(page.getByText('حققتيها 🎉')).toBeVisible();
+  await expect(page.getByText('حققتيها')).toBeVisible();
 });
 
 test('setup guide: where the seat, shoulders and knees go — in workout and the zoomed illustration', async ({ page }) => {
@@ -256,11 +256,11 @@ test('delete a trial workout (with undo) — from workout mode and from the summ
 
 test('daily reminder card: preview with her name, hour picker, dismissable invite on Today', async ({ page }) => {
   await setup(page);
-  const card = page.getByText('🔔 تذكير يومي بالنادي').first();
+  const card = page.getByText('تذكير يومي بالنادي').first();
   await expect(card).toBeVisible();
   await expect(page.getByLabel('مثال على الإشعار')).toBeVisible();
   await page.getByRole('button', { name: 'لا شكرًا' }).click();
-  await expect(page.getByText('🔔 تذكير يومي بالنادي')).toHaveCount(0);
+  await expect(page.getByText('تذكير يومي بالنادي')).toHaveCount(0);
   await page.goto('/more/settings');
   await expect(page.getByRole('combobox', { name: 'الساعة' })).toHaveValue('17');
   await expect(page.getByRole('button', { name: /فعّلي التذكير اليومي/ })).toBeVisible();

@@ -402,3 +402,175 @@
     animation: none;
   }
 }
+
+/* ── Soft micro-interactions (v6). All are neutralised by the global reduced-motion rule. ── */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Checkbox: box pops, tick draws itself */
+.check-box.is-on {
+  animation: pop 260ms var(--ease-spring) both;
+}
+.check-draw {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  animation: draw 260ms 60ms var(--ease-out-soft) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Water glass fills from the bottom */
+.cup-fill {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cup-rise 320ms var(--ease-out-soft) both;
+}
+@keyframes cup-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Tab bar: pill grows in, icon gives one small hop */
+.tab-pill {
+  transition:
+    background-color 200ms,
+    transform 200ms var(--ease-spring);
+}
+.tab-pill.is-active {
+  animation: pill-in 260ms var(--ease-spring) both;
+}
+@keyframes pill-in {
+  from {
+    transform: scaleX(0.6);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.tab-icon-bounce {
+  animation: hop 380ms 40ms var(--ease-spring) both;
+}
+@keyframes hop {
+  0% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-3px) scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Chips: selected one pops, its tick slides in */
+.chip-on {
+  animation: pop 240ms var(--ease-spring) both;
+}
+.chip-check {
+  animation: fade-up 200ms var(--ease-out-soft) both;
+}
+
+/* Set dots: a newly done dot pops */
+.dot-done {
+  animation: pop 300ms var(--ease-spring) both;
+}
+
+/* Switch knob: springy slide */
+.switch-knob {
+  transition-timing-function: var(--ease-spring) !important;
+}
+
+/* Toast: spring up from the bottom */
+.anim-toast {
+  animation: toast-in 320ms var(--ease-spring) both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Duotone icons: tiles lift a little when their row is pressed */
+.duo-tile {
+  transition: transform 180ms var(--ease-spring);
+}
+.pressable:active .duo-tile {
+  transform: scale(0.92) rotate(-4deg);
+}
+@media (hover: hover) {
+  .pressable:hover .duo-tile {
+    transform: translateY(-1px) rotate(-3deg);
+  }
+}
+
+/* Bell rings once when it appears */
+.anim-ring {
+  transform-origin: 50% 15%;
+  animation: ring 900ms 300ms ease-in-out both;
+}
+@keyframes ring {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+
+/* Tour bullets cascade in */
+.tour-point {
+  animation: fade-up 260ms var(--ease-out-soft) both;
+}
+
+/* Cards with a button inside lift slightly on press */
+button.pressable.shadow-soft:active:not(:disabled) {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+/* «تم» success flash */
+.done-flash {
+  animation: done-flash 420ms var(--ease-out-soft);
+}
+@keyframes done-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgb(var(--c-pink-400) / 0.55);
+    transform: scale(0.97);
+  }
+  60% {
+    box-shadow: 0 0 0 14px rgb(var(--c-pink-400) / 0);
+    transform: scale(1.02);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(var(--c-pink-400) / 0);
+    transform: none;
+  }
+}

@@ -5,6 +5,7 @@ import { CYCLE_DISCLAIMER, PHASE_INFO, SYMPTOMS, cycleStatus } from '../logic/cy
 import { formatDayMonthAr } from '../logic/dates';
 import { colors } from '../styles/tokens';
 import { Icon } from './Icon';
+import { DuoIcon } from './DuoIcon';
 import { Ring } from './Ring';
 import { useToast } from './Toast';
 import { Button, Card, Chip, Num, cx } from './ui';
@@ -12,15 +13,18 @@ import { Button, Card, Chip, Num, cx } from './ui';
 /* ───────────── Energy check-in ───────────── */
 
 export const ENERGY = [
-  { value: 'low', emoji: '😴', label: 'تعبانة' },
-  { value: 'ok', emoji: '🙂', label: 'عادي' },
-  { value: 'high', emoji: '💪', label: 'نشيطة' },
+  { value: 'low', icon: 'sleep', tone: 'blue', label: 'تعبانة' },
+  { value: 'ok', icon: 'smile', tone: 'sun', label: 'عادي' },
+  { value: 'high', icon: 'bolt', tone: 'pink', label: 'نشيطة' },
 ] as const;
 
 export function EnergyCheckin({ log, compact }: { log: HabitLog; compact?: boolean }) {
   return (
     <div>
-      <p className={cx('font-semibold', compact ? 'mb-2' : 'mb-2 text-heading')}>كيف طاقتك اليوم؟</p>
+      <p className={cx('flex items-center gap-2 font-semibold', compact ? 'mb-2' : 'mb-2 text-heading')}>
+        {!compact && <DuoIcon name="battery" tone="mint" size={26} className="text-navy" />}
+        كيف طاقتك اليوم؟
+      </p>
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="كيف طاقتك اليوم؟">
         {ENERGY.map((e) => {
           const on = log.energy === e.value;
@@ -36,9 +40,7 @@ export function EnergyCheckin({ log, compact }: { log: HabitLog; compact?: boole
                 on ? 'border-pink-ink bg-pink-100 text-pink-ink' : 'border-line bg-surface text-navy',
               )}
             >
-              <span className="text-title leading-none" aria-hidden="true">
-                {e.emoji}
-              </span>
+              <DuoIcon name={e.icon} tone={e.tone} size={34} className={cx('text-navy', on && 'anim-pop')} />
               {e.label}
             </button>
           );
@@ -62,7 +64,10 @@ export function WaterCups({ log }: { log: HabitLog }) {
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between">
-        <p className="font-semibold">الموية 💧</p>
+        <p className="flex items-center gap-2 font-semibold">
+          <DuoIcon name="water" tone="blue" size={26} className="text-navy" />
+          الموية
+        </p>
         <p className="text-caption text-muted">
           <Num>{cups}</Num> من <Num>8</Num> أكواب (2 لتر)
         </p>
@@ -80,8 +85,8 @@ export function WaterCups({ log }: { log: HabitLog }) {
               className="pressable flex min-h-tap items-end justify-center rounded-lg"
             >
               <svg viewBox="0 0 24 32" className="h-10 w-7" aria-hidden="true">
-                <path d="M3 3 H21 L18.5 29 H5.5 Z" fill="#fff" stroke={full ? colors.blue.ink : '#C9D2E0'} strokeWidth="1.8" strokeLinejoin="round" />
-                {full && <path d="M4.3 12 H19.7 L18.5 29 H5.5 Z" fill={colors.blue[500]} opacity="0.85" />}
+                <path d="M3 3 H21 L18.5 29 H5.5 Z" style={{ fill: 'rgb(var(--c-surface))' }} stroke={full ? colors.blue.ink : '#C9D2E0'} strokeWidth="1.8" strokeLinejoin="round" />
+                {full && <path className="cup-fill" d="M4.3 12 H19.7 L18.5 29 H5.5 Z" fill={colors.blue[500]} opacity="0.85" />}
               </svg>
             </button>
           );
@@ -100,7 +105,10 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
   if (!enabled) {
     return (
       <Card className="hero-glow">
-        <p className="text-heading">دورتي 🌸</p>
+        <p className="flex items-center gap-2 text-heading">
+          <DuoIcon name="flower" size={28} className="text-navy" />
+          دورتي
+        </p>
         <p className="mt-1 text-muted">
           تابعي دورتك بخصوصية تامة — كل شي يبقى في جوالك. التطبيق يخفف عليك التمرين في أيامها، وما يزيد الوزن فيها، ويذكرك ما تسوين فحص InBody وقتها.
         </p>
@@ -132,9 +140,7 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
           track="rgb(var(--c-pink-100))"
           label={st.day ? `اليوم ${st.day} من الدورة` : 'ما فيه بيانات'}
         >
-          <span className="text-title leading-none" aria-hidden="true">
-            {info?.emoji ?? '🌸'}
-          </span>
+          <DuoIcon name={info?.icon ?? 'flower'} size={34} className="text-navy" />
           {st.day && (
             <span className="text-caption text-muted">
               يوم <Num>{st.day}</Num>

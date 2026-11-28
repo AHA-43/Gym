@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { CycleCard, EnergyCheckin, WaterCups } from '../components/health';
 import { ChallengeCard } from '../components/ChallengeCard';
 import { Icon } from '../components/Icon';
+import { DuoIcon, type DuoName, type DuoTone } from '../components/DuoIcon';
 import { Stepper } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { Card, CheckRow, Num, SectionTitle, Skeleton, cx } from '../components/ui';
@@ -12,6 +13,14 @@ import { db, type HabitLog } from '../db/schema';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
 import { addDays, weekStartSunday } from '../logic/dates';
 import { stepsGoal } from '../logic/program';
+
+const HABIT_ICON: Record<HabitKey, [DuoName, DuoTone]> = {
+  training: ['dumbbell', 'pink'],
+  protein: ['protein', 'sun'],
+  steps: ['sneaker', 'mint'],
+  water: ['water', 'blue'],
+  sleep: ['sleep', 'blue'],
+};
 
 const BOOL_KEYS: Exclude<HabitKey, 'steps'>[] = ['training', 'protein', 'sleep'];
 
@@ -44,7 +53,7 @@ export default function Habits() {
   const doneToday = HABITS.filter((x) => value(h, x.key, today)).length;
 
   return (
-    <Screen title="صحتي 💗">
+    <Screen title="صحتي">
       <div className="mb-3">
         <ChallengeCard weekStart={weekStart} />
       </div>
@@ -56,7 +65,10 @@ export default function Habits() {
       </Card>
       <Card className="mt-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-heading">اليوم</h2>
+          <h2 className="flex items-center gap-2 text-heading">
+            <DuoIcon name="checklist" size={26} className="text-navy" />
+            اليوم
+          </h2>
           <p className="text-muted">
             <Num>{doneToday}</Num> من <Num>{HABITS.length}</Num>
           </p>
@@ -65,10 +77,14 @@ export default function Habits() {
           {BOOL_KEYS.map((k) => {
             const label = HABITS.find((x) => x.key === k)!.labelAr;
             const auto = k === 'training' && trainedOn.has(today);
-            return <CheckRow key={k} label={auto ? `${label} ✓ سجلناه من تمرينك` : label} checked={value(h, k, today)} onChange={(v) => set({ [k]: v })} />;
+            return <CheckRow key={k} duo={HABIT_ICON[k][0]} tone={HABIT_ICON[k][1]} label={auto ? `${label} — سجلناه من تمرينك` : label} checked={value(h, k, today)} onChange={(v) => set({ [k]: v })} />;
           })}
         </div>
         <div className="mt-3 border-t border-line pt-3">
+          <p className="mb-1 flex items-center gap-2 font-semibold">
+            <DuoIcon name="sneaker" tone="mint" size={26} className="text-navy" />
+            خطواتك
+          </p>
           <Stepper
             label={`الخطوات — هدف هالأسبوع ${goal.toLocaleString('en-US')}`}
             value={h.steps ?? 0}
@@ -84,17 +100,17 @@ export default function Habits() {
       {doneToday === HABITS.length ? (
         <div className="hero-glow anim-cheer mt-3 flex items-center gap-3 rounded-xl p-4 shadow-soft" role="status">
           <span className="medal inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white">
-            <Icon name="star" size={24} />
+            <DuoIcon name="crown" tone="sun" size={28} />
           </span>
           <div>
-            <p className="text-heading">يوم مثالي! 🎉</p>
+            <p className="text-heading">يوم مثالي!</p>
             <p className="text-muted">كل عاداتك اليوم. هذا اللي يصنع الفرق.</p>
           </div>
         </div>
       ) : (
         doneToday > 0 && (
           <p className="mt-3 text-center text-muted">
-            باقي <Num>{HABITS.length - doneToday}</Num> ويصير يومك مثالي ✨
+            باقي <Num>{HABITS.length - doneToday}</Num> ويصير يومك مثالي
           </p>
         )
       )}
@@ -103,7 +119,7 @@ export default function Habits() {
         <CycleCard today={today} enabled={!!settings.cycleTracking} />
       </div>
 
-      <SectionTitle>هالأسبوع</SectionTitle>
+      <SectionTitle duo="calendar" tone="blue">هالأسبوع</SectionTitle>
       <div className="overflow-x-auto rounded-xl bg-surface p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">
         <table className="w-full border-separate border-spacing-y-1 text-center">
           <caption className="sr-only">عاداتك هالأسبوع</caption>
@@ -123,7 +139,10 @@ export default function Habits() {
             {HABITS.map((hb) => (
               <tr key={hb.key}>
                 <th scope="row" className="whitespace-nowrap pe-2 text-start text-caption font-semibold">
-                  {hb.labelAr}
+                  <span className="inline-flex items-center gap-1">
+                    <DuoIcon name={HABIT_ICON[hb.key][0]} tone={HABIT_ICON[hb.key][1]} size={18} className="text-navy" />
+                    {hb.labelAr}
+                  </span>
                 </th>
                 {days.map((d) => {
                   const on = value(map.get(d), hb.key, d);

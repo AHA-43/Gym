@@ -1,5 +1,6 @@
 import { forwardRef, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
+import { DuoIcon, DuoTile, type DuoName, type DuoTone } from './DuoIcon';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 export { cx };
@@ -159,6 +160,7 @@ export function Chip({
       aria-pressed={selected}
       className={cx(
         'pressable inline-flex min-h-tap items-center gap-1.5 rounded-full border-2 px-4 font-semibold',
+        selected && 'chip-on',
         toneCls,
         className,
       )}
@@ -166,7 +168,7 @@ export function Chip({
     >
       {icon && <Icon name={icon} size={18} />}
       {children}
-      {selected && <Icon name="check" size={16} className="-me-1" />}
+      {selected && <Icon name="check" size={16} className="chip-check -me-1" />}
     </button>
   );
 }
@@ -248,7 +250,7 @@ export function ProgressDots({ total, done, current, label }: { total: number; d
             key={i}
             className={cx(
               'inline-block h-3 w-3 rounded-full border-2 transition-colors duration-base',
-              isDone ? 'border-pink-ink bg-pink-ink' : isCur ? 'border-pink-ink bg-pink-100' : 'border-[#9AA6B8] bg-surface',
+              isDone ? 'dot-done border-pink-ink bg-pink-ink' : isCur ? 'border-pink-ink bg-pink-100' : 'border-[#9AA6B8] bg-surface',
             )}
           />
         );
@@ -319,10 +321,13 @@ export function Disclosure({
   );
 }
 
-export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function SectionTitle({ children, action, duo, tone = 'pink' }: { children: ReactNode; action?: ReactNode; duo?: DuoName; tone?: DuoTone }) {
   return (
     <div className="mb-2 mt-6 flex items-center justify-between gap-2">
-      <h2 className="text-heading">{children}</h2>
+      <h2 className="flex items-center gap-2 text-heading">
+        {duo && <DuoIcon name={duo} tone={tone} size={26} className="text-navy" />}
+        {children}
+      </h2>
       {action}
     </div>
   );
@@ -333,12 +338,16 @@ export function RowLink({
   title,
   subtitle,
   icon,
+  duo,
+  tone = 'blue',
   onClick,
   trailing,
 }: {
   title: string;
   subtitle?: string;
   icon?: IconName;
+  duo?: DuoName;
+  tone?: DuoTone;
   onClick: () => void;
   trailing?: ReactNode;
 }) {
@@ -348,10 +357,14 @@ export function RowLink({
       onClick={onClick}
       className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-bg"
     >
-      {icon && (
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-100 text-blue-ink">
-          <Icon name={icon} size={22} />
-        </span>
+      {duo ? (
+        <DuoTile name={duo} tone={tone} />
+      ) : (
+        icon && (
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-100 text-blue-ink">
+            <Icon name={icon} size={22} />
+          </span>
+        )
       )}
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{title}</span>
@@ -370,12 +383,16 @@ export function SwitchRow({
   checked,
   onChange,
   icon,
+  duo,
+  tone = 'blue',
 }: {
   label: string;
   description?: string;
   checked: boolean;
   onChange: (v: boolean) => void;
   icon?: IconName;
+  duo?: DuoName;
+  tone?: DuoTone;
 }) {
   return (
     <button
@@ -385,24 +402,42 @@ export function SwitchRow({
       onClick={() => onChange(!checked)}
       className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-bg"
     >
-      {icon && (
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-100 text-blue-ink">
-          <Icon name={icon} size={22} />
-        </span>
+      {duo ? (
+        <DuoTile name={duo} tone={tone} />
+      ) : (
+        icon && (
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-100 text-blue-ink">
+            <Icon name={icon} size={22} />
+          </span>
+        )
       )}
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{label}</span>
         {description && <span className="block text-caption text-muted">{description}</span>}
       </span>
       <span aria-hidden="true" className={cx('relative h-8 w-14 shrink-0 rounded-full transition-colors duration-base', checked ? 'bg-pink-ink' : 'bg-[#B7C2D3]')}>
-        <span className={cx('absolute top-1 h-6 w-6 rounded-full bg-surface shadow transition-all duration-base', checked ? 'start-7' : 'start-1')} />
+        <span className={cx('switch-knob absolute top-1 h-6 w-6 rounded-full bg-surface shadow transition-all duration-base', checked ? 'start-7' : 'start-1')} />
       </span>
     </button>
   );
 }
 
 /** Check row for checklists (habits, InBody conditions). */
-export function CheckRow({ label, checked, onChange, children }: { label: string; checked: boolean; onChange: (v: boolean) => void; children?: ReactNode }) {
+export function CheckRow({
+  label,
+  checked,
+  onChange,
+  children,
+  duo,
+  tone = 'pink',
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  children?: ReactNode;
+  duo?: DuoName;
+  tone?: DuoTone;
+}) {
   return (
     <button
       type="button"
@@ -414,12 +449,17 @@ export function CheckRow({ label, checked, onChange, children }: { label: string
       <span
         aria-hidden="true"
         className={cx(
-          'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 transition-colors duration-fast',
-          checked ? 'border-leaf bg-leaf text-white' : 'border-[#9AA6B8] bg-surface',
+          'check-box inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 transition-colors duration-fast',
+          checked ? 'is-on border-leaf bg-leaf text-white' : 'border-[#9AA6B8] bg-surface',
         )}
       >
-        {checked && <Icon name="check" size={20} />}
+        {checked && (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path className="check-draw" d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        )}
       </span>
+      {duo && <DuoIcon name={duo} tone={tone} size={26} className="text-navy" />}
       <span className="min-w-0 flex-1 font-semibold">{label}</span>
       {children}
     </button>

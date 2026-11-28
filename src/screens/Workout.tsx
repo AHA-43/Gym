@@ -594,7 +594,17 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
               التمرين الجاي
             </Button>
           ) : (
-            <Button size="lg" block onClick={() => void doLog()} className="text-title" aria-label={`تم — سجّلي الجولة ${setIndex + 1}: ${fmtKg(weight)} كجم × ${reps}`}>
+            <Button
+              size="lg"
+              block
+              onClick={(e) => {
+                const el = e.currentTarget;
+                el.classList.remove('done-flash');
+                void el.offsetWidth;
+                el.classList.add('done-flash');
+                void doLog();
+              }}
+              className="text-title" aria-label={`تم — سجّلي الجولة ${setIndex + 1}: ${fmtKg(weight)} كجم × ${reps}`}>
               <Icon name="check" size={28} />
               تم
               <span className="text-body font-normal opacity-80">

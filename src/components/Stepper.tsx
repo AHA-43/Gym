@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { cx } from './ui';
 
@@ -47,6 +47,25 @@ export function Stepper({
   useEffect(() => {
     if (!editing) setText(fmt(value));
   }, [value, editing]);
+  // Soft «tick» when the number changes (+/− or a new prescription). Skipped under reduced motion.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const prev = useRef(value);
+  useEffect(() => {
+    const el = inputRef.current;
+    const dir = value > prev.current ? -1 : 1;
+    prev.current = value;
+    if (!el || editing || typeof el.animate !== 'function') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate(
+      [
+        { transform: `translateY(${dir * 6}px) scale(0.92)`, opacity: 0.4 },
+        { transform: 'translateY(0) scale(1.04)', opacity: 1, offset: 0.7 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
 
   const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n * 100) / 100));
   const commit = () => {
@@ -77,6 +96,7 @@ export function Stepper({
         </button>
         <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
           <input
+            ref={inputRef}
             id={id}
             inputMode="decimal"
             enterKeyHint="done"

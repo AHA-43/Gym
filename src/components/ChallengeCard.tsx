@@ -6,6 +6,7 @@ import { challengeFor, challengeProgress } from '../logic/challenges';
 import { addDays } from '../logic/dates';
 import { Confetti } from './motivation';
 import { Card, Num } from './ui';
+import { DuoIcon } from './DuoIcon';
 
 /** «تحدي الأسبوع» — one light, fun goal per week; celebrates once when done. */
 export function ChallengeCard({ weekStart }: { weekStart: string }) {
@@ -39,8 +40,8 @@ export function ChallengeCard({ weekStart }: { weekStart: string }) {
     <Card className={data.done ? 'hero-glow' : ''}>
       {party && <Confetti pieces={30} />}
       <div className="flex items-start gap-3">
-        <span className="medal inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-title" aria-hidden="true">
-          {c.emoji}
+        <span className="duo-tile inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-pink-100 text-navy">
+          <DuoIcon name={c.icon} tone="sun" size={30} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-caption font-semibold text-pink-ink">تحدي الأسبوع</p>
@@ -54,10 +55,10 @@ export function ChallengeCard({ weekStart }: { weekStart: string }) {
         </div>
         <p className="mt-1 text-caption text-muted">
           {data.done ? (
-            <span className="font-semibold text-success">خلصتي التحدي! 🎉 فخورين فيك</span>
+            <span className="font-semibold text-success">خلصتي التحدي! فخورين فيك</span>
           ) : (
             <>
-              <Num>{data.current}</Num> من <Num>{c.target}</Num> — باقي <Num>{c.target - data.current}</Num> وتفوزين ✨
+              <Num>{data.current}</Num> من <Num>{c.target}</Num> — باقي <Num>{c.target - data.current}</Num> وتفوزين
             </>
           )}
         </p>

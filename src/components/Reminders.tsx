@@ -1,3 +1,4 @@
+import { DuoIcon } from './DuoIcon';
 import { useMemo, useState } from 'react';
 import { updateSettings } from '../db/repo';
 import type { Settings } from '../db/schema';
@@ -59,7 +60,10 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
   if (support === 'needs-install') {
     return (
       <Card className="hero-glow">
-        <p className="text-heading">🔔 تذكير يومي بالنادي</p>
+        <p className="flex items-center gap-2 text-heading">
+          <DuoIcon name="bell" tone="sun" size={28} className="anim-ring text-navy" />
+          تذكير يومي بالنادي
+        </p>
         <p className="mt-1 text-muted">عشان توصلك الإشعارات على الآيفون، لازم التطبيق يكون على الشاشة الرئيسية:</p>
         <ol className="mt-2 list-decimal space-y-1 ps-5">
           <li>من سفاري اضغطي زر المشاركة</li>
@@ -77,7 +81,10 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
   if (support === 'unsupported') {
     return compact ? null : (
       <Card>
-        <p className="text-heading">🔔 تذكير يومي</p>
+        <p className="flex items-center gap-2 text-heading">
+          <DuoIcon name="bell" tone="sun" size={28} className="anim-ring text-navy" />
+          تذكير يومي
+        </p>
         <p className="mt-1 text-muted">هالمتصفح ما يدعم الإشعارات. على الآيفون: ثبّتي التطبيق من سفاري (iOS 16.4 أو أحدث).</p>
       </Card>
     );
@@ -87,7 +94,10 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
     <Card className="hero-glow" >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-heading">🔔 تذكير يومي بالنادي</p>
+          <p className="flex items-center gap-2 text-heading">
+          <DuoIcon name="bell" tone="sun" size={28} className="anim-ring text-navy" />
+          تذكير يومي بالنادي
+        </p>
           <p className="text-muted">{r?.enabled ? 'مفعّل — بنحمّسك كل يوم 💪' : 'رسالة خفيفة دم تحمسك تقومين النادي 😄'}</p>
         </div>
         {r?.enabled && (

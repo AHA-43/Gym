@@ -1,3 +1,4 @@
+import type { DuoName } from '../components/DuoIcon';
 import { addDays, daysBetween, type ISODate } from './dates';
 
 /**
@@ -85,28 +86,32 @@ export function cycleStatus(ps: readonly Period[], today: ISODate): CycleStatus 
   };
 }
 
-export const PHASE_INFO: Record<CyclePhase, { name: string; emoji: string; train: string; care: string }> = {
+export const PHASE_INFO: Record<CyclePhase, { name: string; emoji: string; icon: DuoName; train: string; care: string }> = {
   period: {
     name: 'أيام الدورة',
     emoji: '🌸',
+    icon: 'flower',
     train: 'طبيعي تكون الطاقة أقل. خففي الأوزان أو اكتفي بالمشي، ولا تتوقفين بالكامل. وهالأيام نثبّت الوزن بدون زيادة.',
     care: 'اشربي موية كفاية، ونامي زين، وخلّي يومك ألطف شوي.',
   },
   follicular: {
     name: 'بعد الدورة',
     emoji: '🌷',
+    icon: 'leaf',
     train: 'كثير من البنات يحسون بطاقة أحلى بعد الدورة. لو حاسة بقوة، هذا وقت حلو تحاولين فيه تزيدين.',
     care: 'استمتعي بالطاقة، وكمّلي على البروتين والموية.',
   },
   ovulation: {
     name: 'منتصف الدورة',
     emoji: '✨',
+    icon: 'sparkle',
     train: 'اسمعي جسمك وركزي على الأداء الصحيح والحركة البطيئة.',
     care: 'إحماء زين قبل التمرين ما يضر أبدًا.',
   },
   luteal: {
     name: 'قبل الدورة',
     emoji: '🌙',
+    icon: 'moonStars',
     train: 'ممكن تحسين بتعب أو انتفاخ أو جوع أكثر — عادي جدًا. سوّي اللي تقدرين عليه، و«يوم خفيف» موجود لك.',
     care: 'جهّزي سناك صحي، ونامي بدري إذا تقدرين.',
   },
