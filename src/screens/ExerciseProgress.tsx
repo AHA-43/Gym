@@ -55,7 +55,7 @@ export default function ExerciseProgress() {
       ) : (
         <ul className="space-y-2">
           {sessions.map((ss) => (
-            <li key={ss[0]!.sessionId} className="rounded-xl bg-white p-3 shadow-soft">
+            <li key={ss[0]!.sessionId} className="rounded-xl bg-surface p-3 shadow-soft">
               <p className="font-semibold">{formatDayMonthAr(ss[0]!.date)}</p>
               <p className="flex flex-wrap gap-2 text-muted">
                 {ss.map((s) => (

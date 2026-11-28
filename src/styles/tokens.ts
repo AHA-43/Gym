@@ -38,3 +38,17 @@ export const motion = { fast: '150ms', base: '200ms', slow: '250ms', ease: 'cubi
 
 /** Minimum tap targets (Fitts): 48 px everywhere, 56 px for primary actions. */
 export const tap = { min: '48px', primary: '56px' } as const;
+
+/** Themeable palette (CSS variables, RGB channels). Text shades pass AA in both. */
+export const lightVars: Record<string, string> = {
+  navy: '#2E3A59', muted: '#56627C', bg: '#FFF7FA', surface: '#FFFFFF', line: '#E3E8F0',
+  'blue-100': '#E3F0FB', 'blue-300': '#A9CDEE', 'blue-500': '#6EA8DC', 'blue-ink': '#2A649A',
+  'pink-100': '#FDE3EB', 'pink-400': '#EE8FAA', 'pink-600': '#D9688A', 'pink-ink': '#A8395C',
+  success: '#1F7A4D', 'success-bg': '#E3F4EA', warning: '#9A5B00', 'warning-bg': '#FFF1D6', danger: '#B42318', 'danger-bg': '#FDE8E6',
+};
+export const darkVars: Record<string, string> = {
+  navy: '#F4ECF1', muted: '#BDB3C7', bg: '#16121C', surface: '#231D2B', line: '#3A3245',
+  'blue-100': '#1D2A3C', 'blue-300': '#3D5E80', 'blue-500': '#6EA8DC', 'blue-ink': '#9CC7F2',
+  'pink-100': '#3B1E2C', 'pink-400': '#EE8FAA', 'pink-600': '#E27C9B', 'pink-ink': '#F4A3BD',
+  success: '#7ED9A8', 'success-bg': '#163426', warning: '#F2C46B', 'warning-bg': '#3A2C12', danger: '#FF9A90', 'danger-bg': '#3D1B1B',
+};

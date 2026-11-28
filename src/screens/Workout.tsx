@@ -12,6 +12,7 @@ import { MachineSettingsSheet } from '../components/workout/MachineSettingsSheet
 import { RestOverlay } from '../components/workout/RestOverlay';
 import { BusySheet, ConfirmJumpSheet, MoreSheet, OrderSheet, PainSheet } from '../components/workout/Sheets';
 import { getExercise, videoUrl } from '../data/exercises';
+import { embedUrl, youtubeId } from '../lib/youtube';
 import { WARMUP } from '../data/program';
 import {
   applyLight,
@@ -94,7 +95,7 @@ function NavButton({ to, label }: { to: string; label: string }) {
   );
 }
 
-type SheetName = 'none' | 'machine' | 'busy' | 'pain' | 'order' | 'more' | 'howto' | 'confirm' | 'zoom';
+type SheetName = 'none' | 'machine' | 'busy' | 'pain' | 'order' | 'more' | 'howto' | 'confirm' | 'zoom' | 'video';
 
 function LiftView({ session, sets, block, settings }: { session: Session; sets: SetLog[]; block: LiftBlock; settings: Settings }) {
   const nav = useNavigate();
@@ -403,7 +404,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             className="pressable relative w-[38%] max-w-[144px] shrink-0 rounded-lg"
           >
             <Illustration name={ex.illustration} className="h-auto w-full rounded-lg" animate={firstTime} />
-            <span className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-blue-ink shadow-soft" aria-hidden="true">
+            <span className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-blue-ink shadow-soft" aria-hidden="true">
               <Icon name="plus" size={14} />
             </span>
           </button>
@@ -457,7 +458,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         <p className="text-caption text-muted">{EFFORT_HINT_AR[slot.effort]}</p>
 
         {showWarmup && (
-          <div className="mt-3 rounded-xl bg-white p-3 shadow-soft">
+          <div className="mt-3 rounded-xl bg-surface p-3 shadow-soft">
             <p className="flex items-center gap-2 font-semibold">
               <Icon name="clock" size={20} className="text-blue-ink" /> الإحماء أول
             </p>
@@ -527,7 +528,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         {done.length > 0 && (
           <ol className="mt-3 flex flex-wrap gap-2" aria-label="جولاتك اليوم">
             {done.map((d, i) => (
-              <li key={d.id} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-caption font-semibold shadow-soft">
+              <li key={d.id} className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1 text-caption font-semibold shadow-soft">
                 <Icon name="check" size={14} className="text-success" />
                 جولة {i + 1}: <Num>{fmtKg(d.weight)} × {d.reps}</Num>
                 {d.isPR && <Icon name="trophy" size={14} className="text-pink-ink" aria-label="رقم جديد" />}
@@ -555,10 +556,14 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
       </main>
 
       {/* Thumb zone: secondary row + one primary action */}
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur">
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto max-w-xl px-3 pt-2">
           <div className="mb-2 grid grid-cols-4 gap-1">
-            <SecondaryLink href={videoUrl(ex)} icon="play" label="فيديو" />
+            {youtubeId(data?.ms?.videoUrl) ? (
+              <Secondary icon="play" label="فيديوي" onClick={() => setSheet('video')} />
+            ) : (
+              <SecondaryLink href={videoUrl(ex)} icon="play" label="فيديو" />
+            )}
             <Secondary icon="swap" label="مشغول؟" onClick={() => setSheet('busy')} />
             <Secondary icon="heart" label="أحس بألم" onClick={() => setSheet('pain')} tone="pink" />
             <Secondary icon="more" label="المزيد" onClick={() => setSheet('more')} />
@@ -667,6 +672,21 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         onHowTo={() => setSheet('howto')}
         onDelete={() => void removeWorkout()}
       />
+      <BottomSheet open={sheet === 'video'} onClose={() => setSheet('none')} title={`فيديو: ${ex.nameAr}`}>
+        {youtubeId(data?.ms?.videoUrl) && sheet === 'video' && (
+          <div className="aspect-video w-full overflow-hidden rounded-xl bg-ink">
+            <iframe
+              src={embedUrl(youtubeId(data?.ms?.videoUrl)!)}
+              title={`فيديو ${ex.nameAr}`}
+              className="h-full w-full"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        )}
+        <p className="mt-2 text-caption text-muted">تقدرين تغيّرين الفيديو من «إعدادات الجهاز».</p>
+      </BottomSheet>
       <BottomSheet open={sheet === 'zoom'} onClose={() => setSheet('none')} title={ex.nameAr}>
         <Illustration name={ex.illustration} title={`رسمة متحركة: ${ex.nameAr}`} className="w-full rounded-xl" animate />
         <p className="mt-2 text-center text-caption text-muted">الحركة من البداية للنهاية — والسهم يوضح الاتجاه</p>
@@ -727,7 +747,7 @@ function SecondaryLink({ href, icon, label }: { href: string; icon: IconName; la
 /** «تعرّفي على الجهاز» — first time on a machine. */
 function LearnCard({ onSettings, hasSettings }: { onSettings: () => void; hasSettings: boolean }) {
   return (
-    <section className="mt-4 rounded-xl border-2 border-blue-300 bg-white p-4 shadow-soft" aria-labelledby="learn-title">
+    <section className="mt-4 rounded-xl border-2 border-blue-300 bg-surface p-4 shadow-soft" aria-labelledby="learn-title">
       <h2 id="learn-title" className="flex items-center gap-2 text-heading">
         <Icon name="star" className="text-pink-ink" /> تعرّفي على الجهاز
       </h2>

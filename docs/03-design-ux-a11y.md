@@ -79,3 +79,16 @@ Findings and fixes:
 | Summary celebration | Confetti (hidden under reduced motion), total kg with a fun comparison («وزن جمل 🐪»), newly unlocked badges (celebrated once) | `Summary.tsx` |
 | Workout micro-motivation | Exercise progress bar, varied cheers in the save toast, a «last set» nudge, breathing/water tip and the next exercise's caution during rest | `Workout.tsx`, `RestOverlay.tsx` |
 | Habits | «يوم مثالي» banner; «باقي X» nudge | `Habits.tsx` |
+
+## v5 additions
+- **Dark mode:**
+  - Theme tokens are CSS variables (RGB channels). Tailwind reads them via `rgb(var(--c-*) / <alpha-value>)`.
+  - Filled colours under white text use fixed solids (`rose`, `sky`, `leaf`, `ink`), so contrast holds in both themes.
+  - Choice: تلقائي / فاتح / داكن in Settings. An axe colour-contrast e2e test runs in dark mode.
+- **Animated illustrations:**
+  - Every scene takes a motion progress `t` (0 = start, 1 = end).
+  - Arms and legs that reach for handles or plates use 2-bone IK (`armTo`, `legTo`), and the weight stack lifts with the effort.
+  - Animation plays in the zoom sheet, on the exercise page and on first use. It is off under reduced motion.
+- **Weekly challenge:** one light challenge per week, rotating (`logic/challenges.ts`). It celebrates once.
+- **Progress photos:** stay on the phone. They can be saved to the Photos app via the share sheet. A branded before/after collage (1080×1350) is drawn on canvas on the device.
+- **Favourite video per exercise:** a YouTube link saved locally, played in-app via youtube-nocookie.

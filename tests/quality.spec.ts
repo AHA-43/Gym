@@ -75,3 +75,18 @@ test('works offline after first load (service worker)', async ({ page, context }
   await startWorkout(page);
   await context.setOffline(false);
 });
+
+test('dark mode: axe colour contrast on key screens', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await setup(page);
+  for (const path of ['/', '/habits', '/progress', '/progress?tab=badges', '/more', '/more/settings', '/more/info/nutrition']) {
+    await page.goto(path);
+    await page.waitForTimeout(250);
+    const r = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    expect(r.violations.flatMap((v) => v.nodes.map((n) => `${path}: ${n.target.join(' ')}`))).toEqual([]);
+  }
+  await page.goto('/');
+  await startWorkout(page);
+  const r = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+  expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))).toEqual([]);
+});

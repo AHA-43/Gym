@@ -120,7 +120,7 @@ function Strength() {
               <button
                 type="button"
                 onClick={() => nav(`/progress/exercise/${id}`)}
-                className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl bg-white p-3 text-start shadow-soft"
+                className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl bg-surface p-3 text-start shadow-soft"
               >
                 <Illustration name={ex.illustration} className="h-12 w-16 shrink-0" />
                 <span className="min-w-0 flex-1">
@@ -276,7 +276,7 @@ function ScanCard({ s, onDelete }: { s: InBodyScan; onDelete: () => void }) {
     { l: 'الوزن', v: s.weightKg, u: 'كجم' },
   ];
   return (
-    <li className="rounded-xl bg-white p-3 shadow-soft">
+    <li className="rounded-xl bg-surface p-3 shadow-soft">
       <div className="flex items-center gap-2">
         <p className="flex-1 font-semibold">{formatDayMonthAr(s.date)}</p>
         {s.approximate && <Badge tone="warning">تقريبي — الطول كان خطأ</Badge>}
@@ -392,7 +392,7 @@ function InBodySheet({ open, onClose, last, today }: { open: boolean; onClose: (
         </p>
       )}
       <p className="mb-1 font-semibold">قبل الفحص (عشان المقارنة تكون عادلة):</p>
-      <div className="rounded-xl bg-white shadow-soft">
+      <div className="rounded-xl bg-surface shadow-soft">
         {INBODY_CONDITIONS.map((c, i) => (
           <CheckRow key={c} label={c} checked={!!checks[i]} onChange={(v) => setChecks(checks.map((x, k) => (k === i ? v : x)))} />
         ))}

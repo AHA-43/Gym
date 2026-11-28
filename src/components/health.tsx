@@ -33,7 +33,7 @@ export function EnergyCheckin({ log, compact }: { log: HabitLog; compact?: boole
               onClick={() => void saveHabit({ ...log, energy: on ? undefined : e.value })}
               className={cx(
                 'pressable flex min-h-tap-lg flex-col items-center justify-center rounded-xl border-2 py-2 font-semibold',
-                on ? 'border-pink-ink bg-pink-100 text-pink-ink' : 'border-line bg-white text-navy',
+                on ? 'border-pink-ink bg-pink-100 text-pink-ink' : 'border-line bg-surface text-navy',
               )}
             >
               <span className="text-title leading-none" aria-hidden="true">
@@ -129,7 +129,7 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
           size={92}
           stroke={9}
           color={colors.pink.ink}
-          track={colors.pink[100]}
+          track="rgb(var(--c-pink-100))"
           label={st.day ? `اليوم ${st.day} من الدورة` : 'ما فيه بيانات'}
         >
           <span className="text-title leading-none" aria-hidden="true">
@@ -182,11 +182,11 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
 
       {info && (
         <div className="mt-3 space-y-2">
-          <p className="rounded-lg bg-white/80 p-3">
+          <p className="rounded-lg bg-surface/80 p-3">
             <span className="font-semibold">التمرين: </span>
             {info.train}
           </p>
-          <p className="rounded-lg bg-white/80 p-3">
+          <p className="rounded-lg bg-surface/80 p-3">
             <span className="font-semibold">دلّعي نفسك: </span>
             {info.care}
           </p>

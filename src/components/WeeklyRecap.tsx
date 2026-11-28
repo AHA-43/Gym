@@ -53,7 +53,7 @@ export function WeeklyRecap({ weekStart, title }: { weekStart: string; title: st
       </p>
       <ul className="mt-3 grid grid-cols-3 gap-2">
         {stats.map(([v, l]) => (
-          <li key={l} className="rounded-xl bg-white/85 p-2 text-center shadow-soft">
+          <li key={l} className="rounded-xl bg-surface/85 p-2 text-center shadow-soft">
             <Num className="block text-heading font-bold">{v}</Num>
             <span className="text-caption text-muted">{l}</span>
           </li>

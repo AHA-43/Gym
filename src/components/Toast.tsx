@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="anim-screen pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-lg bg-navy px-4 py-2 text-white shadow-lift"
+            className="anim-screen pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-lg bg-ink px-4 py-2 text-white shadow-lift"
           >
             <Icon name={toast.icon ?? 'check'} size={20} />
             <span className="flex-1 py-1.5">{toast.message}</span>

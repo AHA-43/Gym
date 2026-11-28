@@ -219,7 +219,7 @@ function SummaryView({
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-xl bg-white p-3 shadow-soft">
+    <div className="rounded-xl bg-surface p-3 shadow-soft">
       <p className="num text-display">{value}</p>
       <p className="text-caption text-muted">{label}</p>
     </div>

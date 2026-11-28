@@ -283,3 +283,18 @@ test('progress photos: add, compare before/after, delete with undo; weekly recap
   await page.goto('/?date=2026-12-05');
   await expect(page.getByText('ملخص أسبوعك').first()).toBeVisible();
 });
+
+test('weekly challenge, theme switch and favourite in-app video', async ({ page }) => {
+  await setup(page);
+  await expect(page.getByText('تحدي الأسبوع').first()).toBeVisible();
+  await page.goto('/more/settings');
+  await page.getByRole('radio', { name: /داكن/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.goto('/');
+  await startWorkout(page);
+  await page.getByRole('button', { name: 'أضيفي إعدادات الجهاز' }).click();
+  await page.getByLabel(/فيديوي المفضل/).fill('https://youtu.be/dQw4w9WgXcQ');
+  await page.getByRole('button', { name: 'احفظي', exact: true }).click();
+  await page.getByRole('button', { name: 'فيديوي' }).click();
+  await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]')).toHaveCount(1);
+});

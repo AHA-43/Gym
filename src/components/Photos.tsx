@@ -27,7 +27,7 @@ function Thumb({ p, onDelete, onSave, label }: { p: ProgressPhoto; onDelete?: ()
           type="button"
           onClick={onSave}
           aria-label={`احفظي صورة ${formatDayMonthAr(p.date)} في جوالك`}
-          className="pressable absolute start-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-blue-ink shadow-soft"
+          className="pressable absolute start-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-blue-ink shadow-soft"
         >
           <Icon name="download" size={18} />
         </button>
@@ -37,7 +37,7 @@ function Thumb({ p, onDelete, onSave, label }: { p: ProgressPhoto; onDelete?: ()
           type="button"
           onClick={onDelete}
           aria-label={`احذفي صورة ${formatDayMonthAr(p.date)}`}
-          className="pressable absolute end-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-muted shadow-soft"
+          className="pressable absolute end-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface/90 text-muted shadow-soft"
         >
           <Icon name="trash" size={18} />
         </button>

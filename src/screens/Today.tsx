@@ -15,6 +15,7 @@ import { db, type HabitLog, type Session } from '../db/schema';
 import { EnergyCheckin } from '../components/health';
 import { RemindersCard } from '../components/Reminders';
 import { WeeklyRecap } from '../components/WeeklyRecap';
+import { ChallengeCard } from '../components/ChallengeCard';
 import { PHASE_INFO, cycleStatus, type Period } from '../logic/cycle';
 import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
@@ -199,6 +200,12 @@ function TodayView({
         <WeekStrip weekStart={calStart} today={today} doneDates={doneDates} />
       </Card>
 
+      {status.kind !== 'not-started' && (
+        <div className="mt-3">
+          <ChallengeCard weekStart={calStart} />
+        </div>
+      )}
+
       {!settings.reminder?.enabled && !settings.reminderPromptDismissed && (
         <div className="mt-3">
           <RemindersCard settings={settings} compact onDismiss={() => void updateSettings({ reminderPromptDismissed: true })} />
@@ -215,7 +222,7 @@ function TodayView({
         <button
           type="button"
           onClick={() => onNav('/progress?tab=badges')}
-          className="pressable flex flex-col items-center gap-1 rounded-xl bg-white p-3 text-center shadow-soft"
+          className="pressable flex flex-col items-center gap-1 rounded-xl bg-surface p-3 text-center shadow-soft"
         >
           {latest ? (
             <>
@@ -235,7 +242,7 @@ function TodayView({
             )
           )}
         </button>
-        <button type="button" onClick={() => onNav('/progress?tab=body')} className="pressable rounded-xl bg-white p-4 text-start shadow-soft">
+        <button type="button" onClick={() => onNav('/progress?tab=body')} className="pressable rounded-xl bg-surface p-4 text-start shadow-soft">
           <Icon name="ruler" className="text-blue-ink" />
           <p className="mt-1 font-semibold">فحص InBody</p>
           <p className="text-caption text-muted">

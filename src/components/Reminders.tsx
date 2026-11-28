@@ -13,7 +13,7 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 function Preview({ name, hour }: { name: string; hour: number }) {
   const msg = useMemo(() => reminderMessage(name, dayKind(new Date().getDay()), Math.floor(Date.now() / 60000)), [name]);
   return (
-    <div className="rounded-2xl bg-white/90 p-3 shadow-lift" aria-label="مثال على الإشعار">
+    <div className="rounded-2xl bg-surface/90 p-3 shadow-lift" aria-label="مثال على الإشعار">
       <div className="flex items-center gap-2 text-caption text-muted">
         <img src="/icons/icon-192.png" alt="" className="h-5 w-5 rounded-md" />
         <span className="font-semibold">خطتي</span>
@@ -106,7 +106,7 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
         <select
           value={hour}
           onChange={(e) => void change(Number(e.target.value), days)}
-          className="mt-1 block min-h-tap w-full rounded-lg border-2 border-line bg-white px-3"
+          className="mt-1 block min-h-tap w-full rounded-lg border-2 border-line bg-surface px-3"
         >
           {HOURS.map((h) => (
             <option key={h} value={h}>

@@ -96,7 +96,7 @@ export default function SettingsScreen() {
             maxLength={20}
             autoComplete="given-name"
             placeholder="اختياري"
-            className="mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-white px-3"
+            className="mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-surface px-3"
           />
         </label>
         <label className="block font-semibold">
@@ -105,7 +105,7 @@ export default function SettingsScreen() {
             type="date"
             value={s.startDate}
             onChange={(e) => e.target.value && void updateSettings({ startDate: e.target.value })}
-            className="mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-white px-3"
+            className="mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-surface px-3"
           />
         </label>
         <p className="mt-1 text-caption text-muted">
@@ -167,6 +167,19 @@ export default function SettingsScreen() {
             }
           }}
         />
+        <div>
+          <p className="mb-1 font-semibold">المظهر 🌙</p>
+          <SegmentedControl
+            label="المظهر"
+            value={s.theme ?? 'auto'}
+            onChange={(v) => void updateSettings({ theme: v as 'auto' | 'light' | 'dark' })}
+            options={[
+              { value: 'auto', label: 'تلقائي' },
+              { value: 'light', label: 'فاتح ☀️' },
+              { value: 'dark', label: 'داكن 🌙' },
+            ]}
+          />
+        </div>
         <SwitchRow
           icon="heart"
           label="متابعة الدورة 🌸"
@@ -233,7 +246,7 @@ export default function SettingsScreen() {
             </p>
             <ul className="mt-2 grid grid-cols-2 gap-2">
               {(Object.keys(TABLE_AR) as TableName[]).map((t) => (
-                <li key={t} className="rounded-lg bg-white p-2 shadow-soft">
+                <li key={t} className="rounded-lg bg-surface p-2 shadow-soft">
                   <Num className="font-bold">{preview.counts[t] ?? 0}</Num> {TABLE_AR[t]}
                 </li>
               ))}

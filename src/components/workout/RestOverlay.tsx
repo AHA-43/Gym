@@ -110,7 +110,7 @@ export function RestOverlay({
 
         {honestyMessage && <p className="rounded-lg bg-blue-100 p-3 text-center font-semibold text-blue-ink">{honestyMessage}</p>}
 
-        <fieldset className="w-full rounded-xl bg-white p-3 shadow-soft">
+        <fieldset className="w-full rounded-xl bg-surface p-3 shadow-soft">
           <legend className="sr-only">كم تقدرين زيادة؟ (اختياري)</legend>
           <p className="mb-2 text-center font-semibold" aria-hidden="true">
             كم تقدرين زيادة؟ <span className="text-caption font-normal text-muted">(اختياري)</span>

@@ -73,8 +73,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantCls: Record<Variant, string> = {
   primary: 'btn-rose text-white',
-  accent: 'bg-pink-ink text-white shadow-soft hover:bg-[#953150] active:bg-[#852b47]',
-  secondary: 'bg-white text-navy border-2 border-line hover:border-blue-300 active:bg-blue-100',
+  accent: 'bg-rose text-white shadow-soft hover:bg-[#953150] active:bg-[#852b47]',
+  secondary: 'bg-surface text-navy border-2 border-line hover:border-blue-300 active:bg-blue-100',
   ghost: 'bg-transparent text-blue-ink hover:bg-blue-100 active:bg-blue-100',
   danger: 'bg-danger-bg text-danger border-2 border-transparent active:bg-[#f9d3cf]',
 };
@@ -118,7 +118,7 @@ export function IconButton({
       title={label}
       className={cx(
         'pressable inline-flex min-h-tap min-w-tap items-center justify-center rounded-full',
-        tone === 'soft' ? 'bg-white text-navy shadow-soft' : 'text-navy hover:bg-blue-100',
+        tone === 'soft' ? 'bg-surface text-navy shadow-soft' : 'text-navy hover:bg-blue-100',
         'disabled:opacity-45',
         className,
       )}
@@ -144,14 +144,14 @@ export function Chip({
   const toneCls =
     tone === 'pink'
       ? selected
-        ? 'bg-pink-ink text-white border-pink-ink'
+        ? 'bg-rose text-white border-rose'
         : 'bg-pink-100 text-pink-ink border-pink-100'
       : tone === 'neutral'
         ? selected
-          ? 'bg-navy text-white border-navy'
-          : 'bg-white text-navy border-line'
+          ? 'bg-ink text-white border-ink'
+          : 'bg-surface text-navy border-line'
         : selected
-          ? 'bg-blue-ink text-white border-blue-ink'
+          ? 'bg-sky text-white border-sky'
           : 'bg-blue-100 text-blue-ink border-blue-100';
   return (
     <button
@@ -172,7 +172,7 @@ export function Chip({
 }
 
 export function Card({ children, className, as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li' }) {
-  return <As className={cx('rounded-xl bg-white p-4 shadow-soft', className)}>{children}</As>;
+  return <As className={cx('rounded-xl bg-surface p-4 shadow-soft', className)}>{children}</As>;
 }
 
 export function Badge({
@@ -225,7 +225,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(o.value)}
             className={cx(
               'pressable min-h-tap flex-1 rounded-md px-3 font-semibold',
-              on ? 'bg-white text-navy shadow-soft' : 'text-blue-ink',
+              on ? 'bg-surface text-navy shadow-soft' : 'text-blue-ink',
             )}
           >
             {o.label}
@@ -248,7 +248,7 @@ export function ProgressDots({ total, done, current, label }: { total: number; d
             key={i}
             className={cx(
               'inline-block h-3 w-3 rounded-full border-2 transition-colors duration-base',
-              isDone ? 'border-pink-ink bg-pink-ink' : isCur ? 'border-pink-ink bg-pink-100' : 'border-[#B7C2D3] bg-white',
+              isDone ? 'border-pink-ink bg-pink-ink' : isCur ? 'border-pink-ink bg-pink-100' : 'border-[#9AA6B8] bg-surface',
             )}
           />
         );
@@ -269,7 +269,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl bg-white p-6 text-center shadow-soft">
+    <div className="flex flex-col items-center gap-3 rounded-xl bg-surface p-6 text-center shadow-soft">
       <span className="gradient-tile inline-flex h-14 w-14 items-center justify-center rounded-full text-blue-ink">
         <Icon name={icon} size={28} />
       </span>
@@ -298,7 +298,7 @@ export function Disclosure({
   const [open, setOpen] = useState(!!defaultOpen);
   const id = useId();
   return (
-    <div className="rounded-xl bg-white shadow-soft">
+    <div className="rounded-xl bg-surface shadow-soft">
       <button
         type="button"
         aria-expanded={open}
@@ -395,7 +395,7 @@ export function SwitchRow({
         {description && <span className="block text-caption text-muted">{description}</span>}
       </span>
       <span aria-hidden="true" className={cx('relative h-8 w-14 shrink-0 rounded-full transition-colors duration-base', checked ? 'bg-pink-ink' : 'bg-[#B7C2D3]')}>
-        <span className={cx('absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all duration-base', checked ? 'start-7' : 'start-1')} />
+        <span className={cx('absolute top-1 h-6 w-6 rounded-full bg-surface shadow transition-all duration-base', checked ? 'start-7' : 'start-1')} />
       </span>
     </button>
   );
@@ -415,7 +415,7 @@ export function CheckRow({ label, checked, onChange, children }: { label: string
         aria-hidden="true"
         className={cx(
           'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 transition-colors duration-fast',
-          checked ? 'border-success bg-success text-white' : 'border-[#B7C2D3] bg-white',
+          checked ? 'border-leaf bg-leaf text-white' : 'border-[#9AA6B8] bg-surface',
         )}
       >
         {checked && <Icon name="check" size={20} />}

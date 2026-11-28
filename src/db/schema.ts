@@ -25,6 +25,7 @@ export interface Settings {
   /** Daily push reminder (server stores only subscription, hour, first name). */
   reminder?: { enabled: boolean; hour: number; days: 'training' | 'all' };
   reminderPromptDismissed?: boolean;
+  theme?: 'auto' | 'light' | 'dark';
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
@@ -124,6 +125,8 @@ export interface MachineSetting {
   pad?: string;
   note?: string;
   minJumpKg?: number;
+  /** Her favourite YouTube video for this exercise (plays in-app). */
+  videoUrl?: string;
   photo?: Blob;
   updatedAt: number;
 }

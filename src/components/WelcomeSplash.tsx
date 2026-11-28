@@ -95,7 +95,7 @@ export function WelcomeSplash({ settings, onClose }: { settings: Settings; onClo
       className="anim-screen fixed inset-0 z-[80] flex flex-col overflow-hidden"
       style={{
         background:
-          'radial-gradient(80% 60% at 85% 10%, #FDE3EB 0%, transparent 70%), radial-gradient(80% 60% at 10% 90%, #E3F0FB 0%, transparent 70%), #FFF7FA',
+          'radial-gradient(80% 60% at 85% 10%, rgb(var(--c-pink-100)) 0%, transparent 70%), radial-gradient(80% 60% at 10% 90%, rgb(var(--c-blue-100)) 0%, transparent 70%), rgb(var(--c-bg))',
       }}
     >
       {['💗', '✨', '🌸', '💕', '✨'].map((h, i) => (

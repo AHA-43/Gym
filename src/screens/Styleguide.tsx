@@ -79,7 +79,7 @@ export default function Styleguide() {
         {SWATCHES.map((s) => {
           const c = contrast(s.hex, '#FFFFFF');
           return (
-            <li key={s.name} className="overflow-hidden rounded-lg bg-white shadow-soft">
+            <li key={s.name} className="overflow-hidden rounded-lg bg-surface shadow-soft">
               <div className="h-12" style={{ background: s.hex }} />
               <div className="p-2 text-caption">
                 <p className="font-semibold">{s.name}</p>
@@ -177,7 +177,7 @@ export default function Styleguide() {
       <SectionTitle>الأيقونات</SectionTitle>
       <ul className="grid grid-cols-5 gap-2">
         {ICONS.map((i) => (
-          <li key={i} className="flex flex-col items-center rounded-lg bg-white p-2 text-caption shadow-soft">
+          <li key={i} className="flex flex-col items-center rounded-lg bg-surface p-2 text-caption shadow-soft">
             <Icon name={i} />
             <span className="num">{i}</span>
           </li>
@@ -187,7 +187,7 @@ export default function Styleguide() {
       <SectionTitle>الرسومات</SectionTitle>
       <ul className="grid grid-cols-2 gap-2">
         {ILLUS.map((k) => (
-          <li key={k} className="rounded-lg bg-white p-1 shadow-soft">
+          <li key={k} className="rounded-lg bg-surface p-1 shadow-soft">
             <div className="grid grid-cols-2 gap-1">
               <Illustration name={k} className="w-full" at={0} />
               <Illustration name={k} className="w-full" at={1} />

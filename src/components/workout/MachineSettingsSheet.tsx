@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { saveMachineSetting } from '../../db/repo';
 import { compressImage } from '../../lib/image';
+import { youtubeId } from '../../lib/youtube';
 import type { MachineSetting } from '../../db/schema';
 import { BottomSheet } from '../BottomSheet';
 import { useToast } from '../Toast';
@@ -29,6 +30,7 @@ export function MachineSettingsSheet({
   const [note, setNote] = useState('');
   const [jump, setJump] = useState<'auto' | '2.5' | '5'>('auto');
   const [photo, setPhoto] = useState<Blob | undefined>();
+  const [video, setVideo] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -37,6 +39,7 @@ export function MachineSettingsSheet({
     setNote(current?.note ?? '');
     setJump(current?.minJumpKg === 5 ? '5' : current?.minJumpKg === 2.5 ? '2.5' : 'auto');
     setPhoto(current?.photo);
+    setVideo(current?.videoUrl ?? '');
   }, [open, current]);
 
   const photoUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : undefined), [photo]);
@@ -52,6 +55,7 @@ export function MachineSettingsSheet({
       note: note.trim() || undefined,
       minJumpKg: jump === 'auto' ? undefined : Number(jump),
       photo,
+      videoUrl: youtubeId(video) ? video.trim() : undefined,
     });
     toast({ message: 'حفظنا إعدادات الجهاز' });
     onClose();
@@ -62,7 +66,7 @@ export function MachineSettingsSheet({
     setPhoto(await compressImage(f));
   };
 
-  const field = 'mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-white px-3 focus:border-blue-ink';
+  const field = 'mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-surface px-3 focus:border-blue-ink';
   return (
     <BottomSheet
       open={open}
@@ -115,11 +119,25 @@ export function MachineSettingsSheet({
           ]}
         />
       </div>
+      <label className="mt-3 block font-semibold">
+        فيديوي المفضل (رابط يوتيوب، اختياري)
+        <input
+          className={field}
+          value={video}
+          onChange={(e) => setVideo(e.target.value)}
+          inputMode="url"
+          dir="ltr"
+          placeholder="https://youtu.be/..."
+        />
+        <span className="mt-1 block text-caption font-normal text-muted">
+          {video && !youtubeId(video) ? 'الرابط مو من يوتيوب' : 'لقيتي فيديو عجبك؟ حطيه هنا ويشتغل داخل التطبيق كل مرة.'}
+        </span>
+      </label>
       <div className="mt-3">
         <p className="mb-1 font-semibold">صورة الإعداد (اختياري)</p>
         {photoUrl && <img src={photoUrl} alt="صورة إعداد الجهاز" className="mb-2 max-h-48 w-full rounded-lg object-cover" />}
         <div className="flex flex-wrap gap-2">
-          <label className="pressable inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-lg border-2 border-line bg-white px-4 font-semibold">
+          <label className="pressable inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-lg border-2 border-line bg-surface px-4 font-semibold">
             <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
             {photo ? 'غيّري الصورة' : 'صوّري الإعداد'}
           </label>

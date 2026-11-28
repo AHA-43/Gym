@@ -21,7 +21,7 @@ export function Targets({ ex, current }: { ex: ExerciseDef; current?: number }) 
     <div>
       <div className="grid grid-cols-4 gap-2">
         {cells.map((c, i) => (
-          <div key={c.label} className={cx('rounded-lg p-2 text-center', i === 3 ? 'bg-pink-100' : i === 0 ? 'bg-blue-100' : 'bg-white shadow-soft')}>
+          <div key={c.label} className={cx('rounded-lg p-2 text-center', i === 3 ? 'bg-pink-100' : i === 0 ? 'bg-blue-100' : 'bg-surface shadow-soft')}>
             <p className="num font-bold">{c.value}</p>
             <p className="text-caption text-muted">{c.label}</p>
           </div>

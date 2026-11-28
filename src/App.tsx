@@ -64,6 +64,16 @@ export function App() {
     }
   };
 
+  // Theme: auto (system) / light / dark.
+  const theme = settings?.theme ?? 'auto';
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'auto') delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    const dark = theme === 'dark' || (theme === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#16121C' : '#FFF7FA');
+  }, [theme]);
+
   useEffect(() => {
     void ensureSettings();
     void requestPersistence();
@@ -81,7 +91,7 @@ export function App() {
   const showTour = settings.onboarded && !settings.tourSeen && !showWelcome && !free && !inSession;
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-white focus:p-3">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-surface focus:p-3">
         تخطي إلى المحتوى
       </a>
       <Suspense fallback={<Loading />}>

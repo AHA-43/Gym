@@ -118,7 +118,7 @@ const PAGES: Record<string, () => ReactNode> = {
       </p>
       <ul className="mt-3 grid grid-cols-2 gap-3">
         {INBODY_SCAN.metrics.map((m) => (
-          <li key={m.key} className="rounded-xl bg-white p-3 shadow-soft">
+          <li key={m.key} className="rounded-xl bg-surface p-3 shadow-soft">
             <p className="text-caption text-muted">{m.labelAr}</p>
             <p>
               <Num className="text-title">{m.value}</Num> <span className="text-caption text-muted">{m.unit}</span>
@@ -177,7 +177,7 @@ const PAGES: Record<string, () => ReactNode> = {
   goals: () => (
     <>
       <P className="text-muted">{GOALS.intro}</P>
-      <div className="mt-3 overflow-x-auto rounded-xl bg-white p-2 shadow-soft" tabIndex={0} role="region" aria-label="جدول الأهداف">
+      <div className="mt-3 overflow-x-auto rounded-xl bg-surface p-2 shadow-soft" tabIndex={0} role="region" aria-label="جدول الأهداف">
         <table className="w-full text-start">
           <caption className="sr-only">الأهداف المتوقعة</caption>
           <thead>
@@ -242,7 +242,7 @@ const PAGES: Record<string, () => ReactNode> = {
         {WEEKDAYS_AR.map((w, i) => {
           const d = dayIdForWeekday(i);
           return (
-            <li key={w} className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-soft">
+            <li key={w} className="flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
               {d ? <DayLetter id={d} /> : <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-bg text-muted"><Icon name="steps" size={20} /></span>}
               <div>
                 <p className="font-semibold">{w}</p>
@@ -466,7 +466,7 @@ const PAGES: Record<string, () => ReactNode> = {
   steps: () => (
     <ol className="mt-1 space-y-3">
       {EIGHT_STEPS.map((s, i) => (
-        <li key={s.title} className="flex gap-3 rounded-xl bg-white p-3 shadow-soft">
+        <li key={s.title} className="flex gap-3 rounded-xl bg-surface p-3 shadow-soft">
           <span className="num inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pink-100 font-bold text-pink-ink">{i + 1}</span>
           <div>
             <h2 className="text-heading"><T>{s.title}</T></h2>

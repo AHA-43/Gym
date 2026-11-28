@@ -65,7 +65,7 @@ export function BottomSheet({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      <div className="absolute inset-0 bg-navy/40" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink/50" onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}
         role="dialog"
@@ -81,7 +81,7 @@ export function BottomSheet({
           <IconButton icon="close" label="إغلاق" onClick={onClose} />
         </div>
         <div className="overflow-y-auto px-4 pb-4">{children}</div>
-        {footer && <div className="safe-bottom border-t border-line bg-white px-4 pt-3">{footer}</div>}
+        {footer && <div className="safe-bottom border-t border-line bg-surface px-4 pt-3">{footer}</div>}
         {!footer && <div className="safe-bottom" />}
       </div>
     </div>,

@@ -124,7 +124,7 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
         </p>
         <ul className="mt-4 grid grid-cols-2 gap-3">
           {STRETCH_GROUPS.map((g) => (
-            <li key={g} className="rounded-xl bg-white p-4 text-center font-semibold shadow-soft">
+            <li key={g} className="rounded-xl bg-surface p-4 text-center font-semibold shadow-soft">
               {g}
               <span className="block text-caption font-normal text-muted">
                 <Num>20–30</Num> ثانية
@@ -154,7 +154,7 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
         <span className="w-12" />
       </div>
 
-      <div className="mt-2 flex items-center gap-3 rounded-xl bg-white p-3 shadow-soft">
+      <div className="mt-2 flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
         <Illustration
           name={mode === 'intervals' ? 'bike' : steadyPart?.illustration ?? post?.illustration ?? 'treadmill'}
           className="h-16 w-24 shrink-0"

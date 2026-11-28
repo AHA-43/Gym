@@ -24,7 +24,7 @@ const OptionButton = ({
   <button
     type="button"
     onClick={onClick}
-    className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl border-2 border-line bg-white p-3 text-start hover:border-blue-300"
+    className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl border-2 border-line bg-surface p-3 text-start hover:border-blue-300"
   >
     {ex ? (
       <Illustration name={ex.illustration} className="h-14 w-20 shrink-0" />
@@ -166,7 +166,7 @@ export function OrderSheet({
           const n = workSetsFor(sets, blockIndex, si).length;
           const done = slotComplete(slot, n);
           return (
-            <li key={si} className={cx('flex items-center gap-2 rounded-xl bg-white p-2 shadow-soft', c === cursor && 'ring-2 ring-pink-ink')}>
+            <li key={si} className={cx('flex items-center gap-2 rounded-xl bg-surface p-2 shadow-soft', c === cursor && 'ring-2 ring-pink-ink')}>
               <button
                 type="button"
                 onClick={() => onJump(c)}
@@ -227,7 +227,7 @@ export function MoreSheet({
           role="switch"
           aria-checked={light}
           onClick={onToggleLight}
-          className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl bg-white p-3 text-start shadow-soft"
+          className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl bg-surface p-3 text-start shadow-soft"
         >
           <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-pink-100 text-pink-ink">
             <Icon name="feather" />
@@ -242,7 +242,7 @@ export function MoreSheet({
           >
             <span
               className={cx(
-                'absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all duration-base',
+                'absolute top-1 h-6 w-6 rounded-full bg-surface shadow transition-all duration-base',
                 light ? 'start-7' : 'start-1',
               )}
             />

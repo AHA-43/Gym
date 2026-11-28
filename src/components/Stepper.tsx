@@ -62,7 +62,7 @@ export function Stepper({
       <label htmlFor={id} className="text-center text-caption font-semibold text-muted">
         {label}
       </label>
-      <div className="flex items-center justify-between gap-2 rounded-xl bg-white p-2 shadow-soft">
+      <div className="flex items-center justify-between gap-2 rounded-xl bg-surface p-2 shadow-soft">
         <button
           type="button"
           aria-label={`${label}: أقل`}

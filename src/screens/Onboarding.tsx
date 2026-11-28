@@ -66,7 +66,7 @@ export default function Onboarding() {
                 autoComplete="given-name"
                 maxLength={20}
                 placeholder="اسمك الأول"
-                className="mt-1 block min-h-tap-lg w-full rounded-lg border-2 border-line bg-white px-3 text-heading"
+                className="mt-1 block min-h-tap-lg w-full rounded-lg border-2 border-line bg-surface px-3 text-heading"
               />
             </label>
           </>
@@ -81,7 +81,7 @@ export default function Onboarding() {
                 type="date"
                 value={date}
                 onChange={(e) => e.target.value && setDate(e.target.value)}
-                className="mt-1 block min-h-tap-lg w-full rounded-lg border-2 border-line bg-white px-3 text-heading"
+                className="mt-1 block min-h-tap-lg w-full rounded-lg border-2 border-line bg-surface px-3 text-heading"
               />
             </label>
             <p className="rounded-lg bg-blue-100 p-3 text-blue-ink">
@@ -141,7 +141,7 @@ function Line({ icon, text }: { icon: IconName; text: string }) {
 
 function InstallStep({ n, icon, text }: { n: number; icon: IconName; text: string }) {
   return (
-    <li className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-soft">
+    <li className="flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
       <span className="num inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-ink">{n}</span>
       <span className="flex-1 font-semibold">{text}</span>
       <Icon name={icon} className="text-blue-ink" />

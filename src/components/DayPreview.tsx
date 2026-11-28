@@ -16,7 +16,7 @@ export function DayLetter({ id, size = 'md' }: { id: DayId; size?: 'md' | 'lg' }
       aria-hidden="true"
       className={cx(
         'inline-flex shrink-0 items-center justify-center rounded-lg font-bold text-white shadow-soft',
-        id === 'D' ? 'bg-pink-ink' : 'bg-blue-ink',
+        id === 'D' ? 'bg-rose' : 'bg-sky',
         size === 'lg' ? 'h-14 w-14 text-title' : 'h-10 w-10 text-heading',
       )}
     >

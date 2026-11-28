@@ -13,7 +13,7 @@ const TABS: readonly { to: string; label: string; icon: IconName; end?: boolean 
 /** Bottom tab bar (thumb zone). Icon + text label: never icon-only. */
 export function TabBar() {
   return (
-    <nav aria-label="التنقل الرئيسي" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur">
+    <nav aria-label="التنقل الرئيسي" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur">
       <ul className="mx-auto flex max-w-xl items-stretch justify-between px-1 pt-1">
         {TABS.map((t) => (
           <li key={t.to} className="flex-1">

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CycleCard, EnergyCheckin, WaterCups } from '../components/health';
+import { ChallengeCard } from '../components/ChallengeCard';
 import { Icon } from '../components/Icon';
 import { Stepper } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
@@ -44,6 +45,9 @@ export default function Habits() {
 
   return (
     <Screen title="صحتي 💗">
+      <div className="mb-3">
+        <ChallengeCard weekStart={weekStart} />
+      </div>
       <Card>
         <EnergyCheckin log={h} />
       </Card>
@@ -100,7 +104,7 @@ export default function Habits() {
       </div>
 
       <SectionTitle>هالأسبوع</SectionTitle>
-      <div className="overflow-x-auto rounded-xl bg-white p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">
+      <div className="overflow-x-auto rounded-xl bg-surface p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">
         <table className="w-full border-separate border-spacing-y-1 text-center">
           <caption className="sr-only">عاداتك هالأسبوع</caption>
           <thead>
@@ -129,7 +133,7 @@ export default function Habits() {
                       <span
                         className={cx(
                           'mx-auto inline-flex h-7 w-7 items-center justify-center rounded-full',
-                          on ? 'bg-success text-white' : future ? 'border border-dashed border-line' : 'border-2 border-line',
+                          on ? 'bg-leaf text-white' : future ? 'border border-dashed border-line' : 'border-2 border-line',
                         )}
                         aria-label={on ? 'تم' : future ? 'لسه' : 'ما تسجل'}
                         role="img"

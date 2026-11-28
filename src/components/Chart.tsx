@@ -56,18 +56,18 @@ export function LineChart({
           </linearGradient>
         </defs>
         {[0, 0.5, 1].map((f) => (
-          <line key={f} x1={pad.x / 2} x2={W - pad.x / 2} y1={pad.t + f * (H - pad.t - pad.b)} y2={pad.t + f * (H - pad.t - pad.b)} stroke={colors.line} />
+          <line key={f} x1={pad.x / 2} x2={W - pad.x / 2} y1={pad.t + f * (H - pad.t - pad.b)} y2={pad.t + f * (H - pad.t - pad.b)} style={{ stroke: 'rgb(var(--c-line))' }} />
         ))}
         <path d={area} fill="url(#chart-fill)" />
-        <path d={d} fill="none" stroke={colors.pink.ink} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={d} fill="none" style={{ stroke: 'rgb(var(--c-pink-ink))' }} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {points.map((p, i) => (
-          <circle key={i} cx={x(i)} cy={y(p.value)} r={i === n - 1 ? 5.5 : 3.5} fill={i === n - 1 ? colors.pink.ink : '#fff'} stroke={colors.pink.ink} strokeWidth="2" />
+          <circle key={i} cx={x(i)} cy={y(p.value)} r={i === n - 1 ? 5.5 : 3.5} style={{ fill: i === n - 1 ? 'rgb(var(--c-pink-ink))' : 'rgb(var(--c-surface))', stroke: 'rgb(var(--c-pink-ink))' }} strokeWidth="2" />
         ))}
-        <text x={x(n - 1)} y={y(last.value) - 10} textAnchor="middle" fontSize="13" fontWeight="700" fill={colors.navy} direction="ltr">
+        <text x={x(n - 1)} y={y(last.value) - 10} textAnchor="middle" fontSize="13" fontWeight="700" style={{ fill: 'rgb(var(--c-navy))' }} direction="ltr">
           {fmt(last.value)}
         </text>
         {showIdx.map((i) => (
-          <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="13" fill={colors.muted}>
+          <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="13" style={{ fill: 'rgb(var(--c-muted))' }}>
             {points[i]!.label}
           </text>
         ))}

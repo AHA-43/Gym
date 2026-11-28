@@ -89,7 +89,7 @@ export function Tour({ name, onDone }: { name: string; onDone: () => void }) {
       className="anim-screen fixed inset-0 z-[85] flex flex-col"
       style={{
         background:
-          'radial-gradient(80% 50% at 90% 0%, #FDE3EB 0%, transparent 70%), radial-gradient(70% 50% at 0% 100%, #E3F0FB 0%, transparent 70%), #FFF7FA',
+          'radial-gradient(80% 50% at 90% 0%, rgb(var(--c-pink-100)) 0%, transparent 70%), radial-gradient(70% 50% at 0% 100%, rgb(var(--c-blue-100)) 0%, transparent 70%), rgb(var(--c-bg))',
       }}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
@@ -126,7 +126,7 @@ export function Tour({ name, onDone }: { name: string; onDone: () => void }) {
         {s.points && (
           <ul className="mt-1 w-full space-y-2 text-start">
             {s.points.map((pt) => (
-              <li key={pt} className="rounded-xl bg-white p-3 font-semibold shadow-soft">
+              <li key={pt} className="rounded-xl bg-surface p-3 font-semibold shadow-soft">
                 {pt}
               </li>
             ))}

@@ -58,7 +58,7 @@ export function VideoLink({ ex, compact }: { ex: ExerciseDef; compact?: boolean 
       className={
         compact
           ? 'pressable inline-flex min-h-tap items-center gap-2 rounded-full bg-pink-100 px-4 font-semibold text-pink-ink'
-          : 'pressable inline-flex min-h-tap items-center gap-2 rounded-lg bg-pink-ink px-4 font-semibold text-white'
+          : 'pressable inline-flex min-h-tap items-center gap-2 rounded-lg bg-rose px-4 font-semibold text-white'
       }
     >
       <Icon name="play" size={18} />
@@ -76,7 +76,7 @@ export function SetupGuideView({ ex, compact }: { ex: ExerciseDef; compact?: boo
     <div className="space-y-2">
       <ul className="space-y-2">
         {g.items.map((it) => (
-          <li key={it.part} className="flex gap-2 rounded-lg bg-white p-2.5 shadow-soft">
+          <li key={it.part} className="flex gap-2 rounded-lg bg-surface p-2.5 shadow-soft">
             <Icon name="settings" size={18} className="mt-1 shrink-0 text-blue-ink" />
             <span>
               <span className="font-semibold">{it.part}: </span>

@@ -109,14 +109,14 @@ export function AchievementTile({
     <div
       className={cx(
         'flex h-full flex-col items-center gap-1 rounded-xl p-3 text-center',
-        unlocked ? 'bg-white shadow-soft' : 'border-2 border-dashed border-line bg-bg',
+        unlocked ? 'bg-surface shadow-soft' : 'border-2 border-dashed border-line bg-bg',
       )}
     >
       <span
         className={cx(
           'relative inline-flex items-center justify-center rounded-full',
           size === 'lg' ? 'h-20 w-20' : 'h-14 w-14',
-          unlocked ? 'medal text-white' : 'bg-white text-muted',
+          unlocked ? 'medal text-white' : 'bg-surface text-muted',
         )}
       >
         <Icon name={ICON[a.icon]} size={size === 'lg' ? 38 : 26} />
@@ -173,12 +173,12 @@ export function WeekStrip({
               className={cx(
                 'inline-flex h-10 w-10 items-center justify-center rounded-full text-body font-bold transition-colors duration-base',
                 done
-                  ? 'bg-success text-white'
+                  ? 'bg-leaf text-white'
                   : isToday
-                    ? 'bg-pink-ink text-white ring-4 ring-pink-100'
+                    ? 'bg-rose text-white ring-4 ring-pink-100'
                     : id
                       ? 'bg-blue-100 text-blue-ink'
-                      : 'bg-white text-muted shadow-soft',
+                      : 'bg-surface text-muted shadow-soft',
               )}
             >
               {done ? <Icon name="check" size={20} /> : id ?? <Icon name="moon" size={18} />}
