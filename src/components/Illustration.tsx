@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { IllustrationKey } from '../data/types';
 import { colors } from '../styles/tokens';
 import {
@@ -15,8 +15,13 @@ import {
   Stack,
   Tube,
   add,
+  armTo,
   dir,
   fk,
+  legTo,
+  lerp,
+  lerpPt,
+  pingPong,
   frontJoints,
   p,
   type FrontPose,
@@ -28,7 +33,8 @@ import {
  * detailed machines (frame, upholstery, weight stack with pin, pulleys,
  * cables) and a pink arrow showing the movement. One style for all.
  */
-type Scene = (m: string) => ReactNode;
+/** t: motion progress, 0 = start position, 1 = end position (the static look). */
+type Scene = (m: string, t: number) => ReactNode;
 
 /* Reusable seated pose (facing right). */
 const seated = (o: Partial<SidePose> & Pick<SidePose, 'arm'>): SidePose => ({
@@ -48,32 +54,34 @@ const SeatWithBack = ({ x = 44, back = true }: { x?: number; back?: boolean }) =
 );
 
 const SCENES: Record<IllustrationKey, Scene> = {
-  'hip-thrust': (m) => {
-    const pose: SidePose = { hip: p(72, 68.5), torso: 180, head: 176, face: 1, arm: { upper: 4, fore: -32 }, leg: { thigh: 0, shin: 90 } };
+  'hip-thrust': (m, t) => {
+    const hip = p(72, lerp(76, 68.5, t));
+    const pose: SidePose = { hip, torso: lerp(195, 180, t), head: 176, face: 1, arm: { upper: lerp(20, 4, t), fore: -32 }, leg: legTo(hip, p(90, 85.5), -1, 0) };
     return (
       <>
         <Shadow cx={80} w={96} />
         <Tube d="M112,88 V26 H134 M100,88 H150" />
         <Pulley c={p(131.5, 26)} />
-        <Stack x={124} y={42} h={44} />
+        <Stack x={124} y={42} h={44} lift={t} />
         <Tube d="M36,78 V88 M50,78 V88" />
         <Pad x={30} y={73.5} w={24} h={5} />
-        <Tube d="M76,60 L112,36" w={3.6} />
-        <SideFigure pose={pose} front={<Pad x={64} y={58.5} w={16} h={5} r={2.4} />} />
+        <Tube d={`M76,${hip.y - 8.5} L112,36`} w={3.6} />
+        <SideFigure pose={pose} front={<Pad x={64} y={hip.y - 10} w={16} h={5} r={2.4} />} />
         <Arrow markerId={m} d="M72,52 V40" />
       </>
     );
   },
-  'leg-curl': (m) => {
-    const pose: SidePose = { hip: p(80, 56), torso: 180, head: 186, face: -1, arm: { upper: 110, fore: 180 }, leg: { thigh: 0, shin: -55 } };
+  'leg-curl': (m, t) => {
+    const shin = lerp(-4, -55, t);
+    const pose: SidePose = { hip: p(80, 56), torso: 180, head: 186, face: -1, arm: { upper: 110, fore: 180 }, leg: { thigh: 0, shin } };
     const j = fk(pose);
-    const roll = add(j.an, dir(-55 - 90), 4.6);
+    const roll = add(j.an, dir(shin - 90), 4.6);
     return (
       <>
         <Shadow cx={78} w={90} />
         <Tube d="M118,88 V30 H134 M44,66 V88 M92,66 V88 M100,64 H118" />
         <Pulley c={p(131.5, 30)} />
-        <Stack x={124} y={44} h={42} />
+        <Stack x={124} y={44} h={42} lift={t} />
         <Pad x={34} y={61.5} w={68} h={5} />
         <Tube d={`M100,64 L${roll.x},${roll.y}`} w={3.4} />
         <SideFigure pose={pose} front={<Roller c={roll} />} />
@@ -81,8 +89,10 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'lat-pulldown': (m) => {
-    const pose = seated({ hip: p(60, 70), torso: -92, arm: { upper: -105, fore: -80 }, farArm: { upper: -78, fore: -92 } });
+  'lat-pulldown': (m, t) => {
+    const hip = p(60, 70);
+    const hand = lerpPt(p(57.8, 24.1), p(58.5, 47), 1 - t);
+    const pose = seated({ hip, torso: -92, arm: armTo(hip, -92, hand, -1), farArm: armTo(hip, -92, add(hand, p(4, 0)), -1) });
     const j = fk(pose);
     return (
       <>
@@ -90,18 +100,20 @@ const SCENES: Record<IllustrationKey, Scene> = {
         <Tube d="M100,88 V9 M50,9 H120 M90,88 H122" />
         <Pulley c={p(58, 12)} />
         <Pulley c={p(113.5, 12)} />
-        <Cable d="M58,15 V22 M58,9 H113.5 M113.5,15 V39" />
-        <Stack x={106} y={42} h={44} />
+        <Cable d={`M58,15 V${hand.y - 2} M58,9 H113.5 M113.5,15 V${39 - (1 - t) * 9}`} />
+        <Stack x={106} y={42} h={44} lift={1 - t} />
         <SeatWithBack x={48} back={false} />
         <Tube d="M86,62 H100" w={3.4} />
         <Pad x={72} y={59.5} w={15} h={4.4} />
-        <SideFigure pose={pose} front={<Grip a={p(46, 24.5)} b={p(70, 20)} w={1.5} />} />
+        <SideFigure pose={pose} front={<Grip a={p(hand.x - 12, hand.y + 0.5)} b={p(hand.x + 12, hand.y - 4)} w={1.5} />} />
         <Arrow markerId={m} d={`M${j.ha.x + 14},22 V38`} />
       </>
     );
   },
-  'close-grip-pulldown': (m) => {
-    const pose = seated({ hip: p(60, 70), torso: -92, arm: { upper: -98, fore: -86 } });
+  'close-grip-pulldown': (m, t) => {
+    const hip = p(60, 70);
+    const hand = lerpPt(p(63, 24.5), p(63, 45), 1 - t);
+    const pose = seated({ hip, torso: -92, arm: armTo(hip, -92, hand, -1) });
     const j = fk(pose);
     return (
       <>
@@ -109,8 +121,8 @@ const SCENES: Record<IllustrationKey, Scene> = {
         <Tube d="M100,88 V9 M50,9 H120 M90,88 H122" />
         <Pulley c={p(58, 12)} />
         <Pulley c={p(113.5, 12)} />
-        <Cable d="M58,15 V18 M58,9 H113.5 M113.5,15 V39" />
-        <Stack x={106} y={42} h={44} />
+        <Cable d={`M58,15 L${hand.x},${hand.y - 5} M58,9 H113.5 M113.5,15 V${39 - (1 - t) * 9}`} />
+        <Stack x={106} y={42} h={44} lift={1 - t} />
         <SeatWithBack x={48} back={false} />
         <Tube d="M86,62 H100" w={3.4} />
         <Pad x={72} y={59.5} w={15} h={4.4} />
@@ -122,15 +134,16 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'chest-press': (m) => {
-    const pose = seated({ arm: { upper: 8, fore: -2 } });
+  'chest-press': (m, t) => {
+    const hand = lerpPt(p(62, 51), p(80.4, 49.4), t);
+    const pose = seated({ arm: armTo(p(56, 70), -90, hand, 1) });
     const j = fk(pose);
     return (
       <>
         <Shadow cx={82} w={92} />
         <Tube d="M100,88 V18 H118 M92,88 H126" />
         <Pulley c={p(115.5, 18)} />
-        <Stack x={108} y={42} h={44} />
+        <Stack x={108} y={42} h={44} lift={t} />
         <SeatWithBack />
         <Tube d={`M${j.ha.x + 2},${j.ha.y - 2} L98,24`} w={3.4} />
         <SideFigure pose={pose} front={<Grip a={p(j.ha.x + 1.5, j.ha.y - 6)} b={p(j.ha.x + 1.5, j.ha.y + 5)} />} />
@@ -138,15 +151,16 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'shoulder-press': (m) => {
-    const pose = seated({ arm: { upper: -50, fore: -95 } });
+  'shoulder-press': (m, t) => {
+    const hand = lerpPt(p(66, 44), p(68.2, 26.5), t);
+    const pose = seated({ arm: armTo(p(56, 70), -90, hand, 1) });
     const j = fk(pose);
     return (
       <>
         <Shadow cx={64} w={100} />
         <Tube d="M38,88 V18 H20 M14,88 H44" />
         <Pulley c={p(21.5, 18)} />
-        <Stack x={14} y={42} h={44} />
+        <Stack x={14} y={42} h={44} lift={t} />
         <SeatWithBack />
         <Tube d={`M38,32 L${j.ha.x},${j.ha.y}`} w={3.4} />
         <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 4, j.ha.y)} b={p(j.ha.x + 4, j.ha.y)} />} />
@@ -154,12 +168,12 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'triceps-pushdown': (m) => {
+  'triceps-pushdown': (m, t) => {
     const pose: SidePose = {
       hip: p(64, 50.5),
       torso: -84,
       face: 1,
-      arm: { upper: 95, fore: 35 },
+      arm: { upper: 95, fore: lerp(-35, 60, t) },
       leg: { thigh: 92, shin: 90 },
       farLeg: { thigh: 84, shin: 93 },
     };
@@ -170,19 +184,20 @@ const SCENES: Record<IllustrationKey, Scene> = {
         <Tube d="M98,88 V8 H113 M90,88 H122" />
         <Pulley c={p(94.5, 11)} />
         <Pulley c={p(109.5, 8)} />
-        <Stack x={102} y={42} h={44} />
+        <Stack x={102} y={42} h={44} lift={t} />
         <Cable d={`M94,13 L${j.ha.x + 1},${j.ha.y - 2}`} />
         <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 1, j.ha.y - 2)} b={p(j.ha.x + 2.5, j.ha.y + 2.5)} w={1.4} />} />
         <Arrow markerId={m} d={`M${j.ha.x + 7},${j.ha.y - 8} Q${j.ha.x + 9},${j.ha.y + 2} ${j.ha.x + 4},${j.ha.y + 10}`} />
       </>
     );
   },
-  'seated-cable-row': (m) => {
+  'seated-cable-row': (m, t) => {
+    const hand = lerpPt(p(78, 60), p(54.5, 61.5), t);
     const pose: SidePose = {
       hip: p(48, 72),
-      torso: -86,
+      torso: lerp(-74, -86, t),
       face: 1,
-      arm: { upper: 135, fore: 10 },
+      arm: armTo(p(48, 72), lerp(-74, -86, t), hand, 1),
       leg: { thigh: -14, shin: 18 },
     };
     const j = fk(pose);
@@ -191,7 +206,7 @@ const SCENES: Record<IllustrationKey, Scene> = {
         <Shadow cx={74} w={100} />
         <Tube d="M30,80 V88 M60,80 V88 M100,88 V18 H118 M92,88 H124 M90,64 V86" />
         <Pulley c={p(115.5, 18)} />
-        <Stack x={108} y={22} h={38} />
+        <Stack x={108} y={22} h={38} lift={t} />
         <Pad x={24} y={76} w={42} h={4.6} />
         <Pad x={86} y={62} w={4.6} h={20} />
         <Pulley c={p(96, 66)} />
@@ -201,12 +216,12 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'lateral-raise': (m) => {
+  'lateral-raise': (m, t) => {
     const pose: FrontPose = {
       cx: 80,
       hipY: 66,
-      left: { upper: 182, fore: 125 },
-      right: { upper: -2, fore: 55 },
+      left: { upper: lerp(105, 182, t), fore: lerp(95, 125, t) },
+      right: { upper: lerp(75, -2, t), fore: lerp(85, 55, t) },
       legL: { thigh: 100, shin: 92, thighLen: 6, shinLen: 15 },
       legR: { thigh: 80, shin: 88, thighLen: 6, shinLen: 15 },
     };
@@ -216,7 +231,7 @@ const SCENES: Record<IllustrationKey, Scene> = {
         <Shadow cx={80} w={60} />
         <Tube d="M80,88 V22 H136 M70,88 H90 M128,88 H150" />
         <Pulley c={p(135.5, 22)} />
-        <Stack x={128} y={42} h={44} />
+        <Stack x={128} y={42} h={44} lift={t} />
         <Pad x={66} y={66} w={28} h={5} />
         <Pad x={72} y={36} w={16} h={30} />
         <Tube d={`M${j.shL.x},${j.shL.y - 2} L${j.elL.x},${j.elL.y - 4} M${j.shR.x},${j.shR.y - 2} L${j.elR.x},${j.elR.y - 4}`} w={3.2} />
@@ -233,15 +248,15 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'biceps-curl': (m) => {
-    const pose = seated({ hip: p(52, 70), torso: -82, arm: { upper: 35, fore: -75 } });
+  'biceps-curl': (m, t) => {
+    const pose = seated({ hip: p(52, 70), torso: -82, arm: { upper: 35, fore: lerp(30, -75, t) } });
     const j = fk(pose);
     return (
       <>
         <Shadow cx={78} w={90} />
         <Tube d="M104,88 V24 H120 M96,88 H128 M72,62 V88" />
         <Pulley c={p(119.5, 24)} />
-        <Stack x={112} y={42} h={44} />
+        <Stack x={112} y={42} h={44} lift={t} />
         <SeatWithBack x={40} back={false} />
         <Pad x={58} y={57} w={24} h={5} angle={35} />
         <Tube d={`M${j.el.x + 2},${j.el.y + 3} L${j.ha.x + 2},${j.ha.y}`} w={3} />
@@ -251,23 +266,23 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'leg-press': (m) => legPress(m, { thigh: -40, shin: 5 }),
-  'high-foot-leg-press': (m) => legPress(m, { thigh: -50, shin: -14 }),
-  'hip-abduction': (m) => {
+  'leg-press': (m, t) => legPress(m, t, p(62, 58), p(76.7, 63.9)),
+  'high-foot-leg-press': (m, t) => legPress(m, t, p(60, 50), p(75.7, 58.3)),
+  'hip-abduction': (m, t) => {
     const pose: FrontPose = {
       cx: 80,
       hipY: 66,
       left: { upper: 100, fore: 95 },
       right: { upper: 80, fore: 85 },
-      legL: { thigh: 148, shin: 96, thighLen: 14, shinLen: 14 },
-      legR: { thigh: 32, shin: 84, thighLen: 14, shinLen: 14 },
+      legL: { thigh: lerp(112, 148, t), shin: 96, thighLen: 14, shinLen: 14 },
+      legR: { thigh: lerp(68, 32, t), shin: 84, thighLen: 14, shinLen: 14 },
     };
     const j = frontJoints(pose);
     return (
       <>
         <Shadow cx={80} w={70} />
         <Tube d="M80,80 V88 M64,88 H96 M128,88 H150 M135.5,22 V40" />
-        <Stack x={128} y={42} h={44} />
+        <Stack x={128} y={42} h={44} lift={t} />
         <Pad x={72} y={36} w={16} h={30} />
         <Pad x={66} y={66} w={28} h={5} />
         <Tube d={`M${j.knL.x - 6},${j.knL.y + 4} L80,78 L${j.knR.x + 6},${j.knR.y + 4}`} w={3.2} />
@@ -286,15 +301,16 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'ab-crunch': (m) => {
-    const pose = seated({ hip: p(58, 70), torso: -55, head: -38, arm: { upper: -112, fore: 18 } });
+  'ab-crunch': (m, t) => {
+    const torso = lerp(-88, -55, t);
+    const pose = seated({ hip: p(58, 70), torso, head: lerp(-82, -38, t), arm: { upper: torso - 57, fore: torso + 73 } });
     const j = fk(pose);
     return (
       <>
         <Shadow cx={64} w={100} />
         <Tube d="M46,88 V22 H28 M20,88 H52" />
         <Pulley c={p(29.5, 22)} />
-        <Stack x={22} y={42} h={44} />
+        <Stack x={22} y={42} h={44} lift={t} />
         <SeatWithBack x={46} back={false} />
         <Tube d={`M46,32 L${j.ha.x},${j.ha.y}`} w={3.2} />
         <Tube d="M80,88 V80" w={3} />
@@ -324,16 +340,17 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'leg-curl-other': (m) => {
-    const pose = seated({ hip: p(54, 68), torso: -96, arm: { upper: 82, fore: 12 }, leg: { thigh: 0, shin: 72 } });
+  'leg-curl-other': (m, t) => {
+    const shin = lerp(8, 72, t);
+    const pose = seated({ hip: p(54, 68), torso: -96, arm: { upper: 82, fore: 12 }, leg: { thigh: 0, shin } });
     const j = fk(pose);
-    const roll = add(j.an, dir(72 + 90), 4.2);
+    const roll = add(j.an, dir(shin + 90), 4.2);
     return (
       <>
         <Shadow cx={76} w={84} />
         <Tube d="M100,88 V24 H116 M92,88 H124" />
         <Pulley c={p(115.5, 24)} />
-        <Stack x={108} y={42} h={44} />
+        <Stack x={108} y={42} h={44} lift={t} />
         <Tube d="M55,75 V88 M45,88 H65" />
         <Pad x={40} y={70.5} w={30} h={4.6} />
         <Pad x={39} y={35} w={5.6} h={35} />
@@ -351,15 +368,16 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'seated-row-machine': (m) => {
-    const pose = seated({ hip: p(50, 70), torso: -84, arm: { upper: 152, fore: -6 } });
+  'seated-row-machine': (m, t) => {
+    const hand = lerpPt(p(78, 46), p(52.4, 53.6), t);
+    const pose = seated({ hip: p(50, 70), torso: -84, arm: armTo(p(50, 70), -84, hand, 1) });
     const j = fk(pose);
     return (
       <>
         <Shadow cx={78} w={90} />
         <Tube d="M98,88 V22 H114 M90,88 H122 M62,52 H74 V88" />
         <Pulley c={p(111.5, 22)} />
-        <Stack x={104} y={42} h={44} />
+        <Stack x={104} y={42} h={44} lift={t} />
         <SeatWithBack x={38} back={false} />
         <Pad x={58.5} y={38} w={5.6} h={26} />
         <Tube d={`M${j.ha.x + 2},${j.ha.y} L94,30`} w={3.2} />
@@ -368,12 +386,12 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'pec-deck': (m) => {
+  'pec-deck': (m, t) => {
     const pose: FrontPose = {
       cx: 80,
       hipY: 66,
-      left: { upper: 186, fore: -94 },
-      right: { upper: -6, fore: -86 },
+      left: { upper: lerp(186, 168, t), fore: lerp(-94, -62, t) },
+      right: { upper: lerp(-6, 12, t), fore: lerp(-86, -118, t) },
       legL: { thigh: 100, shin: 92, thighLen: 6, shinLen: 15 },
       legR: { thigh: 80, shin: 88, thighLen: 6, shinLen: 15 },
     };
@@ -383,7 +401,7 @@ const SCENES: Record<IllustrationKey, Scene> = {
         <Shadow cx={80} w={66} />
         <Tube d="M80,88 V16 H136 M70,88 H90 M128,88 H150" />
         <Pulley c={p(135.5, 16)} />
-        <Stack x={128} y={42} h={44} />
+        <Stack x={128} y={42} h={44} lift={t} />
         <Pad x={66} y={66} w={28} h={5} />
         <Pad x={72} y={36} w={16} h={30} />
         <Tube d={`M74,18 L${j.haL.x},${j.haL.y - 2} M86,18 L${j.haR.x},${j.haR.y - 2}`} w={3} />
@@ -401,15 +419,16 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'seated-dip': (m) => {
-    const pose = seated({ arm: { upper: 100, fore: 84 } });
+  'seated-dip': (m, t) => {
+    const hand = lerpPt(p(60, 54), p(55, 72.3), t);
+    const pose = seated({ arm: armTo(p(56, 70), -90, hand, -1) });
     const j = fk(pose);
     return (
       <>
         <Shadow cx={62} w={100} />
         <Tube d="M36,88 V22 H20 M14,88 H44" />
         <Pulley c={p(21.5, 22)} />
-        <Stack x={14} y={42} h={44} />
+        <Stack x={14} y={42} h={44} lift={t} />
         <SeatWithBack />
         <Tube d={`M36,56 L${j.ha.x},${j.ha.y}`} w={3.2} />
         <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 4, j.ha.y + 0.5)} b={p(j.ha.x + 4, j.ha.y + 0.5)} />} />
@@ -417,11 +436,11 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'cable-lateral-raise': (m) => {
+  'cable-lateral-raise': (m, t) => {
     const pose: FrontPose = {
       cx: 62,
       hipY: 51,
-      left: { upper: 182, fore: 176 },
+      left: { upper: lerp(100, 182, t), fore: lerp(95, 176, t) },
       right: { upper: 70, fore: 110 },
       legL: { thigh: 96, shin: 90 },
       legR: { thigh: 84, shin: 90 },
@@ -431,7 +450,7 @@ const SCENES: Record<IllustrationKey, Scene> = {
       <>
         <Shadow cx={86} w={110} />
         <Tube d="M120,88 V22 M112,88 H150" />
-        <Stack x={128} y={44} h={42} />
+        <Stack x={128} y={44} h={42} lift={t} />
         <Pulley c={p(116, 83)} />
         <FrontFigure pose={pose} />
         <Cable d={`M116,83 L${j.haL.x + 1},${j.haL.y + 1}`} />
@@ -439,12 +458,12 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'cable-curl': (m) => {
+  'cable-curl': (m, t) => {
     const pose: SidePose = {
       hip: p(62, 50.5),
       torso: -88,
       face: 1,
-      arm: { upper: 92, fore: -58 },
+      arm: { upper: 92, fore: lerp(86, -58, t) },
       leg: { thigh: 93, shin: 90 },
       farLeg: { thigh: 86, shin: 91 },
     };
@@ -453,7 +472,7 @@ const SCENES: Record<IllustrationKey, Scene> = {
       <>
         <Shadow cx={84} w={80} />
         <Tube d="M106,88 V24 M98,88 H136" />
-        <Stack x={114} y={44} h={42} />
+        <Stack x={114} y={44} h={42} lift={t} />
         <Pulley c={p(102, 83)} />
         <Cable d={`M102,83 L${j.ha.x + 1},${j.ha.y + 1}`} />
         <SideFigure pose={pose} front={<Grip a={p(j.ha.x - 1.5, j.ha.y - 2)} b={p(j.ha.x + 1.5, j.ha.y + 2)} />} />
@@ -461,16 +480,17 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'leg-extension': (m) => {
-    const pose = seated({ hip: p(54, 68), torso: -94, arm: { upper: 84, fore: 14 }, leg: { thigh: 0, shin: -6 } });
+  'leg-extension': (m, t) => {
+    const shin = lerp(82, -6, t);
+    const pose = seated({ hip: p(54, 68), torso: -94, arm: { upper: 84, fore: 14 }, leg: { thigh: 0, shin } });
     const j = fk(pose);
-    const roll = add(j.an, dir(-6 + 90), 4.2);
+    const roll = add(j.an, dir(shin + 90), 4.2);
     return (
       <>
         <Shadow cx={74} w={84} />
         <Tube d="M102,88 V24 H118 M94,88 H126" />
         <Pulley c={p(117.5, 24)} />
-        <Stack x={110} y={42} h={44} />
+        <Stack x={110} y={42} h={44} lift={t} />
         <Tube d="M55,75 V88 M45,88 H65" />
         <Pad x={40} y={70.5} w={30} h={4.6} />
         <Pad x={39} y={35} w={5.6} h={35} />
@@ -480,21 +500,21 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'cable-hip-abduction': (m) => {
+  'cable-hip-abduction': (m, t) => {
     const pose: FrontPose = {
       cx: 72,
       hipY: 51,
       left: { upper: 160, fore: 180 },
       right: { upper: 72, fore: 150 },
       legL: { thigh: 92, shin: 90 },
-      legR: { thigh: 66, shin: 66 },
+      legR: { thigh: lerp(88, 66, t), shin: lerp(88, 66, t) },
     };
     const j = frontJoints(pose);
     return (
       <>
         <Shadow cx={60} w={100} />
         <Tube d="M34,88 V20 M8,88 H40" />
-        <Stack x={12} y={44} h={42} />
+        <Stack x={12} y={44} h={42} lift={t} />
         <Pulley c={p(38, 84)} />
         <Cable d={`M38,84 L${j.anR.x},${j.anR.y}`} />
         <FrontFigure pose={pose} front={<rect x={j.anR.x - 3} y={j.anR.y - 3} width={6} height={3} rx={1} fill={C.pad} />} />
@@ -502,15 +522,15 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  treadmill: (m) => {
+  treadmill: (m, t) => {
     const pose: SidePose = {
       hip: p(68, 46),
       torso: -86,
       face: 1,
-      arm: { upper: 70, fore: 10 },
-      farArm: { upper: 112, fore: 78 },
-      leg: { thigh: 70, shin: 102 },
-      farLeg: { thigh: 112, shin: 118 },
+      arm: { upper: lerp(112, 70, t), fore: lerp(78, 10, t) },
+      farArm: { upper: lerp(70, 112, t), fore: lerp(10, 78, t) },
+      leg: { thigh: lerp(112, 70, t), shin: lerp(118, 102, t) },
+      farLeg: { thigh: lerp(70, 112, t), shin: lerp(102, 118, t) },
     };
     return (
       <>
@@ -524,15 +544,15 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  elliptical: (m) => {
+  elliptical: (m, t) => {
     const pose: SidePose = {
       hip: p(70, 45),
       torso: -84,
       face: 1,
-      arm: { upper: 38, fore: -42 },
-      farArm: { upper: 62, fore: -20 },
-      leg: { thigh: 76, shin: 104 },
-      farLeg: { thigh: 108, shin: 94 },
+      arm: { upper: lerp(62, 38, t), fore: lerp(-20, -42, t) },
+      farArm: { upper: lerp(38, 62, t), fore: lerp(-42, -20, t) },
+      leg: { thigh: lerp(108, 76, t), shin: lerp(94, 104, t) },
+      farLeg: { thigh: lerp(76, 108, t), shin: lerp(104, 94, t) },
     };
     const j = fk(pose);
     return (
@@ -550,15 +570,15 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  bike: (m) => {
+  bike: (m, t) => {
     const pose: SidePose = {
       hip: p(60, 48),
       torso: -58,
       head: -52,
       face: 1,
       arm: { upper: -4, fore: 22 },
-      leg: { thigh: 36, shin: 100 },
-      farLeg: { thigh: 14, shin: 74 },
+      leg: { thigh: lerp(14, 36, t), shin: lerp(74, 100, t) },
+      farLeg: { thigh: lerp(36, 14, t), shin: lerp(100, 74, t) },
     };
     return (
       <>
@@ -575,13 +595,15 @@ const SCENES: Record<IllustrationKey, Scene> = {
   },
 };
 
-function legPress(m: string, leg: { thigh: number; shin: number }) {
+function legPress(m: string, t: number, bent: { x: number; y: number }, straight: { x: number; y: number }) {
+  const hip = p(46, 74);
+  const leg = legTo(hip, lerpPt(bent, straight, t), -1);
   const pose: SidePose = {
-    hip: p(46, 74),
+    hip,
     torso: -120,
     face: 1,
     arm: { upper: 62, fore: 18 },
-    leg: { thigh: leg.thigh, shin: leg.shin, foot: leg.shin - 88 },
+    leg: { ...leg, foot: leg.shin - 88 },
   };
   const j = fk(pose);
   const plateX = Math.max(j.an.x, j.toe.x) + 3;
@@ -608,13 +630,21 @@ export function Illustration({
   name,
   className,
   title,
+  animate,
+  at,
 }: {
   name: IllustrationKey;
   className?: string;
   /** If given, the SVG is announced; otherwise decorative. */
   title?: string;
+  /** Play the movement start ↔ end (off under prefers-reduced-motion). */
+  animate?: boolean;
+  /** Freeze at a motion frame (0 start … 1 end); used by the styleguide. */
+  at?: number;
 }) {
   const uid = useId().replace(/:/g, '');
+  const motion = useMotion(!!animate);
+  const t = at ?? motion;
   const marker = `m${uid}`;
   return (
     <svg
@@ -641,8 +671,26 @@ export function Illustration({
       <g clipPath={`url(#c${uid})`}>
         <rect x="0" y="88.5" width="160" height="11.5" fill="#FFFFFF" opacity={0.55} />
         <line x1="0" x2="160" y1="88.5" y2="88.5" stroke={colors.blue[300]} strokeWidth={1} />
-        {SCENES[name](marker)}
+        {SCENES[name](marker, t)}
       </g>
     </svg>
   );
+}
+
+/** Motion progress for animated illustrations; static (1) when off or reduced motion. */
+function useMotion(on: boolean): number {
+  const [t, setT] = useState(1);
+  useEffect(() => {
+    if (!on) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const start = performance.now();
+    const loop = (now: number) => {
+      setT(pingPong(now - start));
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [on]);
+  return on ? t : 1;
 }

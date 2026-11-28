@@ -268,20 +268,21 @@ export function Roller({ c, r = 3.4 }: { c: Pt; r?: number }) {
 }
 
 /** Weight stack: guide rods, plates, top plate and the pink selector pin. */
-export function Stack({ x, y = 44, h = 44, w = 15, sel = 3 }: { x: number; y?: number; h?: number; w?: number; sel?: number }) {
+export function Stack({ x, y = 44, h = 44, w = 15, sel = 3, lift = 0 }: { x: number; y?: number; h?: number; w?: number; sel?: number; lift?: number }) {
   const plates = Math.floor((h - 8) / 3.4);
   const top = y + h - plates * 3.4;
+  const up = lift * 9; // selected plates rise while she lifts
   return (
     <g>
       <rect x={x - 2} y={y - 3} width={w + 4} height={h + 3} rx={1.5} fill="none" stroke={C.steelDark} strokeWidth={1.6} />
       <line x1={x + 3} x2={x + 3} y1={y - 2} y2={y + h} stroke={C.steel} strokeWidth={1} />
       <line x1={x + w - 3} x2={x + w - 3} y1={y - 2} y2={y + h} stroke={C.steel} strokeWidth={1} />
-      <rect x={x} y={top - 4} width={w} height={3.2} rx={0.8} fill={C.steelDark} />
+      <rect x={x} y={top - 4 - up} width={w} height={3.2} rx={0.8} fill={C.steelDark} />
       {Array.from({ length: plates }, (_, i) => (
-        <rect key={i} x={x} y={top + i * 3.4} width={w} height={3} rx={0.6} fill={i < sel ? C.plateDark : C.plate} />
+        <rect key={i} x={x} y={top + i * 3.4 - (i < sel ? up : 0)} width={w} height={3} rx={0.6} fill={i < sel ? C.plateDark : C.plate} />
       ))}
-      <rect x={x + w - 1} y={top + (sel - 1) * 3.4 + 0.6} width={4.5} height={1.8} rx={0.9} fill={C.pin} />
-      <line x1={x + w / 2} x2={x + w / 2} y1={y - 3} y2={top - 4} stroke={C.cable} strokeWidth={1.1} />
+      <rect x={x + w - 1} y={top + (sel - 1) * 3.4 + 0.6 - up} width={4.5} height={1.8} rx={0.9} fill={C.pin} />
+      <line x1={x + w / 2} x2={x + w / 2} y1={y - 3} y2={top - 4 - up} stroke={C.cable} strokeWidth={1.1} />
     </g>
   );
 }
@@ -321,4 +322,52 @@ export function Arrow({ d, markerId }: { d: string; markerId: string }) {
       markerEnd={`url(#${markerId})`}
     />
   );
+}
+
+/* ───────────── Motion helpers ───────────── */
+
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const lerpPt = (a: Pt, b: Pt, t: number): Pt => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+const deg = (r: number) => (r * 180) / Math.PI;
+
+/**
+ * Two-bone inverse kinematics: angles for upper/lower segments so the end
+ * (hand/ankle) reaches `target` from `root`. bend = 1 puts the middle joint
+ * clockwise of the root→target line (below it when reaching right).
+ */
+export function ik(root: Pt, target: Pt, l1: number, l2: number, bend: 1 | -1): { a: number; b: number } {
+  const dx = target.x - root.x;
+  const dy = target.y - root.y;
+  const d = Math.min(l1 + l2 - 0.01, Math.max(Math.abs(l1 - l2) + 0.01, Math.hypot(dx, dy)));
+  const base = Math.atan2(dy, dx);
+  const ang = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  const a = base + bend * ang;
+  const mid = { x: root.x + Math.cos(a) * l1, y: root.y + Math.sin(a) * l1 };
+  const b = Math.atan2(target.y - mid.y, target.x - mid.x);
+  return { a: deg(a), b: deg(b) };
+}
+
+/** Arm angles so the hand reaches `hand` (side view). */
+export function armTo(hip: Pt, torso: number, hand: Pt, bend: 1 | -1 = 1): Limb {
+  const sh = add(hip, dir(torso), L.torso);
+  const r = ik(sh, hand, L.upper, L.fore, bend);
+  return { upper: r.a, fore: r.b };
+}
+
+/** Leg angles so the ankle reaches `ankle` (side view). */
+export function legTo(hip: Pt, ankle: Pt, bend: 1 | -1 = -1, foot?: number): Leg {
+  const r = ik(hip, ankle, L.thigh, L.shin, bend);
+  return { thigh: r.a, shin: r.b, foot };
+}
+
+/** Smooth ping-pong 0→1→0 with holds at each end; period in ms. */
+export function pingPong(ms: number, period = 2600): number {
+  const p = (ms % period) / period;
+  const hold = 0.14;
+  const move = (1 - 2 * hold) / 2;
+  const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+  if (p < move) return ease(p / move);
+  if (p < move + hold) return 1;
+  if (p < 2 * move + hold) return 1 - ease((p - move - hold) / move);
+  return 0;
 }

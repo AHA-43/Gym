@@ -273,7 +273,7 @@ test('progress photos: add, compare before/after, delete with undo; weekly recap
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   const input = page.locator('input[type="file"][capture="user"]');
   await input.setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png });
-  await expect(page.getByText('حفظنا الصورة في جوالك 📸')).toBeVisible();
+  await expect(page.getByText(/حفظناها في التطبيق/)).toBeVisible();
   await input.setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: png });
   await page.getByRole('button', { name: 'قارني قبل وبعد' }).click();
   await expect(page.getByText(/أسبوع من الشغل/)).toBeVisible();

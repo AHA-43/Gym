@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db, uid, type ProgressPhoto } from '../db/schema';
 import { compressImage } from '../lib/image';
+import { buildCompareImage, saveImageToPhone } from '../lib/share';
 import { daysBetween, formatDayMonthAr } from '../logic/dates';
 import { Icon } from './Icon';
 import { useToast } from './Toast';
@@ -15,12 +16,22 @@ function usePhotoUrl(p: ProgressPhoto | undefined): string | undefined {
   return url;
 }
 
-function Thumb({ p, onDelete, label }: { p: ProgressPhoto; onDelete?: () => void; label?: string }) {
+function Thumb({ p, onDelete, onSave, label }: { p: ProgressPhoto; onDelete?: () => void; onSave?: () => void; label?: string }) {
   const url = usePhotoUrl(p);
   return (
     <figure className="relative m-0">
       {url && <img src={url} alt={`صورة ${formatDayMonthAr(p.date)}`} className="aspect-[3/4] w-full rounded-xl object-cover shadow-soft" />}
       <figcaption className="mt-1 text-center text-caption font-semibold">{label ?? formatDayMonthAr(p.date)}</figcaption>
+      {onSave && (
+        <button
+          type="button"
+          onClick={onSave}
+          aria-label={`احفظي صورة ${formatDayMonthAr(p.date)} في جوالك`}
+          className="pressable absolute start-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-blue-ink shadow-soft"
+        >
+          <Icon name="download" size={18} />
+        </button>
+      )}
       {onDelete && (
         <button
           type="button"
@@ -50,7 +61,30 @@ export function ProgressPhotos({ today }: { today: string }) {
     const blob = await compressImage(f, 1200, 0.8);
     const p: ProgressPhoto = { id: uid(), date: today, blob };
     await db.photos.put(p);
-    toast({ message: 'حفظنا الصورة في جوالك 📸', actionLabel: 'تراجعي', onAction: () => void db.photos.delete(p.id) });
+    toast({
+      message: 'حفظناها في التطبيق 📸 تبين نسخة في ألبوم الصور؟',
+      actionLabel: 'احفظيها',
+      durationMs: 7000,
+      onAction: () => void save(p),
+    });
+  };
+  const save = async (p: ProgressPhoto) => {
+    const r = await saveImageToPhone(p.blob, `khotati-${p.date}.jpg`);
+    if (r !== 'cancelled') toast({ message: r === 'shared' ? 'اختاري «حفظ الصورة» 📲' : 'نزلت الصورة على جوالك 📲' });
+  };
+  const saveCompare = async () => {
+    if (!first || !last) return;
+    const weeks = Math.max(1, Math.round(daysBetween(first.date, last.date) / 7));
+    const blob = await buildCompareImage({
+      before: first.blob,
+      after: last.blob,
+      beforeLabel: `البداية · ${formatDayMonthAr(first.date)}`,
+      afterLabel: `بعد ${weeks} أسبوع · ${formatDayMonthAr(last.date)}`,
+      weeks,
+      name: (await db.settings.get('app'))?.name?.trim() || 'اسما',
+    });
+    const r = await saveImageToPhone(blob, `khotati-before-after-${last.date}.jpg`, 'قبل وبعد 💗');
+    if (r !== 'cancelled') toast({ message: r === 'shared' ? 'اختاري «حفظ الصورة» 📲' : 'نزلت صورة المقارنة 📲' });
   };
   const remove = (p: ProgressPhoto) => {
     void db.photos.delete(p.id);
@@ -62,7 +96,7 @@ export function ProgressPhotos({ today }: { today: string }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-heading">صوري 📸</h2>
-          <p className="text-caption text-muted">كل 4 أسابيع، نفس المكان والإضاءة واللبس. تبقى في جوالك بس 🔒</p>
+          <p className="text-caption text-muted">كل 4 أسابيع، نفس المكان والإضاءة واللبس. محفوظة في جوالك بس — ما ترتفع لأي موقع 🔒</p>
         </div>
         {lastAge !== null && lastAge >= 28 && <span className="rounded-full bg-pink-100 px-2.5 py-0.5 text-caption font-semibold text-pink-ink">وقت صورة جديدة!</span>}
       </div>
@@ -76,6 +110,9 @@ export function ProgressPhotos({ today }: { today: string }) {
           <p className="mt-2 text-center font-semibold text-pink-ink">
             <Num>{Math.max(1, Math.round(daysBetween(first.date, last.date) / 7))}</Num> أسبوع من الشغل 💗
           </p>
+          <Button block icon="download" className="mt-2" onClick={() => void saveCompare()}>
+            احفظي صورة المقارنة في جوالك 💗
+          </Button>
           <Button variant="ghost" block onClick={() => setCompare(false)}>
             رجوع لكل الصور
           </Button>
@@ -84,7 +121,7 @@ export function ProgressPhotos({ today }: { today: string }) {
         <ul className="mt-3 grid grid-cols-3 gap-2">
           {[...photos].reverse().map((p) => (
             <li key={p.id}>
-              <Thumb p={p} onDelete={() => remove(p)} />
+              <Thumb p={p} onDelete={() => remove(p)} onSave={() => void save(p)} />
             </li>
           ))}
         </ul>

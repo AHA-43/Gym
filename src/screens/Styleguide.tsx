@@ -188,7 +188,10 @@ export default function Styleguide() {
       <ul className="grid grid-cols-2 gap-2">
         {ILLUS.map((k) => (
           <li key={k} className="rounded-lg bg-white p-1 shadow-soft">
-            <Illustration name={k} className="w-full" />
+            <div className="grid grid-cols-2 gap-1">
+              <Illustration name={k} className="w-full" at={0} />
+              <Illustration name={k} className="w-full" at={1} />
+            </div>
             <p className="num text-center text-caption text-muted">{k}</p>
           </li>
         ))}
