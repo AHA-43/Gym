@@ -23,8 +23,11 @@ import {
   lerpPt,
   pingPong,
   frontJoints,
+  ik,
   p,
   type FrontPose,
+  type Leg,
+  L,
   type SidePose,
 } from './figure';
 
@@ -52,6 +55,11 @@ const SeatWithBack = ({ x = 44, back = true }: { x?: number; back?: boolean }) =
     {back && <Pad x={x - 1} y={37} w={5.6} h={35} />}
   </g>
 );
+
+const lerp2 = lerpPt;
+
+/** Exercise mat on the floor. */
+const Mat = () => <rect x="14" y="86" width="132" height="2.8" rx="1.4" fill={C.top} opacity={0.55} />;
 
 const SCENES: Record<IllustrationKey, Scene> = {
   'hip-thrust': (m, t) => {
@@ -317,6 +325,173 @@ const SCENES: Record<IllustrationKey, Scene> = {
         <Roller c={p(80, 80)} r={3} />
         <SideFigure pose={pose} front={<Pad x={j.sh.x - 2} y={j.sh.y - 7} w={6} h={7} />} />
         <Arrow markerId={m} d={`M${j.head.x + 9},${j.head.y - 4} Q${j.head.x + 15},${j.head.y + 6} ${j.head.x + 10},${j.head.y + 15}`} />
+      </>
+    );
+  },
+  /* ───────────── Home (bodyweight) ───────────── */
+  'home-glute-bridge': (m, t) => {
+    const hip = p(84, lerp(81, 69, t));
+    const torso = lerp(180, 151, t);
+    const pose: SidePose = { hip, torso, head: 180, face: 1, arm: { upper: 8, fore: 8 }, leg: legTo(hip, p(112, 85.5), -1, 0) };
+    return (
+      <>
+        <Shadow cx={84} w={110} />
+        <Mat />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M84,56 V45" />
+      </>
+    );
+  },
+  'home-squat': (m, t) => {
+    const hip = p(lerp(64, 55, t), lerp(50.5, 66, t));
+    const torso = lerp(-90, -68, t);
+    const pose: SidePose = { hip, torso, head: lerp(-90, -78, t), face: 1, arm: armTo(hip, torso, p(98, lerp(41, 47, t)), 1), leg: legTo(hip, p(80, 85.5), -1) };
+    return (
+      <>
+        <Shadow cx={68} w={80} />
+        <Tube d="M32,72 V88 M54,72 V88 M30,50 V72" w={3.4} />
+        <Pad x={28} y={71} w={30} h={4.4} />
+        <Pad x={27} y={47} w={4.4} h={25} />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M112,48 V62" />
+      </>
+    );
+  },
+  'home-lunge': (m, t) => {
+    const hip = p(lerp(80, 70, t), lerp(51, 66, t));
+    const front = legTo(hip, p(84, 85.5), -1, 0);
+    const back = legTo(hip, lerp2(p(80, 85.5), p(36, 80), t), -1, lerp(0, 75, t));
+    const pose: SidePose = { hip, torso: -90, face: 1, arm: armTo(hip, -90, p(hip.x + 15, hip.y - 22), 1), leg: front, farLeg: back };
+    return (
+      <>
+        <Shadow cx={64} w={100} />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M30,56 Q24,64 26,74" />
+      </>
+    );
+  },
+  'home-leg-raise': (m, t) => {
+    const cx = 74;
+    const hipY = 51;
+    const left = ik(p(cx - 7.5, 31.5), p(48, 49), L.upper, L.fore, 1);
+    const pose: FrontPose = {
+      cx,
+      hipY,
+      left: { upper: left.a, fore: left.b },
+      right: { upper: 20, fore: 158 },
+      legL: { thigh: 90, shin: 90 },
+      legR: { thigh: lerp(90, 58, t), shin: lerp(90, 58, t) },
+    };
+    return (
+      <>
+        <Shadow cx={74} w={70} />
+        <Tube d="M44,50 V88 M36,88 H52" w={3.4} />
+        <Pad x={38} y={46} w={14} h={4.4} />
+        <FrontFigure pose={pose} />
+        <Arrow markerId={m} d="M104,76 Q110,68 110,58" />
+      </>
+    );
+  },
+  'home-donkey-kick': (m, t) => {
+    const hip = p(52, 67.5);
+    const torso = -17;
+    const leg: Leg = { thigh: lerp(90, 190, t), shin: lerp(180, 275, t), foot: lerp(90, 190, t) };
+    const pose: SidePose = { hip, torso, head: -8, face: 1, arm: { upper: 90, fore: 90 }, leg, farLeg: { thigh: 90, shin: 180 } };
+    const j = fk(pose);
+    return (
+      <>
+        <Shadow cx={56} w={90} />
+        <Mat />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d={`M${j.an.x - 8},${j.an.y + 4} V${j.an.y - 8}`} />
+      </>
+    );
+  },
+  'home-pushup': (m, t) => {
+    const A = p(30, 85.5);
+    const phi = lerp(-40, -31, t);
+    const hip = add(A, dir(phi), 35);
+    const hand = p(90, 66.5);
+    const pose: SidePose = { hip, torso: phi, head: phi - 4, face: 1, arm: armTo(hip, phi, hand, 1), leg: { thigh: phi + 180, shin: phi + 180, foot: 50 } };
+    return (
+      <>
+        <Shadow cx={64} w={110} />
+        <Tube d="M88,72 V88 M106,72 V88 M110,46 V72" w={3.4} />
+        <Pad x={84} y={67} w={28} h={4.4} />
+        <Pad x={108} y={43} w={4.4} h={26} />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M70,34 L78,42" />
+      </>
+    );
+  },
+  'home-plank': (m, t) => {
+    const knee = p(36, 85);
+    const phi = lerp(-20.5, -18.5, t);
+    const hip = add(knee, dir(phi), 18);
+    const pose: SidePose = { hip, torso: phi, head: phi - 6, face: 1, arm: { upper: 90, fore: 0 }, leg: { thigh: phi + 180, shin: 180, foot: 170 } };
+    return (
+      <>
+        <Shadow cx={58} w={100} />
+        <Mat />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M60,56 V47" />
+      </>
+    );
+  },
+  'home-bird-dog': (m, t) => {
+    const hip = p(52, 67.5);
+    const torso = -17;
+    const sh = add(hip, dir(torso), L.torso);
+    const arm = armTo(hip, torso, lerpPt(p(sh.x, 85.6), p(sh.x + 34, sh.y - 6), t), 1);
+    const far = legTo(hip, lerpPt(p(35, 85.5), p(17, 67), t), -1, lerp(90, 180, t));
+    const pose: SidePose = { hip, torso, head: -8, face: 1, arm, leg: { thigh: 90, shin: 180 }, farLeg: far, farArm: { upper: 90, fore: 90 } };
+    return (
+      <>
+        <Shadow cx={56} w={110} />
+        <Mat />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M118,46 H130" />
+      </>
+    );
+  },
+  'home-dead-bug': (m, t) => {
+    const hip = p(84, 81);
+    const pose: SidePose = {
+      hip,
+      torso: 180,
+      head: 180,
+      face: 1,
+      arm: { upper: -90, fore: -90 },
+      farArm: { upper: lerp(-90, -172, t), fore: lerp(-90, -172, t) },
+      leg: { thigh: -90, shin: 0 },
+      farLeg: { thigh: lerp(-90, -18, t), shin: lerp(0, -18, t) },
+    };
+    return (
+      <>
+        <Shadow cx={84} w={110} />
+        <Mat />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M124,66 H134" />
+      </>
+    );
+  },
+  'home-superman': (m, t) => {
+    const hip = p(78, 80);
+    const torso = lerp(0, -16, t);
+    const pose: SidePose = {
+      hip,
+      torso,
+      head: torso - 4,
+      face: 1,
+      arm: { upper: torso - 2, fore: torso - 2 },
+      leg: { thigh: lerp(180, 194, t), shin: lerp(180, 194, t), foot: 180 },
+    };
+    return (
+      <>
+        <Shadow cx={78} w={120} />
+        <Mat />
+        <SideFigure pose={pose} />
+        <Arrow markerId={m} d="M40,60 V50" />
       </>
     );
   },

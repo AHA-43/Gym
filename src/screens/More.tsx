@@ -40,6 +40,7 @@ export default function More() {
         <RowLink duo="map" tone="pink" title="الجولة السريعة" subtitle="شوفي جولة التطبيق مرة ثانية" onClick={() => void updateSettings({ tourSeen: false })} />
       </Card>
       <Card className="p-2">
+        <RowLink duo="palm" tone="sun" title="تمرين البيت" subtitle="بدون أجهزة، للأيام اللي ما تروحين فيها النادي" onClick={() => nav('/home-workout')} />
         <RowLink duo="muscle" tone="pink" title="كل التمارين والبدائل" subtitle="الشرح والأوزان والأهداف" onClick={() => nav('/more/exercises')} />
       </Card>
       <SectionTitle duo="book" tone="blue">اقري في البيت</SectionTitle>

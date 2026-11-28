@@ -29,7 +29,17 @@ export type IllustrationKey =
   | 'cable-hip-abduction'
   | 'treadmill'
   | 'elliptical'
-  | 'bike';
+  | 'bike'
+  | 'home-glute-bridge'
+  | 'home-squat'
+  | 'home-lunge'
+  | 'home-leg-raise'
+  | 'home-donkey-kick'
+  | 'home-pushup'
+  | 'home-plank'
+  | 'home-bird-dog'
+  | 'home-dead-bug'
+  | 'home-superman';
 
 export interface ExerciseDef {
   id: string;

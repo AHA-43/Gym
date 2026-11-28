@@ -33,13 +33,14 @@ export default function Habits() {
   const data = useLiveQuery(async () => {
     const logs = await db.habits.where('date').between(days[0]!, days[6]!, true, true).toArray();
     const sessions = await db.sessions.where('date').between(days[0]!, days[6]!, true, true).toArray();
-    return { logs, sessions };
+    const home = await db.homeSessions.where('date').between(days[0]!, days[6]!, true, true).toArray();
+    return { logs, sessions, home };
   }, [today]);
   if (!data || !settings || !prog) return <Screen title="صحتي"><Skeleton className="h-64" /></Screen>;
 
   const goal = stepsGoal(prog.week, settings.stepsBase).goal;
   const map = new Map(data.logs.map((l) => [l.date, l]));
-  const trainedOn = new Set(data.sessions.filter((s) => s.status === 'done').map((s) => s.date));
+  const trainedOn = new Set([...data.sessions.filter((s) => s.status === 'done').map((s) => s.date), ...data.home.map((s) => s.date)]);
   const h: HabitLog = { ...(map.get(today) ?? { date: today }) };
   const value = (log: HabitLog | undefined, k: HabitKey, date: string): boolean =>
     k === 'steps'

@@ -23,7 +23,7 @@ export function Train() {
         <Skeleton className="h-64" />
       </Screen>
     );
-  return <TrainView settings={settings} today={today} week={prog.week} active={!!active} onResume={() => nav('/workout')} onLib={() => nav('/more/exercises')} />;
+  return <TrainView settings={settings} today={today} week={prog.week} active={!!active} onResume={() => nav('/workout')} onLib={() => nav('/more/exercises')} onHome={() => nav('/home-workout')} />;
 }
 
 function TrainView({
@@ -33,6 +33,7 @@ function TrainView({
   active,
   onResume,
   onLib,
+  onHome,
 }: {
   settings: NonNullable<ReturnType<typeof useSettings>>;
   today: string;
@@ -40,6 +41,7 @@ function TrainView({
   active: boolean;
   onResume: () => void;
   onLib: () => void;
+  onHome: () => void;
 }) {
   const start = useStartWorkout(settings, today, week);
   const todayId = dayIdForDate(today);
@@ -73,6 +75,7 @@ function TrainView({
         ))}
       </div>
       <Card className="mt-4 p-2">
+        <RowLink duo="palm" tone="sun" title="تمرين البيت" subtitle="بدون أجهزة — للأيام اللي ما تروحين فيها النادي" onClick={onHome} />
         <RowLink icon="list" title="كل التمارين والبدائل" subtitle="الشرح، الأوزان، والأهداف" onClick={onLib} />
       </Card>
     </Screen>

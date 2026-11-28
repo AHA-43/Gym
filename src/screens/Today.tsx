@@ -33,6 +33,7 @@ interface TodayData {
   habit: HabitLog | undefined;
   yesterday: string;
   periods: Period[];
+  homeToday: boolean;
 }
 
 export function Today() {
@@ -48,7 +49,8 @@ export function Today() {
     const recent = await db.sessions.where('date').between(addDays(today, -7), today, true, true).toArray();
     const habit = await db.habits.get(today);
     const periods = await db.periods.toArray();
-    return { active, recent, habit, yesterday, periods };
+    const homeToday = (await db.homeSessions.where('date').equals(today).count()) > 0;
+    return { active, recent, habit, yesterday, periods, homeToday };
   }, [settings, today]);
 
   if (!settings || !prog || !data) {
@@ -198,6 +200,21 @@ function TodayView({
         <div className="mt-4">
           <WeeklyRecap weekStart={addDays(calStart, -7)} title="أسبوعك اللي فات" />
         </div>
+      )}
+
+      {status.kind !== 'not-started' && !data.active && (
+        <button
+          type="button"
+          onClick={() => onNav('/home-workout')}
+          className="pressable mt-3 flex w-full items-center gap-3 rounded-xl bg-surface p-3 text-start shadow-soft"
+        >
+          <DuoTile name="palm" tone="sun" size="sm" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{data.homeToday ? 'خلصتي تمرين البيت اليوم' : 'ما تقدرين تروحين النادي؟'}</span>
+            <span className="block text-caption text-muted">{data.homeToday ? 'تقدرين تسوين واحد ثاني لو بغيتي' : 'تمرين بيت خفيف بدون أجهزة، ما يضيع عليك عادتك'}</span>
+          </span>
+          <Icon name="next" size={18} className="shrink-0 text-muted" />
+        </button>
       )}
 
       {/* This week at a glance */}

@@ -16,6 +16,7 @@ import {
   db,
   uid,
   type HabitLog,
+  type HomeSession,
   type InBodyScan,
   type MachineSetting,
   type Measurement,
@@ -356,6 +357,21 @@ export async function getHabit(date: string): Promise<HabitLog> {
 
 export async function saveHabit(h: HabitLog): Promise<void> {
   await db.habits.put(h);
+}
+
+// ───────────── Home (bodyweight) workouts ─────────────
+
+/** Saves a finished home session and ticks today's «تمرين» habit. */
+export async function saveHomeSession(s: HomeSession): Promise<void> {
+  await db.transaction('rw', db.homeSessions, db.habits, async () => {
+    await db.homeSessions.put(s);
+    const h = (await db.habits.get(s.date)) ?? { date: s.date };
+    await db.habits.put({ ...h, training: true });
+  });
+}
+
+export async function deleteHomeSession(id: string): Promise<void> {
+  await db.homeSessions.delete(id);
 }
 
 // ───────────── Cycle (private, opt-in) ─────────────

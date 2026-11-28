@@ -12,6 +12,7 @@ import { Today } from './screens/Today';
 const Workout = lazy(() => import('./screens/Workout').then((m) => ({ default: m.Workout })));
 const Train = lazy(() => import('./screens/Train').then((m) => ({ default: m.Train })));
 const Summary = lazy(() => import('./screens/Summary'));
+const HomeWorkout = lazy(() => import('./screens/HomeWorkout'));
 const Cardio = lazy(() => import('./screens/Cardio'));
 const Progress = lazy(() => import('./screens/Progress'));
 const ExerciseProgress = lazy(() => import('./screens/ExerciseProgress'));
@@ -34,7 +35,7 @@ function Loading() {
   );
 }
 
-const FULLSCREEN = ['/workout', '/cardio', '/onboarding', '/summary'];
+const FULLSCREEN = ['/workout', '/cardio', '/home-workout', '/onboarding', '/summary'];
 
 function alreadyWelcomed(): boolean {
   try {
@@ -86,8 +87,8 @@ export function App() {
   if (settings === null) return <Loading />;
 
   const hideTabs = FULLSCREEN.some((p) => loc.pathname.startsWith(p));
-  const inSession = loc.pathname.startsWith('/workout') || loc.pathname.startsWith('/cardio');
-  const showWelcome = welcome && !alreadyWelcomed() && settings.onboarded && !free && !loc.pathname.startsWith('/workout') && !loc.pathname.startsWith('/cardio');
+  const inSession = loc.pathname.startsWith('/workout') || loc.pathname.startsWith('/cardio') || loc.pathname.startsWith('/home-workout');
+  const showWelcome = welcome && !alreadyWelcomed() && settings.onboarded && !free && !loc.pathname.startsWith('/workout') && !loc.pathname.startsWith('/cardio') && !loc.pathname.startsWith('/home-workout');
   const showTour = settings.onboarded && !settings.tourSeen && !showWelcome && !free && !inSession;
   return (
     <>
@@ -100,6 +101,7 @@ export function App() {
           <Route path="/train" element={<Train />} />
           <Route path="/workout" element={<Workout />} />
           <Route path="/cardio" element={<Cardio />} />
+          <Route path="/home-workout" element={<HomeWorkout />} />
           <Route path="/summary/:id" element={<Summary />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/progress/exercise/:id" element={<ExerciseProgress />} />

@@ -326,3 +326,52 @@ test('vacation mode: pauses the program, then resumes in the same week', async (
   await page.goto('/more/settings?date=2026-12-17');
   await expect(page.getByLabel('تاريخ بداية البرنامج')).toHaveValue('2026-12-06');
 });
+
+test('home workout: pick, log sets with rest, finish, habit is ticked', async ({ page }) => {
+  await setup(page);
+  await page.getByRole('button', { name: /ما تقدرين تروحين النادي/ }).click();
+  await expect(page.getByRole('heading', { name: 'تمرين البيت' })).toBeVisible();
+  await expect(page.getByText(/يناسب/).first()).toBeVisible();
+  await page.getByRole('button', { name: /^ابدئي أرداف ورجل/ }).click();
+  await expect(page.getByRole('heading', { name: 'جسر الأرداف' })).toBeVisible();
+  // 5 exercises × 2 sets in phase 1.
+  for (let i = 0; i < 10; i++) {
+    await page.getByRole('button', { name: /^تم — سجّلي/ }).click();
+    const done = page.getByRole('heading', { name: 'أحسنتي!' });
+    if (i < 9) {
+      await page.getByRole('button', { name: 'يلا', exact: true }).click();
+    } else {
+      await expect(done).toBeVisible();
+    }
+  }
+  await expect(page.getByText(/خلصتي تمرين البيت/)).toBeVisible();
+  await page.getByRole('button', { name: 'تمام' }).click();
+  await expect(page.getByText('خلصتي تمرين البيت اليوم')).toBeVisible();
+  await page.getByRole('link', { name: 'صحتي' }).click();
+  await expect(page.getByRole('checkbox', { name: /تمرين \/ كارديو/ })).toBeChecked();
+});
+
+test('home workout: hold timer, resume after leaving, light day', async ({ page }) => {
+  await setup(page);
+  await page.goto('/home-workout?date=2026-11-29');
+  await page.getByRole('switch', { name: /يوم خفيف/ }).click();
+  await page.getByRole('button', { name: /^ابدئي علوي وبطن/ }).click();
+  await expect(page.getByRole('heading', { name: 'ضغط مائل على الكرسي' })).toBeVisible();
+  // Light day: only 1 set per exercise.
+  await expect(page.getByText(/الجولة 1 من 1/)).toBeVisible();
+  await page.getByRole('button', { name: /^تم — سجّلي/ }).click();
+  await page.getByRole('button', { name: 'يلا', exact: true }).click();
+  // Leave, then come back: we resume on the second exercise.
+  await page.getByRole('button', { name: /خروج/ }).click();
+  await page.goto('/home-workout?date=2026-11-29');
+  await expect(page.getByRole('heading', { name: 'الطائر والكلب' })).toBeVisible();
+  for (const name of ['الطائر والكلب', 'الحشرة الميتة', 'سوبرمان']) {
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+    await page.getByRole('button', { name: /^تم — سجّلي/ }).click();
+    await page.getByRole('button', { name: 'يلا', exact: true }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'بلانك على الركبتين' })).toBeVisible();
+  await page.getByRole('button', { name: /ابدئي المؤقت/ }).click();
+  await page.getByRole('button', { name: /وقفت/ }).click();
+  await expect(page.getByRole('heading', { name: 'أحسنتي!' })).toBeVisible();
+});

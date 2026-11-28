@@ -34,3 +34,9 @@ The original brief said "no cycle tracking". The user later explicitly asked to 
 - **Phase messages** restate the PDF's own tip («طبيعي تكون الطاقة أقل…») plus gentle, general self-care. There is no medical advice and no diet changes. Disclaimer: «لو عندك ألم قوي أو شي غير معتاد، راجعي الطبيبة».
 - **Added general content (not in the PDFs):** the gym bag checklist, gym tips for girls, an energy check-in (low energy → light-day suggestion), and water glasses (8 × 250 ml = the PDF's 2 L habit).
 - **Name:** «اسما» by default (editable). A welcome splash on every app open types her name, gives a motivating line («كسري الحديد يا اسما 💪», «مستعدة لتمرين اليوم؟»), and offers a one-tap start.
+
+## Home workout («تمرين البيت») — added content
+The home file (`ملف-البيت`) holds nutrition, InBody and goals only. It has no home exercises. Because Asmaa asked for a home mode, the 10 bodyweight exercises, their steps and cautions, and the 3 sessions are **coach-added content, not from the PDFs**. The app says so on the screen and in the guide.
+- Sessions: «أرداف ورجل», «علوي وبطن», «جسم كامل سريع». Chosen by the gym day (A/C → legs, B → upper, otherwise quick).
+- Prescription grows by phase: 2 sets in phase 1, then 3. Reps +2 per phase, holds +10 s per phase. A light day (period or low energy) removes one set.
+- Home sessions are separate from gym sessions: no weights, no honesty test, no effect on gym progression. They do tick the «تمرين» habit.

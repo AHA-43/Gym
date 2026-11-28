@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { expectNoOverflow, passLearn, setup, startWorkout } from './helpers';
 
-const PAGES = ['/', '/train', '/progress', '/progress?tab=body', '/progress?tab=badges', '/habits', '/more/info/guide', '/more/info/bag', '/more/info/girls', '/more', '/more/info/inbody', '/more/info/goals', '/more/info/nutrition', '/more/info/meals', '/more/settings', '/more/exercises/hip-thrust'];
+const PAGES = ['/', '/train', '/progress', '/progress?tab=body', '/progress?tab=badges', '/habits', '/more/info/guide', '/more/info/bag', '/more/info/girls', '/more', '/more/info/inbody', '/more/info/goals', '/more/info/nutrition', '/more/info/meals', '/more/settings', '/more/exercises/hip-thrust', '/home-workout'];
 
 test('axe: no serious or critical violations on key screens', async ({ page }) => {
   await setup(page);
@@ -89,4 +89,19 @@ test('dark mode: axe colour contrast on key screens', async ({ page }) => {
   await startWorkout(page);
   const r = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))).toEqual([]);
+});
+
+test('home workout run screen: axe, 200% zoom, rest overlay', async ({ page }) => {
+  await setup(page);
+  await page.goto('/home-workout');
+  await page.getByRole('button', { name: /^ابدئي أرداف ورجل/ }).click();
+  const axe = async () => {
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  };
+  await axe();
+  await page.addStyleTag({ content: 'html{font-size:200% !important}' });
+  await expectNoOverflow(page);
+  await page.getByRole('button', { name: /^تم — سجّلي/ }).click();
+  await axe();
 });

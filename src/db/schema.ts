@@ -4,6 +4,7 @@ import type { EffortHint } from '../logic/program';
 import type { Effort } from '../logic/progression';
 import type { Period } from '../logic/cycle';
 import type { Pause } from '../logic/pause';
+import type { HomeSetLog } from '../logic/home';
 
 export interface Settings {
   key: 'app';
@@ -173,6 +174,18 @@ export interface ProgressPhoto {
   blob: Blob;
 }
 
+/** A finished «تمرين البيت» (bodyweight) session. */
+export interface HomeSession {
+  id: string;
+  date: string;
+  workoutId: 'legs' | 'upper' | 'quick';
+  week: number;
+  light: boolean;
+  startedAt: number;
+  finishedAt: number;
+  sets: HomeSetLog[];
+}
+
 export interface PainEvent {
   id: string;
   sessionId?: string;
@@ -192,6 +205,7 @@ export class KhotatiDB extends Dexie {
   pain!: Table<PainEvent, string>;
   periods!: Table<Period, string>;
   photos!: Table<ProgressPhoto, string>;
+  homeSessions!: Table<HomeSession, string>;
 
   constructor(name = 'khotati') {
     super(name);
@@ -220,12 +234,14 @@ export class KhotatiDB extends Dexie {
       });
     // v3: private progress photos.
     this.version(3).stores({ photos: '&id, date' });
+    // v4: bodyweight «تمرين البيت» sessions.
+    this.version(4).stores({ homeSessions: '&id, date' });
   }
 }
 
 export const db = new KhotatiDB();
 
-export const TABLES = ['settings', 'sessions', 'sets', 'machineSettings', 'measurements', 'inbody', 'habits', 'pain', 'periods', 'photos'] as const;
+export const TABLES = ['settings', 'sessions', 'sets', 'machineSettings', 'measurements', 'inbody', 'habits', 'pain', 'periods', 'photos', 'homeSessions'] as const;
 export type TableName = (typeof TABLES)[number];
 
 export function uid(): string {
