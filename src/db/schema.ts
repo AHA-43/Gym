@@ -160,6 +160,13 @@ export interface HabitLog {
   symptoms?: string[];
 }
 
+/** Private progress photo (stays on the phone). */
+export interface ProgressPhoto {
+  id: string;
+  date: string;
+  blob: Blob;
+}
+
 export interface PainEvent {
   id: string;
   sessionId?: string;
@@ -178,6 +185,7 @@ export class KhotatiDB extends Dexie {
   habits!: Table<HabitLog, string>;
   pain!: Table<PainEvent, string>;
   periods!: Table<Period, string>;
+  photos!: Table<ProgressPhoto, string>;
 
   constructor(name = 'khotati') {
     super(name);
@@ -204,12 +212,14 @@ export class KhotatiDB extends Dexie {
             if (st.cycleTracking === undefined) st.cycleTracking = false;
           });
       });
+    // v3: private progress photos.
+    this.version(3).stores({ photos: '&id, date' });
   }
 }
 
 export const db = new KhotatiDB();
 
-export const TABLES = ['settings', 'sessions', 'sets', 'machineSettings', 'measurements', 'inbody', 'habits', 'pain', 'periods'] as const;
+export const TABLES = ['settings', 'sessions', 'sets', 'machineSettings', 'measurements', 'inbody', 'habits', 'pain', 'periods', 'photos'] as const;
 export type TableName = (typeof TABLES)[number];
 
 export function uid(): string {

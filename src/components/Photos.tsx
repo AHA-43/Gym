@@ -1,0 +1,108 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useMemo, useState } from 'react';
+import { db, uid, type ProgressPhoto } from '../db/schema';
+import { compressImage } from '../lib/image';
+import { daysBetween, formatDayMonthAr } from '../logic/dates';
+import { Icon } from './Icon';
+import { useToast } from './Toast';
+import { Button, Card, Num } from './ui';
+
+function usePhotoUrl(p: ProgressPhoto | undefined): string | undefined {
+  const url = useMemo(() => (p ? URL.createObjectURL(p.blob) : undefined), [p]);
+  useEffect(() => () => {
+    if (url) URL.revokeObjectURL(url);
+  }, [url]);
+  return url;
+}
+
+function Thumb({ p, onDelete, label }: { p: ProgressPhoto; onDelete?: () => void; label?: string }) {
+  const url = usePhotoUrl(p);
+  return (
+    <figure className="relative m-0">
+      {url && <img src={url} alt={`صورة ${formatDayMonthAr(p.date)}`} className="aspect-[3/4] w-full rounded-xl object-cover shadow-soft" />}
+      <figcaption className="mt-1 text-center text-caption font-semibold">{label ?? formatDayMonthAr(p.date)}</figcaption>
+      {onDelete && (
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label={`احذفي صورة ${formatDayMonthAr(p.date)}`}
+          className="pressable absolute end-1 top-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-muted shadow-soft"
+        >
+          <Icon name="trash" size={18} />
+        </button>
+      )}
+    </figure>
+  );
+}
+
+/** «صوري» — private before/after photos with a side-by-side compare. */
+export function ProgressPhotos({ today }: { today: string }) {
+  const toast = useToast();
+  const photos = useLiveQuery(() => db.photos.orderBy('date').toArray(), []);
+  const [compare, setCompare] = useState(false);
+  if (!photos) return null;
+  const first = photos[0];
+  const last = photos.at(-1);
+  const lastAge = last ? daysBetween(last.date, today) : null;
+
+  const add = async (f: File | undefined) => {
+    if (!f) return;
+    const blob = await compressImage(f, 1200, 0.8);
+    const p: ProgressPhoto = { id: uid(), date: today, blob };
+    await db.photos.put(p);
+    toast({ message: 'حفظنا الصورة في جوالك 📸', actionLabel: 'تراجعي', onAction: () => void db.photos.delete(p.id) });
+  };
+  const remove = (p: ProgressPhoto) => {
+    void db.photos.delete(p.id);
+    toast({ message: 'حذفنا الصورة', actionLabel: 'تراجعي', onAction: () => void db.photos.put(p) });
+  };
+
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h2 className="text-heading">صوري 📸</h2>
+          <p className="text-caption text-muted">كل 4 أسابيع، نفس المكان والإضاءة واللبس. تبقى في جوالك بس 🔒</p>
+        </div>
+        {lastAge !== null && lastAge >= 28 && <span className="rounded-full bg-pink-100 px-2.5 py-0.5 text-caption font-semibold text-pink-ink">وقت صورة جديدة!</span>}
+      </div>
+
+      {compare && first && last && first.id !== last.id ? (
+        <div className="mt-3">
+          <div className="grid grid-cols-2 gap-2">
+            <Thumb p={first} label={`البداية · ${formatDayMonthAr(first.date)}`} />
+            <Thumb p={last} label={`الحين · ${formatDayMonthAr(last.date)}`} />
+          </div>
+          <p className="mt-2 text-center font-semibold text-pink-ink">
+            <Num>{Math.max(1, Math.round(daysBetween(first.date, last.date) / 7))}</Num> أسبوع من الشغل 💗
+          </p>
+          <Button variant="ghost" block onClick={() => setCompare(false)}>
+            رجوع لكل الصور
+          </Button>
+        </div>
+      ) : photos.length > 0 ? (
+        <ul className="mt-3 grid grid-cols-3 gap-2">
+          {[...photos].reverse().map((p) => (
+            <li key={p.id}>
+              <Thumb p={p} onDelete={() => remove(p)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 rounded-lg bg-bg p-3 text-muted">ما فيه صور للحين. صورة البداية بتفرحك كثير بعد 12 أسبوع 🌸</p>
+      )}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <label className="btn-rose pressable inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-lg px-5 font-semibold text-white">
+          <input type="file" accept="image/*" capture="user" className="sr-only" onChange={(e) => void add(e.target.files?.[0])} />
+          <Icon name="camera" size={20} /> صورة جديدة
+        </label>
+        {photos.length >= 2 && !compare && (
+          <Button variant="secondary" icon="swap" onClick={() => setCompare(true)}>
+            قارني قبل وبعد
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
+}

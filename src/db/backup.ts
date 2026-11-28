@@ -30,7 +30,11 @@ export async function exportAll(): Promise<BackupFile> {
   const data = {} as Record<TableName, unknown[]>;
   for (const t of TABLES) {
     const rows = await db.table(t).toArray();
-    if (t === 'machineSettings') {
+    if (t === 'photos') {
+      data[t] = await Promise.all(
+        (rows as { id: string; date: string; blob: Blob }[]).map(async (ph) => ({ id: ph.id, date: ph.date, blob: await blobToDataUrl(ph.blob) })),
+      );
+    } else if (t === 'machineSettings') {
       data[t] = await Promise.all(
         (rows as MachineSetting[]).map(async (m): Promise<SerializedMachine> => {
           const { photo, ...rest } = m;
@@ -78,10 +82,13 @@ export async function importAll(file: BackupFile): Promise<void> {
       return photo ? { ...rest, photo: await dataUrlToBlob(photo) } : rest;
     }),
   );
+  const photos = await Promise.all(
+    ((file.data.photos ?? []) as { id: string; date: string; blob: string }[]).map(async (ph) => ({ ...ph, blob: await dataUrlToBlob(ph.blob) })),
+  );
   await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
     for (const t of TABLES) {
       await db.table(t).clear();
-      const rows = t === 'machineSettings' ? machine : (file.data[t] ?? []);
+      const rows = t === 'machineSettings' ? machine : t === 'photos' ? photos : (file.data[t] ?? []);
       if (rows.length) await db.table(t).bulkPut(rows);
     }
   });

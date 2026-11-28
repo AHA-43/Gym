@@ -18,6 +18,9 @@ import { formatDayMonthAr, weekdayOf } from '../logic/dates';
 import { cycleStatus } from '../logic/cycle';
 import { bestByDate, percentChange, strengthMessages, type LoggedSet } from '../logic/stats';
 import { AchievementTile } from '../components/motivation';
+import { ProgressPhotos } from '../components/Photos';
+import { WeeklyRecap } from '../components/WeeklyRecap';
+import { weekStartSunday } from '../logic/dates';
 import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings } from '../hooks/useApp';
 
@@ -46,6 +49,7 @@ export default function Progress() {
 
 function Strength() {
   const nav = useNavigate();
+  const today = useToday();
   const data = useLiveQuery(async () => {
     const sets = (await db.sets.toArray()).filter((s) => s.kind === 'work');
     return sets.map<LoggedSet & { isPR?: boolean; sessionId: string }>((s) => ({
@@ -79,14 +83,17 @@ function Strength() {
 
   return (
     <>
+      <div className="mb-3">
+        <WeeklyRecap weekStart={weekStartSunday(today)} title="هالأسبوع" />
+      </div>
       <div className="grid grid-cols-2 gap-3">
         <Card className="text-center">
           <p className="num text-display">{sessions}</p>
-          <p className="text-caption text-muted">حصة سجلتيها</p>
+          <p className="text-caption text-muted">حصة من البداية</p>
         </Card>
         <Card className="text-center">
           <p className="num text-display">{prCount}</p>
-          <p className="text-caption text-muted">رقم جديد</p>
+          <p className="text-caption text-muted">رقم جديد من البداية</p>
         </Card>
       </div>
       {msgs.length > 0 && (
@@ -251,9 +258,9 @@ function Body() {
       <Card className="mt-3 p-2">
         <RowLink icon="star" title="الأهداف والتغيير المتوقع" subtitle="أسبوع 6 وأسبوع 12" onClick={() => nav('/more/info/goals')} />
       </Card>
-      <p className="mt-3 flex gap-2 text-caption text-muted">
-        <Icon name="camera" size={18} className="shrink-0" /> صوري نفسك كل 4 أسابيع بنفس المكان والإضاءة. الصور تبقى في جوالك.
-      </p>
+      <div className="mt-3">
+        <ProgressPhotos today={today} />
+      </div>
 
       <MeasureSheet open={sheet === 'measure'} onClose={() => setSheet('none')} last={last} today={today} />
       <InBodySheet open={sheet === 'inbody'} onClose={() => setSheet('none')} last={scans.at(-1)} today={today} />

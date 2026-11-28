@@ -14,6 +14,7 @@ import { getActiveSession, updateSettings } from '../db/repo';
 import { db, type HabitLog, type Session } from '../db/schema';
 import { EnergyCheckin } from '../components/health';
 import { RemindersCard } from '../components/Reminders';
+import { WeeklyRecap } from '../components/WeeklyRecap';
 import { PHASE_INFO, cycleStatus, type Period } from '../logic/cycle';
 import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
@@ -173,6 +174,17 @@ function TodayView({
         <CardioHero week={week} arms={settings.saturdayArms} onStart={() => void start('D')} />
       ) : (
         <RestDay week={week} steps={data.habit?.steps ?? 0} stepsBase={settings.stepsBase} today={today} missed={missed} onMissed={(d) => void start(d)} onNav={onNav} />
+      )}
+
+      {(wd === 5 || wd === 6) && (
+        <div className="mt-4">
+          <WeeklyRecap weekStart={calStart} title="ملخص أسبوعك" />
+        </div>
+      )}
+      {wd === 0 && status.kind !== 'not-started' && week > 1 && (
+        <div className="mt-4">
+          <WeeklyRecap weekStart={addDays(calStart, -7)} title="أسبوعك اللي فات" />
+        </div>
       )}
 
       {/* This week at a glance */}

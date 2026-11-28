@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { saveMachineSetting } from '../../db/repo';
+import { compressImage } from '../../lib/image';
 import type { MachineSetting } from '../../db/schema';
 import { BottomSheet } from '../BottomSheet';
 import { useToast } from '../Toast';
@@ -132,18 +133,4 @@ export function MachineSettingsSheet({
       </div>
     </BottomSheet>
   );
-}
-
-async function compressImage(file: File, max = 900): Promise<Blob> {
-  try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * scale);
-    c.height = Math.round(bmp.height * scale);
-    c.getContext('2d')?.drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise<Blob>((res) => c.toBlob((b) => res(b ?? file), 'image/jpeg', 0.75));
-  } catch {
-    return file;
-  }
 }
