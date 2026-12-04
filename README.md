@@ -1,9 +1,11 @@
 # خطتي — Khotati
 
-An offline-first Arabic (RTL) gym companion PWA for a 12-week, machine-only body-recomposition plan. All the content comes from the two PDF files (gym file and home file).
+Khotati is an offline-first Arabic (RTL) gym companion for a 12-week training plan. It turns a static exercise guide into a daily workflow for following sessions, logging workouts and reviewing progress on a phone.
+
+The core training experience stores records on the device via IndexedDB. The app includes backup and restore controls and supports optional web push reminders through Vercel Functions.
 
 - **Stack:** React 18 + Vite 5 + TypeScript (strict) + Tailwind 3, Dexie (IndexedDB), React Router 6, vite-plugin-pwa (Workbox).
-- **Privacy:** no backend, accounts or analytics. All data stays on the phone.
+- **Privacy:** workout records are stored locally. Optional web push uses a server to manage subscriptions and deliver reminders.
 
 ## Commands
 ```bash
