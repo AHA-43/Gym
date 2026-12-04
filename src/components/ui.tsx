@@ -94,6 +94,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         size === 'lg' ? 'min-h-tap-lg text-heading' : 'min-h-tap text-body',
         block && 'w-full',
         variantCls[variant],
+        (variant === 'primary' || variant === 'accent') && 'ripple',
         className,
       )}
       {...rest}
@@ -310,13 +311,13 @@ export function Disclosure({
       >
         {icon && <Icon name={icon} size={20} className="text-blue-ink" />}
         <span className="flex-1">{title}</span>
-        <Icon name={open ? 'up' : 'down'} size={20} className="text-muted" />
+        <Icon name="down" size={20} className={cx('chevron text-muted', open && 'is-open')} />
       </button>
-      {open && (
-        <div id={id} className="px-4 pb-4">
-          {children}
+      <div id={id} className={cx('collapse', open && 'is-open')}>
+        <div className="collapse-inner">
+          <div className="px-4 pb-4">{children}</div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

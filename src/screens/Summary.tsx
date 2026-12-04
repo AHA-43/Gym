@@ -5,6 +5,7 @@ import { deleteSession, restoreSession, updateSettings } from '../db/repo';
 import { markTrainedToday } from '../lib/push';
 import { useToast } from '../components/Toast';
 import { loadAchievementInput } from '../hooks/useAchievements';
+import { CountUp } from '../components/CountUp';
 import { ACHIEVEMENTS, isUnlocked, totalVolume, volumeComparison, type Achievement } from '../logic/achievements';
 import { useNavigate, useParams } from 'react-router-dom';
 import { playFanfare } from '../hooks/feedback';
@@ -116,7 +117,7 @@ function SummaryView({
         <Card className="hero-glow mt-4 text-center">
           <p className="text-caption font-semibold text-muted">مجموع اللي رفعتيه اليوم</p>
           <p>
-            <Num className="text-display">{volume.toLocaleString('en-US')}</Num> <span className="text-heading">كجم</span>
+            <Num className="text-display"><CountUp value={volume} group duration={1100} /></Num> <span className="text-heading">كجم</span>
           </p>
           {compare && <p className="font-semibold text-pink-ink">يعني تقريبًا {compare}</p>}
         </Card>

@@ -25,6 +25,7 @@ import { addDays, daysBetween, formatDayMonthAr, weekStartSunday, weekdayOf } fr
 import { dayIdForDate, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
 import { colors } from '../styles/tokens';
 import { Ring } from '../components/Ring';
+import { CountUp } from '../components/CountUp';
 import { VacationCard } from '../components/Vacation';
 
 interface TodayData {
@@ -438,7 +439,7 @@ function RestDay({
         </p>
         <div className="mt-2 flex items-center gap-4">
           <Ring value={steps / goal} size={120} stroke={12} color={colors.blue.ink} label={`${steps} من ${goal} خطوة`}>
-            <span className="num text-heading font-bold">{steps.toLocaleString('en-US')}</span>
+            <span className="num text-heading font-bold"><CountUp value={steps} group /></span>
             <span className="text-caption text-muted">
               من <Num>{goal.toLocaleString('en-US')}</Num>
             </span>

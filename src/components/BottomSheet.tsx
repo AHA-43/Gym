@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { prefersReducedMotion } from '../hooks/useMotion';
 import { IconButton } from './ui';
 
 /**
@@ -21,6 +22,18 @@ export function BottomSheet({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // Keep the sheet mounted for its exit animation (backdrop fades, sheet slides down).
+  const [lingering, setLingering] = useState(false);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open && !prefersReducedMotion()) {
+      setLingering(true);
+      const id = window.setTimeout(() => setLingering(false), 220);
+      wasOpen.current = open;
+      return () => window.clearTimeout(id);
+    }
+    wasOpen.current = open;
+  }, [open]);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -92,10 +105,10 @@ export function BottomSheet({
     }
   };
 
-  if (!open) return null;
+  if (!open && !lingering) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      <div className="absolute inset-0 bg-ink/50" onClick={onClose} aria-hidden="true" />
+    <div className={`fixed inset-0 z-50 flex flex-col justify-end${open ? '' : ' is-closing pointer-events-none'}`} {...(open ? {} : ({ inert: '' } as Record<string, string>))}>
+      <div className="anim-backdrop absolute inset-0 bg-ink/50" onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}
         role="dialog"

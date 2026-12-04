@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import { cx } from './ui';
 
@@ -12,9 +13,22 @@ const TABS: readonly { to: string; label: string; icon: IconName; end?: boolean 
 
 /** Bottom tab bar (thumb zone). Icon + text label: never icon-only. */
 export function TabBar() {
+  const { pathname } = useLocation();
+  const active = TABS.findIndex((t) => (t.end ? pathname === t.to : pathname.startsWith(t.to)));
+  // The glide indicator stretches briefly while it travels, then settles.
+  const prev = useRef(active);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (prev.current === active) return;
+    prev.current = active;
+    setMoving(true);
+    const id = window.setTimeout(() => setMoving(false), 340);
+    return () => window.clearTimeout(id);
+  }, [active]);
   return (
     <nav aria-label="التنقل الرئيسي" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur">
-      <ul className="mx-auto flex max-w-xl items-stretch justify-between px-1 pt-1">
+      <ul className="tab-track mx-auto flex max-w-xl items-stretch justify-between pt-1">
+        {active >= 0 && <li aria-hidden="true" className={cx('tab-glide', moving && 'is-moving')} style={{ ['--tab-i' as string]: active }} />}
         {TABS.map((t) => (
           <li key={t.to} className="flex-1">
             <NavLink
@@ -29,7 +43,7 @@ export function TabBar() {
             >
               {({ isActive }) => (
                 <>
-                  <span className={cx('tab-pill inline-flex h-8 w-12 items-center justify-center rounded-full', isActive && 'is-active bg-pink-100')}>
+                  <span className="relative inline-flex h-8 w-12 items-center justify-center rounded-full">
                     <Icon name={t.icon} size={22} className={isActive ? 'tab-icon-bounce' : undefined} />
                   </span>
                   <span>{t.label}</span>

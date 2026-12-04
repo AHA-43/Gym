@@ -1,9 +1,10 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WelcomeSplash } from './components/WelcomeSplash';
 import { ensureSettings, requestPersistence } from './db/repo';
 import { Tour } from './components/Tour';
 import { updateSettings } from './db/repo';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { navDirection } from './logic/motion';
 import { TabBar } from './components/TabBar';
 import { Skeleton } from './components/ui';
 import { useSettings } from './hooks/useApp';
@@ -48,6 +49,14 @@ function alreadyWelcomed(): boolean {
 export function App() {
   const settings = useSettings();
   const loc = useLocation();
+  const navType = useNavigationType();
+  const lastPath = useRef(loc.pathname);
+  // Tell the CSS which way we travelled so screens slide/fade/rise accordingly.
+  useLayoutEffect(() => {
+    const dir = navDirection(lastPath.current, loc.pathname, navType === 'POP');
+    lastPath.current = loc.pathname;
+    if (dir !== 'none' || navType === 'POP') document.documentElement.dataset.nav = dir;
+  }, [loc.pathname, navType]);
   // Welcome moment once per app open (tab session), never during onboarding.
   const [welcome, setWelcome] = useState(() => {
     try {
@@ -67,8 +76,15 @@ export function App() {
 
   // Theme: auto (system) / light / dark.
   const theme = settings?.theme ?? 'auto';
+  const themeSeen = useRef(false);
   useEffect(() => {
     const root = document.documentElement;
+    // Cross-fade colours when the user changes theme (not on first paint).
+    if (themeSeen.current) {
+      root.classList.add('theme-fade');
+      window.setTimeout(() => root.classList.remove('theme-fade'), 420);
+    }
+    themeSeen.current = true;
     if (theme === 'auto') delete root.dataset.theme;
     else root.dataset.theme = theme;
     const dark = theme === 'dark' || (theme === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);

@@ -13,6 +13,24 @@ try {
   /* storage blocked */
 }
 
+// Ripple: soft ink from the touch point on primary buttons (purely decorative).
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    const btn = (e.target as Element | null)?.closest?.<HTMLElement>('.ripple');
+    if (!btn || (btn as HTMLButtonElement).disabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = btn.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2.2;
+    const wave = document.createElement('span');
+    wave.className = 'ripple-wave';
+    wave.setAttribute('aria-hidden', 'true');
+    wave.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    btn.appendChild(wave);
+    wave.addEventListener('animationend', () => wave.remove(), { once: true });
+  },
+  { passive: true },
+);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

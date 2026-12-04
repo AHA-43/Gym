@@ -235,7 +235,7 @@ export function Journey({ week }: { week: number }) {
             return (
               <div key={p.id} className="flex-1">
                 <div className="h-3 overflow-hidden rounded-full bg-blue-100">
-                  <div className="journey-fill h-full rounded-full" style={{ width: `${(doneW / span) * 100}%` }} />
+                  <div className="journey-fill fill-grow h-full rounded-full" style={{ width: `${(doneW / span) * 100}%` }} />
                 </div>
                 <p className={cx('mt-1 text-center text-caption', phase?.id === p.id ? 'font-bold text-pink-ink' : 'text-muted')}>{p.nameAr}</p>
               </div>

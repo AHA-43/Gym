@@ -407,7 +407,7 @@ function HoldTimer({
     <div className="mt-3 flex flex-col items-center gap-3">
       {holdEnd ? (
         <>
-          <Ring value={value ? left / value : 0} size={168} stroke={14} color={colors.pink.ink} label={`باقي ${left} ثانية`}>
+          <Ring timer value={value ? left / value : 0} size={168} stroke={14} color={colors.pink.ink} label={`باقي ${left} ثانية`}>
             <span className="num text-[3rem] font-bold leading-none">{left}</span>
             <span className="text-caption text-muted">ثانية</span>
           </Ring>
@@ -462,9 +462,9 @@ function HomeRest({
     return undefined;
   }, [left, sound, onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label="وقت الراحة" className="anim-screen fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg px-4">
+    <div role="dialog" aria-modal="true" aria-label="وقت الراحة" className="anim-overlay fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg px-4">
       <p className="text-heading">{left === 0 ? 'يلا نكمل!' : 'خذي راحتك'}</p>
-      <Ring value={total ? Math.min(1, left / total) : 0} size={200} stroke={14} color={left === 0 ? colors.success.DEFAULT : colors.pink.ink} label={`باقي ${left} ثانية`}>
+      <Ring timer value={total ? Math.min(1, left / total) : 0} size={200} stroke={14} color={left === 0 ? colors.success.DEFAULT : colors.pink.ink} label={`باقي ${left} ثانية`}>
         <span className="num text-[3rem] font-bold leading-none">{left}</span>
         <span className="text-caption text-muted">ثانية</span>
       </Ring>

@@ -197,6 +197,7 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
 
       <div className="flex flex-1 flex-col items-center justify-center gap-3 py-4">
         <Ring
+          timer
           value={ringValue}
           size={220}
           stroke={16}

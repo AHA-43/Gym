@@ -78,7 +78,7 @@ export function RestOverlay({
       role="dialog"
       aria-modal="true"
       aria-label="وقت الراحة"
-      className="anim-screen fixed inset-0 z-50 flex flex-col overflow-y-auto bg-bg"
+      className="anim-overlay fixed inset-0 z-50 flex flex-col overflow-y-auto bg-bg"
     >
       <div className="safe-top mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-4 px-4 pb-4 pt-6">
         <div className="text-center">
@@ -91,6 +91,7 @@ export function RestOverlay({
           </Badge>
         )}
         <Ring
+          timer
           value={total ? left / total : 0}
           size={232}
           stroke={16}

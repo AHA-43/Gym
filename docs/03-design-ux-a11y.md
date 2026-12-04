@@ -113,3 +113,20 @@ Findings and fixes:
 - **Varied sounds:** four rotating «set done» motifs, a rising sparkle for a personal record, and a short fanfare when a session ends (only within 2 minutes of finishing). All follow the sound setting.
 - **Vacation mode (Settings):** stops the program clock and the reminders, and nothing counts as missed. On return the start date moves by the paused days, so she lands in the same week and phase. The reminder is restored.
 - **Home file:** `ملف-البيت` holds nutrition, InBody and the goals. It has no home exercises, so no home-workout mode was invented.
+
+## v8 — Motion system
+
+One token set drives every animation (`--dur-instant/small/medium/large` = 120/200/320/480 ms; `--ease-out-expo` for entrances, `--ease-in-out` for moves, `--ease-spring` only for playful confirmations). The global `prefers-reduced-motion` rule neutralises all of it; JS-driven motion (count-ups, ring sweep, sheet exit, ripple) checks the same media query and renders the final state instantly.
+
+| Pattern | Where | How |
+|---|---|---|
+| Directional screen transitions | every route | `navDirection()` (unit-tested) sets `html[data-nav]`: tab → fade + cascade, drill-in → slide in the reading direction (RTL-aware via `--nav-x`), up a level → slide back, session → rise as a modal. Browser/iOS back is left alone (no double animation). |
+| Staggered cascade | tab switches, modals | blocks rise 45 ms apart, capped at 8 |
+| Gliding tab indicator | tab bar | one pill translates between tabs and stretches briefly while moving |
+| Count-up numbers | steps, workout volume | ease-out-expo, tabular digits, exact final value |
+| Ring sweep / line draw / dot pop | rings, charts, sparklines | sweep from empty; the line draws with `pathLength`; dots pop in sequence. Timers stay linear. |
+| Smooth disclosure | `Disclosure`, native `<details>` | CSS grid-rows (no measuring); closed content is `visibility:hidden` so it leaves the tab order |
+| Sheet enter + exit | `BottomSheet` | backdrop fades, sheet slides up and back down; `inert` while leaving |
+| Ripple | primary/accent buttons | decorative span, removed on `animationend` |
+| Theme cross-fade | settings → theme | colours transition once for 420 ms, then the helper class is removed |
+| Focus/hover polish | inputs, buttons | border/shadow glide instead of snapping; hover lift on pointer devices only |

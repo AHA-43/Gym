@@ -51,7 +51,7 @@ export function ChallengeCard({ weekStart }: { weekStart: string }) {
       </div>
       <div className="mt-3" role="img" aria-label={`${data.current} من ${c.target}`}>
         <div className="h-3 overflow-hidden rounded-full bg-pink-100">
-          <div className="journey-fill h-full rounded-full transition-all duration-slow" style={{ width: `${pct}%` }} />
+          <div className="journey-fill fill-grow h-full rounded-full transition-all duration-slow" style={{ width: `${pct}%` }} />
         </div>
         <p className="mt-1 text-caption text-muted">
           {data.done ? (

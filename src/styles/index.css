@@ -574,3 +574,357 @@ button.pressable.shadow-soft:active:not(:disabled) {
     transform: none;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   Motion system (v8)
+   One set of tokens → every animation shares the same rhythm.
+   Durations: 120 instant feedback · 200 small · 320 medium · 480 large.
+   Easings:   out-expo for entrances (fast, soft landing), in-out for
+              moves, spring only for playful confirmations.
+   Everything is neutralised by the global prefers-reduced-motion rule.
+   ════════════════════════════════════════════════════════════════════ */
+:root {
+  --dur-instant: 120ms;
+  --dur-small: 200ms;
+  --dur-medium: 320ms;
+  --dur-large: 480ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --nav-x: -1; /* RTL: "forward" travels toward the left */
+  interpolate-size: allow-keywords;
+}
+html[dir='ltr'] {
+  --nav-x: 1;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes screen-forward {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--nav-x) * 32px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes screen-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--nav-x) * -32px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes screen-modal {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Screen transitions — direction comes from html[data-nav] (set in App from navDirection()). */
+.anim-screen {
+  animation: fade var(--dur-medium) var(--ease-out-expo) both;
+}
+html[data-nav='forward'] .anim-screen {
+  animation: screen-forward var(--dur-large) var(--ease-out-expo) both;
+}
+html[data-nav='back'] .anim-screen {
+  animation: screen-back var(--dur-large) var(--ease-out-expo) both;
+}
+html[data-nav='modal'] .anim-screen {
+  animation: screen-modal var(--dur-large) var(--ease-out-expo) both;
+}
+html[data-nav='none'] .anim-screen {
+  animation: none;
+}
+/* In-screen step changes (next exercise) and full-screen overlays */
+.anim-step {
+  animation: fade-up var(--dur-small) var(--ease-out-expo) both;
+}
+.anim-overlay {
+  animation: scale-in var(--dur-medium) var(--ease-out-expo) both;
+}
+
+/* Cascade: a screen's blocks rise in one after another (tab switches and modals only —
+   on forward/back the whole page slides, so a second motion on top would be noise). */
+:where(html:not([data-nav='forward']):not([data-nav='back']):not([data-nav='none'])) :where(.anim-screen) > * {
+  animation: rise var(--dur-large) var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.anim-screen > :nth-child(1) { --i: 0; }
+.anim-screen > :nth-child(2) { --i: 1; }
+.anim-screen > :nth-child(3) { --i: 2; }
+.anim-screen > :nth-child(4) { --i: 3; }
+.anim-screen > :nth-child(5) { --i: 4; }
+.anim-screen > :nth-child(6) { --i: 5; }
+.anim-screen > :nth-child(7) { --i: 6; }
+.anim-screen > :nth-child(n + 8) { --i: 7; }
+
+/* Bottom sheet: backdrop fades, sheet slides up, and both animate out */
+.anim-backdrop {
+  animation: fade var(--dur-medium) var(--ease-out-expo) both;
+}
+.is-closing .anim-backdrop {
+  animation: fade var(--dur-small) var(--ease-in) reverse both;
+}
+.is-closing .anim-sheet {
+  animation: sheet-down var(--dur-small) var(--ease-in) both;
+}
+
+/* Disclosure: height animates via grid rows (no measuring, no JS) */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-medium) var(--ease-out-expo);
+}
+.collapse.is-open {
+  grid-template-rows: 1fr;
+}
+.collapse > .collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-small) var(--ease-out-expo),
+    visibility 0s linear var(--dur-medium);
+}
+.collapse.is-open > .collapse-inner {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--dur-medium) 60ms var(--ease-out-expo),
+    visibility 0s;
+}
+.chevron {
+  transition: transform var(--dur-medium) var(--ease-out-expo);
+}
+.is-open-chevron .chevron,
+.chevron.is-open {
+  transform: rotate(180deg);
+}
+
+/* Native <details>: animate where the browser supports ::details-content */
+@supports selector(::details-content) {
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--dur-medium) var(--ease-out-expo),
+      opacity var(--dur-small) var(--ease-out-expo),
+      content-visibility var(--dur-medium) allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/* Charts: the line draws itself, the area and points follow */
+.chart-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chart-draw 900ms 120ms var(--ease-out-expo) forwards;
+}
+@keyframes chart-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.chart-area {
+  animation: fade 700ms 380ms var(--ease-out-expo) both;
+}
+.chart-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 360ms var(--ease-spring) both;
+  animation-delay: calc(300ms + var(--i, 0) * 70ms);
+}
+.bar-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cup-rise 520ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* Progress bars fill from the start edge */
+.fill-grow {
+  transform-origin: left center;
+  animation: fill-grow 700ms 80ms var(--ease-out-expo) both;
+}
+html[dir='rtl'] .fill-grow {
+  transform-origin: right center;
+}
+@keyframes fill-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Reveal on scroll (one-shot, driven by useInView) */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--dur-large) var(--ease-out-expo),
+    transform var(--dur-large) var(--ease-out-expo);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Ripple: soft ink spreading from the touch point (primary buttons) */
+.ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.35);
+  transform: scale(0);
+  pointer-events: none;
+  animation: ripple 560ms var(--ease-out-expo) forwards;
+  z-index: -1;
+}
+@keyframes ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Inputs: focus glides in instead of snapping */
+input,
+select,
+textarea {
+  transition:
+    border-color var(--dur-small) var(--ease-out-expo),
+    box-shadow var(--dur-small) var(--ease-out-expo),
+    background-color var(--dur-small);
+}
+
+/* Theme switch: colours cross-fade once, then the helper class is removed */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 360ms var(--ease-in-out),
+    border-color 360ms var(--ease-in-out),
+    color 360ms var(--ease-in-out),
+    fill 360ms var(--ease-in-out),
+    stroke 360ms var(--ease-in-out) !important;
+}
+
+/* Tab bar: one indicator glides between tabs (replaces per-tab pills) */
+.tab-track {
+  position: relative;
+  isolation: isolate;
+}
+.tab-glide {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 0;
+  width: 20%;
+  height: 32px;
+  pointer-events: none;
+  z-index: -1;
+  display: flex;
+  justify-content: center;
+  transform: translateX(calc(var(--tab-i, 0) * 100% * var(--nav-x)));
+  transition: transform var(--dur-medium) var(--ease-out-expo);
+}
+.tab-glide::before {
+  content: '';
+  width: 48px;
+  height: 32px;
+  border-radius: 9999px;
+  background: rgb(var(--c-pink-100));
+  transition: transform var(--dur-medium) var(--ease-spring);
+}
+.tab-glide.is-moving::before {
+  animation: glide-stretch var(--dur-medium) var(--ease-out-expo);
+}
+@keyframes glide-stretch {
+  40% {
+    transform: scaleX(1.35);
+  }
+}
+
+/* Number that just changed gives a tiny lift */
+.num-tick {
+  animation: tick 260ms var(--ease-out-expo);
+}
+@keyframes tick {
+  from {
+    opacity: 0.4;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hover/focus polish (pointer devices only) */
+@media (hover: hover) {
+  .pressable {
+    transition:
+      transform var(--dur-instant) var(--ease-out-expo),
+      background-color var(--dur-small),
+      border-color var(--dur-small),
+      box-shadow var(--dur-small);
+  }
+  .btn-rose:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgb(var(--c-pink-400) / 0.35);
+  }
+}
