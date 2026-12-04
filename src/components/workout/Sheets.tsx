@@ -6,7 +6,7 @@ import { getExercise } from '../../data/exercises';
 import { BottomSheet } from '../BottomSheet';
 import { Icon } from '../Icon';
 import { Illustration } from '../Illustration';
-import { Badge, Button, IconButton, KgReps, Num, cx } from '../ui';
+import { Badge, Button, IconButton, Num, cx } from '../ui';
 
 const OptionButton = ({
   title,
@@ -258,38 +258,52 @@ export function MoreSheet({
   );
 }
 
+export interface InputIssue {
+  field: 'weight' | 'reps';
+  messageAr: string;
+  /** Likely intended value (misplaced decimal etc.). */
+  suggested?: number;
+}
+
+/** Forgiving input: explains the odd number and offers the likely fix in one tap. */
 export function ConfirmJumpSheet({
   open,
   onClose,
-  weight,
-  prev,
-  onConfirm,
+  issue,
+  onKeep,
+  onFix,
 }: {
   open: boolean;
   onClose: () => void;
-  weight: number;
-  prev: number;
-  onConfirm: () => void;
+  issue: InputIssue | null;
+  onKeep: () => void;
+  onFix: (v: number) => void;
 }) {
+  const unit = issue?.field === 'reps' ? 'تكرار' : 'كجم';
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="متأكدة من الوزن؟"
+      title={issue?.suggested !== undefined ? 'تقصدين رقم ثاني؟' : 'متأكدة من الرقم؟'}
       footer={
-        <div className="flex gap-3">
-          <Button variant="secondary" size="lg" className="flex-1" onClick={onClose}>
-            أعدّل
-          </Button>
-          <Button size="lg" className="flex-1" onClick={onConfirm}>
-            إيه، سجّلي
-          </Button>
+        <div className="flex flex-col gap-2">
+          {issue?.suggested !== undefined && (
+            <Button size="lg" block icon="check" onClick={() => onFix(issue.suggested!)}>
+              <Num>{issue.suggested}</Num> {unit} — سجّليها
+            </Button>
+          )}
+          <div className="flex gap-3">
+            <Button variant="secondary" size="lg" className="flex-1" onClick={onClose}>
+              أعدّل
+            </Button>
+            <Button variant={issue?.suggested !== undefined ? 'secondary' : 'primary'} size="lg" className="flex-1" onClick={onKeep}>
+              إيه، كذا صح
+            </Button>
+          </div>
         </div>
       }
     >
-      <p>
-        <KgReps kg={weight} /> أكثر بكثير من آخر مرة (<KgReps kg={prev} />). يمكن ضغطة زيادة؟
-      </p>
+      <p>{issue?.messageAr}</p>
     </BottomSheet>
   );
 }

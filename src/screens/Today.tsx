@@ -27,6 +27,8 @@ import { colors } from '../styles/tokens';
 import { Ring } from '../components/Ring';
 import { CountUp } from '../components/CountUp';
 import { VacationCard } from '../components/Vacation';
+import { GoalGradient } from '../components/GoalGradient';
+import { PlanCard } from '../components/PlanCard';
 
 interface TodayData {
   active: Session | undefined;
@@ -232,6 +234,9 @@ function TodayView({
         </div>
         <WeekStrip weekStart={calStart} today={today} doneDates={doneDates} />
       </Card>
+
+      {status.kind !== 'not-started' && ach && <GoalGradient list={ach.list} onOpen={() => onNav('/progress?tab=badges')} />}
+      {status.kind !== 'not-started' && <PlanCard settings={settings} />}
 
       {status.kind !== 'not-started' && (
         <div className="mt-3">

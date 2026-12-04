@@ -15,6 +15,7 @@ import { INBODY_CONDITIONS, INBODY_SCAN } from '../data/inbody';
 import { deleteInBody, deleteMeasurement, saveInBody, saveMeasurement } from '../db/repo';
 import { db, type InBodyScan, type Measurement } from '../db/schema';
 import { useToday } from '../hooks/useApp';
+import { checkBodyChange } from '../logic/plausibility';
 import { formatDayMonthAr, weekdayOf } from '../logic/dates';
 import { cycleStatus } from '../logic/cycle';
 import { bestByDate, percentChange, strengthMessages, type LoggedSet } from '../logic/stats';
@@ -354,6 +355,8 @@ function MeasureSheet({ open, onClose, last, today }: { open: boolean; onClose: 
   const [arm, setArm] = useState(30);
   const [hips, setHips] = useState(100);
   const [use, setUse] = useState({ arm: false, hips: false });
+  const [warn, setWarn] = useState<string[]>([]);
+  useEffect(() => setWarn([]), [waist, arm, hips, use]);
   useEffect(() => {
     if (!open) return;
     setWaist(last?.waistCm ?? 80);
@@ -372,16 +375,34 @@ function MeasureSheet({ open, onClose, last, today }: { open: boolean; onClose: 
           size="lg"
           icon="check"
           onClick={() => {
+            if (warn.length === 0) {
+              const issues = [
+                checkBodyChange('waist', waist, last?.waistCm),
+                ...(use.arm ? [checkBodyChange('arm', arm, last?.armCm)] : []),
+                ...(use.hips ? [checkBodyChange('hips', hips, last?.hipsCm)] : []),
+              ].flatMap((c) => (c.ok ? [] : [c.messageAr]));
+              if (issues.length) {
+                setWarn(issues);
+                return;
+              }
+            }
             void saveMeasurement({ date: today, waistCm: waist, armCm: use.arm ? arm : undefined, hipsCm: use.hips ? hips : undefined }).then((rec) =>
               toast({ message: 'حفظنا القياس', actionLabel: 'تراجعي', onAction: () => void deleteMeasurement(rec.id) }),
             );
             onClose();
           }}
         >
-          احفظي
+          {warn.length ? 'احفظي مع ذلك' : 'احفظي'}
         </Button>
       }
     >
+      {warn.length > 0 && (
+        <div role="alert" className="mb-3 rounded-xl bg-warning-bg p-3 text-warning">
+          {warn.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
+        </div>
+      )}
       <div className="space-y-3">
         <Stepper label="الخصر (عند السرة)" unit="سم" value={waist} onChange={setWaist} step={0.5} min={40} max={200} size="md" />
         <CheckRow label="أضيفي محيط الذراع" checked={use.arm} onChange={(v) => setUse({ ...use, arm: v })} />
@@ -404,6 +425,8 @@ function InBodySheet({ open, onClose, last, today }: { open: boolean; onClose: (
   const [muscle, setMuscle] = useState(19);
   const [visceral, setVisceral] = useState(13);
   const [weight, setWeight] = useState(60);
+  const [warn, setWarn] = useState<string[]>([]);
+  useEffect(() => setWarn([]), [fat, muscle, visceral, weight]);
   useEffect(() => {
     if (!open) return;
     setChecks(INBODY_CONDITIONS.map(() => false));
@@ -423,13 +446,25 @@ function InBodySheet({ open, onClose, last, today }: { open: boolean; onClose: (
           size="lg"
           icon="check"
           onClick={() => {
+            if (warn.length === 0) {
+              const issues = [
+                checkBodyChange('fat', fat, last?.fatPct),
+                checkBodyChange('muscle', muscle, last?.muscleKg),
+                checkBodyChange('visceral', visceral, last?.visceral),
+                checkBodyChange('weight', weight, last?.weightKg),
+              ].flatMap((c) => (c.ok ? [] : [c.messageAr]));
+              if (issues.length) {
+                setWarn(issues);
+                return;
+              }
+            }
             void saveInBody({ date: today, fatPct: fat, muscleKg: muscle, visceral, weightKg: weight }).then((rec) =>
               toast({ message: 'حفظنا الفحص', actionLabel: 'تراجعي', onAction: () => void deleteInBody(rec.id) }),
             );
             onClose();
           }}
         >
-          احفظي
+          {warn.length ? 'احفظي مع ذلك' : 'احفظي'}
         </Button>
       }
     >
@@ -437,6 +472,13 @@ function InBodySheet({ open, onClose, last, today }: { open: boolean; onClose: (
         <p className="mb-3 rounded-lg bg-pink-100 p-3 font-semibold text-pink-ink">
           🌸 انتي في أيام الدورة — الأفضل تأجلين الفحص لين تخلص (من شروط الفحص)، عشان الأرقام تكون دقيقة.
         </p>
+      )}
+      {warn.length > 0 && (
+        <div role="alert" className="mb-3 rounded-xl bg-warning-bg p-3 text-warning">
+          {warn.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
+        </div>
       )}
       <p className="mb-1 font-semibold">قبل الفحص (عشان المقارنة تكون عادلة):</p>
       <div className="rounded-xl bg-surface shadow-soft">

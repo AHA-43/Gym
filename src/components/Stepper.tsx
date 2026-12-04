@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { vibrate } from '../hooks/feedback';
 import { Icon } from './Icon';
 import { cx } from './ui';
 
@@ -31,6 +32,7 @@ export function Stepper({
   max = 999,
   unit,
   size = 'lg',
+  quick,
 }: {
   label: string;
   value: number;
@@ -40,6 +42,8 @@ export function Stepper({
   max?: number;
   unit?: string;
   size?: 'lg' | 'md';
+  /** Quick-pick values: long-press the number, or tap ⋯, to show them as chips. */
+  quick?: readonly number[];
 }) {
   const id = useId();
   const [text, setText] = useState(fmt(value));
@@ -75,12 +79,40 @@ export function Stepper({
     else onChange(clamp(n));
   };
   const big = size === 'lg';
+  const [showQuick, setShowQuick] = useState(false);
+  const lp = useRef<number | undefined>(undefined);
+  const startPress = () => {
+    if (!quick?.length) return;
+    lp.current = window.setTimeout(() => {
+      lp.current = undefined;
+      inputRef.current?.blur();
+      setShowQuick(true);
+      vibrate(12);
+    }, 480);
+  };
+  const stopPress = () => {
+    if (lp.current !== undefined) window.clearTimeout(lp.current);
+    lp.current = undefined;
+  };
 
   return (
     <div className="flex flex-col items-stretch gap-1">
-      <label htmlFor={id} className="text-center text-caption font-semibold text-muted">
-        {label}
-      </label>
+      <div className="flex items-center justify-center gap-1">
+        <label htmlFor={id} className="text-center text-caption font-semibold text-muted">
+          {label}
+        </label>
+        {quick && quick.length > 0 && (
+          <button
+            type="button"
+            aria-label={`${label}: قيم سريعة`}
+            aria-expanded={showQuick}
+            onClick={() => setShowQuick((v) => !v)}
+            className="pressable inline-flex h-7 w-7 items-center justify-center rounded-full text-blue-ink"
+          >
+            <Icon name="more" size={18} />
+          </button>
+        )}
+      </div>
       <div className="flex items-center justify-between gap-2 rounded-xl bg-surface p-2 shadow-soft">
         <button
           type="button"
@@ -94,7 +126,13 @@ export function Stepper({
         >
           <Icon name="minus" size={28} />
         </button>
-        <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
+        <div
+          className="flex min-w-0 flex-1 items-baseline justify-center gap-1"
+          onPointerDown={startPress}
+          onPointerUp={stopPress}
+          onPointerLeave={stopPress}
+          onPointerCancel={stopPress}
+        >
           <input
             ref={inputRef}
             id={id}
@@ -137,6 +175,23 @@ export function Stepper({
           <Icon name="plus" size={28} />
         </button>
       </div>
+      {showQuick && quick && quick.length > 0 && (
+        <div role="group" aria-label={`${label}: قيم سريعة`} className="quick-row flex flex-wrap justify-center gap-2 pt-1">
+          {quick.map((q) => (
+            <button
+              key={q}
+              type="button"
+              onClick={() => {
+                onChange(clamp(q));
+                setShowQuick(false);
+              }}
+              className="pressable num min-h-tap min-w-tap rounded-full bg-blue-100 px-4 font-bold text-blue-ink"
+            >
+              {fmt(q)}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

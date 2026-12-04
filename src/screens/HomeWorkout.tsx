@@ -12,7 +12,7 @@ import { useToast } from '../components/Toast';
 import { Badge, Button, Card, IconButton, Num, ProgressDots, SwitchRow, T } from '../components/ui';
 import { DAYS } from '../data/days';
 import { HOME_EXERCISES, HOME_NOTES, HOME_WORKOUTS, type HomeExercise, type HomeWorkout as HomeWorkoutDef } from '../data/home';
-import { saveHomeSession } from '../db/repo';
+import { deleteHomeSession, saveHomeSession } from '../db/repo';
 import { db, uid, type HomeSession } from '../db/schema';
 import { playCheer, playFanfare, playTimerEnd, unlockAudio } from '../hooks/feedback';
 import { useNow, useProgram, useSettings, useToday } from '../hooks/useApp';
@@ -120,6 +120,16 @@ function HomeFlow({ today, week, sound, lowDay, history }: { today: string; week
     update(null);
     setSummary(rec);
     playFanfare(sound);
+    toast({
+      message: 'انحفظ تمرين البيت',
+      actionLabel: 'تراجعي',
+      onAction: () => {
+        void deleteHomeSession(rec.id).then(() => {
+          setSummary(null);
+          update(d);
+        });
+      },
+    });
   };
 
   if (summary) return <HomeSummary session={summary} onClose={() => nav('/')} />;

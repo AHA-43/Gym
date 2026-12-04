@@ -928,3 +928,47 @@ html.theme-fade *::after {
     box-shadow: 0 6px 16px rgb(var(--c-pink-400) / 0.35);
   }
 }
+
+/* Coach-mark card: rises in, folds away when dismissed */
+.hint-card {
+  animation: rise var(--dur-large) var(--ease-out-expo) both;
+  transition:
+    opacity var(--dur-small),
+    transform var(--dur-small) var(--ease-in);
+}
+.hint-card.is-leaving {
+  opacity: 0;
+  transform: scale(0.96) translateY(-4px);
+}
+
+/* Quick-pick chips under a stepper */
+.quick-row {
+  animation: rise var(--dur-medium) var(--ease-out-expo) both;
+}
+
+/* Peak moment: a ring of light behind the badge */
+.peak-burst {
+  position: relative;
+}
+.peak-burst::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(var(--c-pink-400) / 0.4), transparent 68%);
+  animation: peak-pulse 1100ms var(--ease-out-expo) both;
+  z-index: -1;
+}
+@keyframes peak-pulse {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}

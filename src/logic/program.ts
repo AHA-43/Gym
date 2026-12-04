@@ -1,7 +1,7 @@
 import { DAYS, SATURDAY_ARMS, SATURDAY_ARMS_FROM_WEEK, dayIdForWeekday } from '../data/days';
 import { LIGHT_WEEK, PHASES, PROGRAM_WEEKS, type Phase } from '../data/program';
 import type { DayId, RepRange, TemplateExercise } from '../data/types';
-import { daysBetween, weekdayOf, type ISODate } from './dates';
+import { addDays, daysBetween, weekdayOf, type ISODate } from './dates';
 
 export type ProgramStatus =
   | { kind: 'not-started'; daysUntil: number }
@@ -211,4 +211,14 @@ export function warmupSets(workingKg: number): { weight: number; reps: number }[
     { weight: r(workingKg / 2), reps: 10 },
     { weight: r(workingKg * 0.75), reps: 5 },
   ];
+}
+
+/** Next calendar day (after `from`) that has a planned session — for the «الجاية» line. */
+export function nextTrainingDay(from: ISODate): { date: ISODate; dayId: DayId } | null {
+  for (let i = 1; i <= 7; i++) {
+    const d = addDays(from, i);
+    const id = dayIdForDate(d);
+    if (id) return { date: d, dayId: id };
+  }
+  return null;
 }

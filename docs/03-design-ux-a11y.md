@@ -130,3 +130,14 @@ One token set drives every animation (`--dur-instant/small/medium/large` = 120/2
 | Ripple | primary/accent buttons | decorative span, removed on `animationend` |
 | Theme cross-fade | settings → theme | colours transition once for 420 ms, then the helper class is removed |
 | Focus/hover polish | inputs, buttons | border/shadow glide instead of snapping; hover lift on pointer devices only |
+
+## v9 — Interaction-design principles applied
+
+| Principle | What was added | Notes |
+|---|---|---|
+| Error prevention + user control (Nielsen) | `logic/plausibility.ts`: ×10/÷10 typo detection with a one-tap fix («تقصدين 20؟»), big-jump confirm, absurd reps, and a "double-check" for unusual changes in waist/arm/hips/InBody; undo for deleting the last logged set and for finishing a home workout (existing undo kept elsewhere) | A number is never blocked, only questioned |
+| Direct manipulation + Fitts | `SwipeAction`: drag the weight/reps card left to log the set; drag the last logged set left to delete it (reveal layer, rubber-band, haptic tick at threshold). Long-press a number, or tap ⋯, for quick-pick chips (`logic/quick.ts`) | A plain button always exists for the same action (gestures are never the only way) |
+| Peak–end rule | Mid-workout halfway moment, confetti + glow on a new record, «لحظة اليوم» card in the summary, and a calm closing line with the next session («الجاية: …») | `logic/peak.ts` |
+| Goal-gradient | Today shows the nearest locked achievement with a filling bar; the workout header says «باقي N تمارين» | `logic/gradient.ts` |
+| Just-in-time learning | `Hint` coach-marks appear once where a feature lives (gestures, undo) and remember dismissal in settings (`hintsSeen`); `?hints=0` mutes them for QA | The first-run tour is unchanged |
+| Implementation intentions (Gollwitzer) | `PlanCard` on Today: «لو [موقف] أسوي [فعل] الساعة [وقت]», editable, with a one-tap reminder at that hour. Stored locally only (`settings.plan`) | The cue is not sent to the server |

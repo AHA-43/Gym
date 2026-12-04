@@ -16,6 +16,8 @@ import { DAYS } from '../data/days';
 import { getExercise } from '../data/exercises';
 import { db } from '../db/schema';
 import { fmtKg } from '../logic/progression';
+import { pickPeak } from '../logic/peak';
+import { nextTrainingDay } from '../logic/program';
 import { firstIncompleteBlock } from '../logic/sessionModel';
 
 export default function Summary() {
@@ -90,6 +92,8 @@ function SummaryView({
   const end = s.finishedAt ?? Date.now();
   const minutes = Math.max(1, Math.round((end - s.startedAt) / 60000));
   const prs = sets.filter((x) => x.isPR);
+  const peak = pickPeak(sets);
+  const next = nextTrainingDay(s.date);
   const pending = s.status === 'active' ? firstIncompleteBlock(s, sets, s.blockIndex) : -1;
   const pendingCardio = pending >= 0 && s.blocks[pending]?.type === 'cardio';
   const post = DAYS[s.dayId].postCardio;
@@ -113,6 +117,19 @@ function SummaryView({
         <Stat value={String(minutes)} label="دقيقة" duo="timer" tone="blue" />
         <Stat value={String(prs.length)} label="رقم جديد" duo="trophy" tone="sun" />
       </div>
+      {peak && (
+        <Card className="mt-4 text-center" aria-label="لحظة اليوم">
+          <p className="text-caption font-semibold text-muted">لحظة اليوم</p>
+          <p className="peak-burst mx-auto mt-1 inline-flex items-center gap-2 text-heading">
+            <DuoIcon name={peak.kind === 'pr' ? 'trophy' : 'muscle'} tone={peak.kind === 'pr' ? 'sun' : 'pink'} size={30} className="text-navy" />
+            {getExercise(peak.exerciseId).nameAr}
+          </p>
+          <p className="mt-1">
+            <KgReps className="text-title font-bold" kg={fmtKg(peak.weight)} reps={peak.reps} />
+          </p>
+          <p className="text-pink-ink">{peak.kind === 'pr' ? 'أعلى رقم لك هالمرة — قوتك تزيد!' : 'أثقل جولة لك اليوم — شغل نظيف.'}</p>
+        </Card>
+      )}
       {volume > 0 && (
         <Card className="hero-glow mt-4 text-center">
           <p className="text-caption font-semibold text-muted">مجموع اللي رفعتيه اليوم</p>
@@ -180,7 +197,12 @@ function SummaryView({
       )}
 
       <div className="flex-1" />
-      <div className="safe-bottom mt-6 space-y-2">
+      {s.status === 'done' && next && (
+        <p className="mt-6 text-center text-muted">
+          الجاية: <span className="font-semibold text-navy">{DAYS[next.dayId].weekdayAr} — {DAYS[next.dayId].nameAr}</span>. ارتاحي وكلي بروتين 💗
+        </p>
+      )}
+      <div className="safe-bottom mt-3 space-y-2">
         {pendingCardio ? (
           <>
             <Button size="lg" block iconEnd="next" onClick={() => nav('/cardio')}>

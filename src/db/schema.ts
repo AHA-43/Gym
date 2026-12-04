@@ -1,3 +1,4 @@
+import type { IfThenPlan } from '../logic/plan';
 import Dexie, { type Table } from 'dexie';
 import type { DayId, RepRange } from '../data/types';
 import type { EffortHint } from '../logic/program';
@@ -30,6 +31,10 @@ export interface Settings {
   theme?: 'auto' | 'light' | 'dark';
   /** Vacation mode: program clock and reminders are paused. */
   pause?: Pause;
+  /** Coach-marks already dismissed (just-in-time hints). */
+  hintsSeen?: string[];
+  /** «لو… أسوي…» implementation intention. */
+  plan?: IfThenPlan;
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {

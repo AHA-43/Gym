@@ -5,7 +5,7 @@ import { expect, type Page } from '@playwright/test';
  * (default: the start day, program week 1). Onboarding is skipped after the date step.
  */
 export async function setup(page: Page, date = '2026-11-29', startDate = '2026-11-29') {
-  await page.goto(`/?date=${date}`);
+  await page.goto(`/?date=${date}&hints=0`);
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByLabel('تاريخ البداية').fill(startDate);
   await page.getByRole('button', { name: 'تخطي' }).click();

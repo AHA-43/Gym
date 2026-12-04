@@ -9,6 +9,7 @@ import './styles/index.css';
 try {
   const q = new URLSearchParams(window.location.search).get('date');
   if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) sessionStorage.setItem('khotati-date', q);
+  if (new URLSearchParams(window.location.search).get('hints') === '0') sessionStorage.setItem('khotati-nohints', '1');
 } catch {
   /* storage blocked */
 }

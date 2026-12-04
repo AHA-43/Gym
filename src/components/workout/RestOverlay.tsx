@@ -4,6 +4,7 @@ import { useNow } from '../../hooks/useApp';
 import type { Effort } from '../../logic/progression';
 import { colors } from '../../styles/tokens';
 import { Icon } from '../Icon';
+import { Confetti } from '../motivation';
 import { Ring } from '../Ring';
 import { Badge, Button, Chip, Num, T } from '../ui';
 
@@ -86,9 +87,14 @@ export function RestOverlay({
           {cheer && !finished && <p className="mt-0.5 text-muted">{cheer}</p>}
         </div>
         {isPR && (
-          <Badge tone="pink" icon="trophy" className="anim-pop px-4 py-1 text-body">
-            رقم جديد لك! أحسنتي
-          </Badge>
+          <>
+            <Confetti pieces={26} />
+            <span className="peak-burst">
+              <Badge tone="pink" icon="trophy" className="anim-pop px-4 py-1 text-body">
+                رقم جديد لك! أحسنتي
+              </Badge>
+            </span>
+          </>
         )}
         <Ring
           timer

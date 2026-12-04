@@ -6,11 +6,18 @@ import { Caution, HowTo, SetupGuideView, VideoLink } from '../components/HowTo';
 import { Icon, type IconName } from '../components/Icon';
 import { Illustration } from '../components/Illustration';
 import { Stepper } from '../components/Stepper';
+import { Hint } from '../components/Hint';
+import { SwipeAction } from '../components/SwipeAction';
+import { DuoIcon } from '../components/DuoIcon';
+import { db } from '../db/schema';
+import { checkReps, checkWeight } from '../logic/plausibility';
+import { quickReps, quickWeights } from '../logic/quick';
+import { halfwayReached } from '../logic/peak';
 import { useToast } from '../components/Toast';
 import { Badge, Button, Disclosure, EmptyState, IconButton, KgReps, Num, ProgressDots, Skeleton, T, cx } from '../components/ui';
 import { MachineSettingsSheet } from '../components/workout/MachineSettingsSheet';
 import { RestOverlay } from '../components/workout/RestOverlay';
-import { BusySheet, ConfirmJumpSheet, MoreSheet, OrderSheet, PainSheet } from '../components/workout/Sheets';
+import { BusySheet, ConfirmJumpSheet, MoreSheet, OrderSheet, PainSheet, type InputIssue } from '../components/workout/Sheets';
 import { getExercise, videoUrl } from '../data/exercises';
 import { embedUrl, youtubeId } from '../lib/youtube';
 import { WARMUP } from '../data/program';
@@ -36,7 +43,7 @@ import { playCheer, playPR, unlockAudio } from '../hooks/feedback';
 import { useSettings, useWakeLock } from '../hooks/useApp';
 import { HONESTY_INTRO, evaluateHonesty } from '../logic/honesty';
 import { EFFORT_HINT_AR, restSeconds, warmupSets } from '../logic/program';
-import { fmtKg, isBigJump } from '../logic/progression';
+import { fmtKg } from '../logic/progression';
 import { REST_LINES, SET_CHEERS, pick } from '../logic/achievements';
 import {
   firstIncompleteBlock,
@@ -111,6 +118,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const setIndex = done.length;
   const complete = slotComplete(slot, done.length);
   const [sheet, setSheet] = useState<SheetName>('none');
+  const [issue, setIssue] = useState<InputIssue | null>(null);
   const [honestyMsg, setHonestyMsg] = useState<string | undefined>();
   const [lastPR, setLastPR] = useState(false);
   const busyRef = useRef(false);
@@ -126,8 +134,10 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   }, [ex.id, session.id, slot.reps[0], slot.reps[1]]);
 
   // ── Form state, pre-filled (recognition over recall) ──
-  const [weight, setWeight] = useState(0);
-  const [reps, setReps] = useState(10);
+  const [weightIn, setWeight] = useState(0);
+  const [repsIn, setReps] = useState(10);
+  const weight = weightIn;
+  const reps = repsIn;
   const initKey = useRef('');
   const formKey = `${bi}-${si}-${ex.id}-${setIndex}`;
   useEffect(() => {
@@ -160,16 +170,24 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const goCursor = (c: number) => void save({ ...session, cursor: c });
 
   // ── Primary action: log the set (1 tap) ──
-  const doLog = async (confirmed = false) => {
+  const doLog = async (confirmed = false, o?: { weight?: number; reps?: number }) => {
+    const weight = o?.weight ?? weightIn;
+    const reps = o?.reps ?? repsIn;
     if (busyRef.current) return;
     if (reps <= 0) {
       toast({ message: 'اكتبي عدد التكرارات', icon: 'info' });
       return;
     }
     const prevW = done.at(-1)?.weight ?? data?.last?.weight;
-    if (!confirmed && isBigJump(weight, prevW)) {
-      setSheet('confirm');
-      return;
+    if (!confirmed) {
+      const w = checkWeight(weight, prevW);
+      const r = checkReps(reps, slot.reps[1]);
+      const found = !w.ok ? ({ field: 'weight', messageAr: w.messageAr, suggested: w.suggested } as InputIssue) : !r.ok ? ({ field: 'reps', messageAr: r.messageAr, suggested: r.suggested } as InputIssue) : null;
+      if (found) {
+        setIssue(found);
+        setSheet('confirm');
+        return;
+      }
     }
     busyRef.current = true;
     unlockAudio();
@@ -221,13 +239,27 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     s2 = { ...s2, cursor: nextC, restEndsAt: Date.now() + rest * 1000, restTotal: rest };
     await save(s2);
     busyRef.current = false;
+    const planned = session.blocks.reduce((a, b) => a + (b.type === 'lift' ? b.slots.reduce((x, sl) => x + (sl.skipped ? 0 : sl.sets), 0) : 0), 0);
+    const half = halfwayReached(sets.length, sets.length + 1, planned);
     toast({
-      message: log.isPR ? 'رقم جديد! انحفظت الجولة 🏆' : `${pick(SET_CHEERS, sets.length)} انحفظت الجولة`,
+      message: log.isPR ? 'رقم جديد! انحفظت الجولة 🏆' : half ? 'نص التمرين خلص! 💪 انحفظت الجولة' : `${pick(SET_CHEERS, sets.length)} انحفظت الجولة`,
       icon: log.isPR ? 'trophy' : 'check',
       actionLabel: 'تراجعي',
       onAction: () => {
         void deleteSet(log.id).then(() => save({ ...before, restEndsAt: undefined }));
       },
+    });
+  };
+
+  // Forgiving: take back the last logged set (swipe or trash), with undo.
+  const removeLastSet = async (d: SetLog) => {
+    await deleteSet(d.id);
+    await save({ ...session, restEndsAt: undefined });
+    toast({
+      message: 'حذفنا الجولة',
+      icon: 'trash',
+      actionLabel: 'تراجعي',
+      onAction: () => void db.sets.put(d),
     });
   };
 
@@ -348,6 +380,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     !firstTime &&
     (['increase', 'back', 'deload', 'honesty-up', 'reps-first', 'hold-effort', 'hold-light'].includes(sug.kind) || !!sug.plateauNote);
   const position = `${BLOCK_LABEL[block.label]} ${cursor + 1} من ${block.order.length}`;
+  const leftExercises = block.order.filter((oi) => oi !== si && !slotComplete(block.slots[oi]!, workSetsFor(sets, bi, oi).length) && !block.slots[oi]!.skipped).length;
 
   return (
     <div className="min-h-dvh bg-bg">
@@ -365,6 +398,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
           <div className="flex min-w-0 flex-1 flex-col items-center">
             <p className="font-semibold" aria-live="polite">
               {position}
+              {leftExercises > 0 && <span className="font-normal text-muted"> · {leftExercises === 1 ? 'باقي تمرين وحد' : leftExercises === 2 ? 'باقي تمرينين' : `باقي ${leftExercises} تمارين`}</span>}
             </p>
             <ProgressDots
               total={slot.sets}
@@ -520,22 +554,75 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             </p>
           </div>
         ) : (
-          <div className="mt-4 space-y-3">
-            <Stepper label="الوزن" unit="كجم" value={weight} onChange={setWeight} step={weightStep} min={0} max={400} />
-            <Stepper label={ex.repsNote ? `التكرارات (${ex.repsNote})` : 'التكرارات'} value={reps} onChange={setReps} step={1} min={0} max={60} />
-          </div>
+          <>
+            {!firstTime && (
+              <Hint id="workout-gestures" icon="target" title="طرق أسرع للتسجيل" className="mt-3">
+                اسحبي الأرقام لليسار لتسجيل الجولة (أو اضغطي «تم»). واضغطي مطوّلًا على الرقم لقيم سريعة.
+              </Hint>
+            )}
+            <SwipeAction
+              className="mt-4"
+              label="سجّلي"
+              icon={<DuoIcon name="checklist" tone="mint" size={26} className="text-navy" />}
+              onCommit={() => void doLog()}
+            >
+              <div className="space-y-3 py-0.5">
+                <Stepper
+                  label="الوزن"
+                  unit="كجم"
+                  value={weight}
+                  onChange={setWeight}
+                  step={weightStep}
+                  min={0}
+                  max={400}
+                  quick={quickWeights(weight, done.at(-1)?.weight ?? data?.last?.weight, weightStep)}
+                />
+                <Stepper
+                  label={ex.repsNote ? `التكرارات (${ex.repsNote})` : 'التكرارات'}
+                  value={reps}
+                  onChange={setReps}
+                  step={1}
+                  min={0}
+                  max={60}
+                  quick={quickReps(reps, slot.reps)}
+                />
+              </div>
+            </SwipeAction>
+          </>
         )}
 
         {done.length > 0 && (
-          <ol className="mt-3 flex flex-wrap gap-2" aria-label="جولاتك اليوم">
-            {done.map((d, i) => (
-              <li key={d.id} className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1 text-caption font-semibold shadow-soft">
-                <Icon name="check" size={14} className="text-success" />
-                جولة {i + 1}: <Num>{fmtKg(d.weight)} × {d.reps}</Num>
-                {d.isPR && <Icon name="trophy" size={14} className="text-pink-ink" aria-label="رقم جديد" />}
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="mt-3 space-y-2" aria-label="جولاتك اليوم">
+              {done.map((d, i) => {
+                const last = i === done.length - 1;
+                const row = (
+                  <div className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-caption font-semibold shadow-soft">
+                    <Icon name="check" size={16} className="text-success" />
+                    <span className="flex-1">
+                      جولة {i + 1}: <Num>{fmtKg(d.weight)} × {d.reps}</Num>
+                    </span>
+                    {d.isPR && <Icon name="trophy" size={16} className="text-pink-ink" aria-label="رقم جديد" />}
+                    {last && <IconButton icon="trash" label={`احذفي جولة ${i + 1}`} onClick={() => void removeLastSet(d)} />}
+                  </div>
+                );
+                return (
+                  <li key={d.id}>
+                    {last ? (
+                      <SwipeAction label="احذفي" tone="pink" icon={<Icon name="trash" size={24} />} onCommit={() => void removeLastSet(d)}>
+                        {row}
+                      </SwipeAction>
+                    ) : (
+                      row
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+            <Hint id="workout-undo-set" icon="sparkle" className="mt-2">
+              غلطتي في جولة؟ اسحبي آخر جولة لليسار أو اضغطي سلة المهملات، وتقدرين تتراجعين.
+            </Hint>
+          </>
         )}
 
         <div className="mt-4">
@@ -553,7 +640,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             <Caution ex={ex} />
           </div>
         )}
-        <p className="mt-4 text-center text-caption text-muted">اسحبي يمين أو يسار للتمرين الثاني</p>
+        <p className="mt-4 text-center text-caption text-muted">اسحبي الصفحة يمين أو يسار للتمرين الثاني</p>
       </main>
 
       {/* Thumb zone: secondary row + one primary action */}
@@ -713,11 +800,16 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
       <ConfirmJumpSheet
         open={sheet === 'confirm'}
         onClose={() => setSheet('none')}
-        weight={weight}
-        prev={done.at(-1)?.weight ?? data?.last?.weight ?? 0}
-        onConfirm={() => {
+        issue={issue}
+        onKeep={() => {
           setSheet('none');
           void doLog(true);
+        }}
+        onFix={(v) => {
+          setSheet('none');
+          if (issue?.field === 'reps') setReps(v);
+          else setWeight(v);
+          void doLog(true, issue?.field === 'reps' ? { reps: v } : { weight: v });
         }}
       />
     </div>

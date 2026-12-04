@@ -176,3 +176,12 @@ describe('cardio, steps, rest, warm-up', () => {
     expect(warmupSets(2.5)).toEqual([]);
   });
 });
+
+import { nextTrainingDay } from './program';
+describe('nextTrainingDay', () => {
+  it('finds the next planned day within a week', () => {
+    const n = nextTrainingDay('2026-11-29');
+    expect(n).not.toBeNull();
+    expect(n!.date > '2026-11-29').toBe(true);
+  });
+});
