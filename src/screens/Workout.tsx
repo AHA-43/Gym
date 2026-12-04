@@ -385,7 +385,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   return (
     <div className="min-h-dvh bg-bg">
       {/* Header: status (exercise n/5 + set dots) */}
-      <header className="safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
+      <header className="scroll-shadow safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-xl items-center gap-2 px-2 py-1">
           <IconButton
             icon="close"

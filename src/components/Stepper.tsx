@@ -107,7 +107,7 @@ export function Stepper({
             aria-label={`${label}: قيم سريعة`}
             aria-expanded={showQuick}
             onClick={() => setShowQuick((v) => !v)}
-            className="pressable inline-flex h-7 w-7 items-center justify-center rounded-full text-blue-ink"
+            className="pressable -my-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-blue-ink"
           >
             <Icon name="more" size={18} />
           </button>

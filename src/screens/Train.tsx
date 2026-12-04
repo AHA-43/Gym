@@ -58,7 +58,7 @@ function TrainView({
         </Card>
       )}
       <p className="mb-3 text-muted">{WEEKLY_SCHEDULE_INTRO}</p>
-      <div className="space-y-3">
+      <div className="stagger-list space-y-3">
         {ordered.map((id) => (
           <Disclosure key={id} title={`${DAYS[id].weekdayAr} — ${DAYS[id].nameAr}${id === todayId ? ' (اليوم)' : ''}`} defaultOpen={id === todayId}>
             <DayHeader dayId={id} />

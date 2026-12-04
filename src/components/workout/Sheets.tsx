@@ -3,6 +3,7 @@ import { STOP_SIGNS } from '../../data/guide';
 import type { SetLog } from '../../db/schema';
 import { type LiftBlock, slotComplete, workSetsFor } from '../../logic/sessionModel';
 import { getExercise } from '../../data/exercises';
+import { useFlip } from '../../hooks/useFlip';
 import { BottomSheet } from '../BottomSheet';
 import { Icon } from '../Icon';
 import { Illustration } from '../Illustration';
@@ -157,16 +158,17 @@ export function OrderSheet({
   onJump: (c: number) => void;
   onMove: (c: number, d: -1 | 1) => void;
 }) {
+  const listRef = useFlip<HTMLOListElement>([block.order.join(','), open]);
   return (
     <BottomSheet open={open} onClose={onClose} title="ترتيب التمارين">
-      <ol className="space-y-2">
+      <ol ref={listRef} className="space-y-2">
         {block.order.map((si, c) => {
           const slot = block.slots[si]!;
           const ex = getExercise(slot.useAlt ? (getExercise(slot.exerciseId).alternativeId ?? slot.exerciseId) : slot.exerciseId);
           const n = workSetsFor(sets, blockIndex, si).length;
           const done = slotComplete(slot, n);
           return (
-            <li key={si} className={cx('flex items-center gap-2 rounded-xl bg-surface p-2 shadow-soft', c === cursor && 'ring-2 ring-pink-ink')}>
+            <li key={si} data-flip={si} className={cx('flex items-center gap-2 rounded-xl bg-surface p-2 shadow-soft', c === cursor && 'ring-2 ring-pink-ink')}>
               <button
                 type="button"
                 onClick={() => onJump(c)}

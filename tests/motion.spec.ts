@@ -61,3 +61,29 @@ test.describe('with motion enabled', () => {
     expect(hidden).toBe(0);
   });
 });
+
+test.describe('more frontend animation', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('toast can be swiped away; reordering exercises keeps the list consistent (FLIP)', async ({ page }) => {
+    await setup(page);
+    await page.getByRole('button', { name: 'ابدئي التمرين' }).click();
+    await page.getByRole('button', { name: 'خلصت الجولة الخفيفة' }).click();
+    await page.getByRole('button', { name: 'ترتيب التمارين' }).click();
+    const first = page.getByRole('dialog').getByRole('listitem').first();
+    const name = (await first.locator('.truncate').textContent())!;
+    await page.getByRole('button', { name: new RegExp(`أخّري ${name}`) }).click();
+    await page.waitForTimeout(450);
+    await expect(page.getByRole('dialog').getByRole('listitem').nth(1).locator('.truncate')).toHaveText(name);
+    await page.getByRole('button', { name: 'إغلاق' }).click();
+    await page.getByRole('button', { name: /^تم/ }).click();
+    const toast = page.getByRole('status');
+    await expect(toast).toBeVisible();
+    const b = (await toast.boundingBox())!;
+    await page.mouse.move(b.x + 40, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 220, b.y + b.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await expect(toast).toHaveCount(0);
+  });
+});

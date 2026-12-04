@@ -273,7 +273,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl bg-surface p-6 text-center shadow-soft">
-      <span className="gradient-tile inline-flex h-14 w-14 items-center justify-center rounded-full text-blue-ink">
+      <span className="gradient-tile float-idle inline-flex h-14 w-14 items-center justify-center rounded-full text-blue-ink">
         <Icon name={icon} size={28} />
       </span>
       <h3 className="text-heading">{title}</h3>

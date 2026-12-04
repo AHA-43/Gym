@@ -141,3 +141,12 @@ One token set drives every animation (`--dur-instant/small/medium/large` = 120/2
 | Goal-gradient | Today shows the nearest locked achievement with a filling bar; the workout header says «باقي N تمارين» | `logic/gradient.ts` |
 | Just-in-time learning | `Hint` coach-marks appear once where a feature lives (gestures, undo) and remember dismissal in settings (`hintsSeen`); `?hints=0` mutes them for QA | The first-run tour is unchanged |
 | Implementation intentions (Gollwitzer) | `PlanCard` on Today: «لو [موقف] أسوي [فعل] الساعة [وقت]», editable, with a one-tap reminder at that hour. Stored locally only (`settings.plan`) | The cue is not sent to the server |
+
+## v10 — More frontend animation
+
+- **FLIP reorder** (`useFlip`): in «ترتيب التمارين» rows glide to their new position instead of jumping.
+- **Toast**: animated exit, swipe sideways to dismiss (uses the `translate` property so it does not fight the entrance keyframes).
+- **Staggered lists** (`.stagger-list`): library, progress, and weekly-schedule rows rise in one after another.
+- **Scroll-driven header shadow** (`.scroll-shadow`, `animation-timeline: scroll()`): the sticky workout header gains depth as you scroll; ignored where unsupported.
+- **Idle float** on empty-state icons.
+- Quick-pick toggle enlarged to a 44 px target. All of it respects `prefers-reduced-motion`.

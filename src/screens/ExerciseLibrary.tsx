@@ -34,7 +34,7 @@ export default function ExerciseLibrary() {
           <SectionTitle>
             {DAYS[d].weekdayAr} — {DAYS[d].nameAr}
           </SectionTitle>
-          <ul className="space-y-2">
+          <ul className="stagger-list space-y-2">
             {DAYS[d].exercises.map((t) => (
               <Row key={t.exerciseId} ex={getExercise(t.exerciseId)} />
             ))}
@@ -42,7 +42,7 @@ export default function ExerciseLibrary() {
         </section>
       ))}
       <SectionTitle>البدائل (لو الجهاز مشغول)</SectionTitle>
-      <ul className="space-y-2">
+      <ul className="stagger-list space-y-2">
         {EXERCISES.filter((e) => e.kind === 'alternative').map((e) => (
           <Row key={e.id} ex={e} />
         ))}

@@ -111,7 +111,7 @@ function Strength() {
         </Card>
       )}
       <SectionTitle duo="dumbbell">كل جهاز</SectionTitle>
-      <ul className="space-y-2">
+      <ul className="stagger-list space-y-2">
         {ids.map((id) => {
           const ex = getExercise(id);
           const series = bestByDate(data.filter((d) => d.exerciseId === id));
@@ -250,7 +250,7 @@ function Body() {
       </SectionTitle>
       <p className="mb-2 text-muted">في أسبوع 1 و6 و12. الأهم نسبة الدهون والعضل، مو الوزن.</p>
       <InBodyTrend scans={scans} />
-      <ul className="space-y-2">
+      <ul className="stagger-list space-y-2">
         {[...scans].reverse().map((s) => (
           <ScanCard key={s.id} s={s} onDelete={() => {
             void deleteInBody(s.id);
