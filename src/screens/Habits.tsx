@@ -121,7 +121,7 @@ export default function Habits() {
       </div>
 
       <SectionTitle duo="calendar" tone="blue">هالأسبوع</SectionTitle>
-      <div className="overflow-x-auto rounded-xl bg-surface p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">
+      <div className="snap-x-row overflow-x-auto rounded-xl bg-surface p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">
         <table className="w-full border-separate border-spacing-y-1 text-center">
           <caption className="sr-only">عاداتك هالأسبوع</caption>
           <thead>

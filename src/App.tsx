@@ -5,6 +5,7 @@ import { Tour } from './components/Tour';
 import { updateSettings } from './db/repo';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { navDirection } from './logic/motion';
+import { Ambient } from './components/Ambient';
 import { TabBar } from './components/TabBar';
 import { Skeleton } from './components/ui';
 import { useSettings } from './hooks/useApp';
@@ -132,6 +133,7 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      {!hideTabs && <Ambient />}
       {!hideTabs && <TabBar />}
       {showWelcome && <WelcomeSplash settings={settings} onClose={closeWelcome} />}
       {showTour && <Tour name={settings.name?.trim() || 'اسما'} onDone={() => void updateSettings({ tourSeen: true })} />}

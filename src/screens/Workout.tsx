@@ -119,6 +119,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const complete = slotComplete(slot, done.length);
   const [sheet, setSheet] = useState<SheetName>('none');
   const [issue, setIssue] = useState<InputIssue | null>(null);
+  const [repsErr, setRepsErr] = useState('');
   const [honestyMsg, setHonestyMsg] = useState<string | undefined>();
   const [lastPR, setLastPR] = useState(false);
   const busyRef = useRef(false);
@@ -175,6 +176,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     const reps = o?.reps ?? repsIn;
     if (busyRef.current) return;
     if (reps <= 0) {
+      setRepsErr('اكتبي عدد التكرارات');
       toast({ message: 'اكتبي عدد التكرارات', icon: 'info' });
       return;
     }
@@ -438,7 +440,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             aria-label={`كبّري رسمة ${ex.nameAr} وشوفي ضبط الجهاز`}
             className="pressable relative w-[38%] max-w-[144px] shrink-0 rounded-lg"
           >
-            <Illustration name={ex.illustration} className="h-auto w-full rounded-lg" animate={firstTime} />
+            <Illustration name={ex.illustration} className="wipe-in h-auto w-full rounded-lg" animate={firstTime} />
             <span className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-blue-ink shadow-soft" aria-hidden="true">
               <Icon name="plus" size={14} />
             </span>
@@ -580,7 +582,11 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
                 <Stepper
                   label={ex.repsNote ? `التكرارات (${ex.repsNote})` : 'التكرارات'}
                   value={reps}
-                  onChange={setReps}
+                  invalid={repsErr && reps <= 0 ? repsErr : undefined}
+                  onChange={(v) => {
+                    setRepsErr('');
+                    setReps(v);
+                  }}
                   step={1}
                   min={0}
                   max={60}
@@ -640,7 +646,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             <Caution ex={ex} />
           </div>
         )}
-        <p className="mt-4 text-center text-caption text-muted">اسحبي الصفحة يمين أو يسار للتمرين الثاني</p>
+        <p className="mt-4 text-center text-caption text-muted">اسحبي الصفحة يمين أو يسار للتمرين الثاني <span className="nudge-x" aria-hidden="true">↔</span></p>
       </main>
 
       {/* Thumb zone: secondary row + one primary action */}

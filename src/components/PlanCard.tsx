@@ -18,6 +18,7 @@ export function PlanCard({ settings }: { settings: Settings }) {
   const toast = useToast();
   const plan = settings.plan;
   const [editing, setEditing] = useState(false);
+  const [remindState, setRemindState] = useState<'idle' | 'loading' | 'done'>('idle');
   const [draft, setDraft] = useState<IfThenPlan>(plan ?? defaultPlan());
 
   const save = async () => {
@@ -28,7 +29,9 @@ export function PlanCard({ settings }: { settings: Settings }) {
 
   const remind = async () => {
     if (!plan) return;
+    setRemindState('loading');
     const res = await enableReminders({ hour: plan.hour, days: 'training', name: settings.name?.trim() || 'اسما' });
+    setRemindState(res === 'ok' ? 'done' : 'idle');
     if (res === 'ok') {
       await updateSettings({ reminder: { enabled: true, hour: plan.hour, days: 'training' } });
       toast({ message: `بنذكرك الساعة ${hourLabel(plan.hour)} في أيام التمرين 🔔`, icon: 'check' });
@@ -51,7 +54,7 @@ export function PlanCard({ settings }: { settings: Settings }) {
           </button>
         </div>
         {!settings.reminder?.enabled && (
-          <Button variant="secondary" block className="mt-3" icon="clock" onClick={() => void remind()}>
+          <Button variant="secondary" block className="mt-3" icon="clock" loading={remindState === 'loading'} success={remindState === 'done'} onClick={() => void remind()}>
             ذكّريني الساعة {hourAr(plan.hour)}
           </Button>
         )}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
+import { ScrollAids } from './ScrollAids';
 import { cx } from './ui';
 
 const TABS: readonly { to: string; label: string; icon: IconName; end?: boolean }[] = [
@@ -62,6 +63,7 @@ export function Screen({ children, title, className }: { children?: React.ReactN
     <main id="main" className={cx('anim-screen safe-top mx-auto w-full max-w-xl px-4 pb-32', className)}>
       {title && <h1 className="mb-4 mt-4 text-title">{title}</h1>}
       {children}
+      <ScrollAids />
     </main>
   );
 }

@@ -7,7 +7,8 @@ import { buildCompareImage, saveImageToPhone } from '../lib/share';
 import { daysBetween, formatDayMonthAr } from '../logic/dates';
 import { Icon } from './Icon';
 import { useToast } from './Toast';
-import { Button, Card, Num } from './ui';
+import { BeforeAfter } from './BeforeAfter';
+import { Button, Card, Num, SegmentedControl } from './ui';
 
 function usePhotoUrl(p: ProgressPhoto | undefined): string | undefined {
   const url = useMemo(() => (p ? URL.createObjectURL(p.blob) : undefined), [p]);
@@ -19,9 +20,17 @@ function usePhotoUrl(p: ProgressPhoto | undefined): string | undefined {
 
 function Thumb({ p, onDelete, onSave, label }: { p: ProgressPhoto; onDelete?: () => void; onSave?: () => void; label?: string }) {
   const url = usePhotoUrl(p);
+  const [loaded, setLoaded] = useState(false);
   return (
     <figure className="relative m-0">
-      {url && <img src={url} alt={`صورة ${formatDayMonthAr(p.date)}`} className="aspect-[3/4] w-full rounded-xl object-cover shadow-soft" />}
+      {url && (
+        <img
+          src={url}
+          alt={`صورة ${formatDayMonthAr(p.date)}`}
+          onLoad={() => setLoaded(true)}
+          className={`blur-up aspect-[3/4] w-full rounded-xl object-cover shadow-soft${loaded ? ' is-loaded' : ''}`}
+        />
+      )}
       <figcaption className="mt-1 text-center text-caption font-semibold">{label ?? formatDayMonthAr(p.date)}</figcaption>
       {onSave && (
         <button
@@ -44,6 +53,35 @@ function Thumb({ p, onDelete, onSave, label }: { p: ProgressPhoto; onDelete?: ()
         </button>
       )}
     </figure>
+  );
+}
+
+function CompareView({ first, last }: { first: ProgressPhoto; last: ProgressPhoto }) {
+  const [mode, setMode] = useState<'side' | 'slider'>('slider');
+  const a = usePhotoUrl(first);
+  const b = usePhotoUrl(last);
+  return (
+    <div>
+      <div className="mb-2">
+        <SegmentedControl
+          label="طريقة المقارنة"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'slider', label: 'سلايدر' },
+            { value: 'side', label: 'جنب بعض' },
+          ]}
+        />
+      </div>
+      {mode === 'slider' && a && b ? (
+        <BeforeAfter before={a} after={b} beforeLabel={`البداية · ${formatDayMonthAr(first.date)}`} afterLabel={`الحين · ${formatDayMonthAr(last.date)}`} />
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          <Thumb p={first} label={`البداية · ${formatDayMonthAr(first.date)}`} />
+          <Thumb p={last} label={`الحين · ${formatDayMonthAr(last.date)}`} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -107,10 +145,7 @@ export function ProgressPhotos({ today }: { today: string }) {
 
       {compare && first && last && first.id !== last.id ? (
         <div className="mt-3">
-          <div className="grid grid-cols-2 gap-2">
-            <Thumb p={first} label={`البداية · ${formatDayMonthAr(first.date)}`} />
-            <Thumb p={last} label={`الحين · ${formatDayMonthAr(last.date)}`} />
-          </div>
+          <CompareView first={first} last={last} />
           <p className="mt-2 text-center font-semibold text-pink-ink">
             <Num>{Math.max(1, Math.round(daysBetween(first.date, last.date) / 7))}</Num> أسبوع من الشغل 💗
           </p>

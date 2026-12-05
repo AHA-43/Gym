@@ -17,6 +17,7 @@ import { getExercise } from '../data/exercises';
 import { db } from '../db/schema';
 import { fmtKg } from '../logic/progression';
 import { pickPeak } from '../logic/peak';
+import { RevealText } from '../components/RevealText';
 import { nextTrainingDay } from '../logic/program';
 import { firstIncompleteBlock } from '../logic/sessionModel';
 
@@ -106,7 +107,9 @@ function SummaryView({
         <span className="medal anim-cheer mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full text-white">
           <DuoIcon name="medal" tone="sun" size={46} />
         </span>
-        <h1 className="mt-3 text-display">أحسنتي!</h1>
+        <h1 className="mt-3 text-display">
+          <RevealText text="أحسنتي!" gradient />
+        </h1>
         <p className="text-muted">
           {DAYS[s.dayId].nameAr} · {CLOSERS[(s.startedAt / 1000) % CLOSERS.length | 0]}
         </p>
@@ -118,7 +121,8 @@ function SummaryView({
         <Stat value={String(prs.length)} label="رقم جديد" duo="trophy" tone="sun" />
       </div>
       {peak && (
-        <Card className="mt-4 text-center" aria-label="لحظة اليوم">
+        <div className={peak.kind === 'pr' ? 'glow-border mt-4' : 'mt-4'}>
+        <Card className="text-center" aria-label="لحظة اليوم">
           <p className="text-caption font-semibold text-muted">لحظة اليوم</p>
           <p className="peak-burst mx-auto mt-1 inline-flex items-center gap-2 text-heading">
             <DuoIcon name={peak.kind === 'pr' ? 'trophy' : 'muscle'} tone={peak.kind === 'pr' ? 'sun' : 'pink'} size={30} className="text-navy" />
@@ -129,6 +133,7 @@ function SummaryView({
           </p>
           <p className="text-pink-ink">{peak.kind === 'pr' ? 'أعلى رقم لك هالمرة — قوتك تزيد!' : 'أثقل جولة لك اليوم — شغل نظيف.'}</p>
         </Card>
+        </div>
       )}
       {volume > 0 && (
         <Card className="hero-glow mt-4 text-center">

@@ -165,7 +165,7 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
           </>
         ) : (
           <>
-            <Button size="lg" block icon="sound" disabled={busy} onClick={() => void enable()}>
+            <Button size="lg" block icon="sound" loading={busy} onClick={() => void enable()}>
               فعّلي التذكير اليومي 🔔
             </Button>
             {onDismiss && (

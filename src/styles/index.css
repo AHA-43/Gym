@@ -916,13 +916,6 @@ html.theme-fade *::after {
 
 /* Hover/focus polish (pointer devices only) */
 @media (hover: hover) {
-  .pressable {
-    transition:
-      transform var(--dur-instant) var(--ease-out-expo),
-      background-color var(--dur-small),
-      border-color var(--dur-small),
-      box-shadow var(--dur-small);
-  }
   .btn-rose:hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgb(var(--c-pink-400) / 0.35);
@@ -1020,5 +1013,360 @@ html.theme-fade *::after {
 @keyframes float-idle {
   50% {
     transform: translateY(-4px);
+  }
+}
+
+/* ════════ v11 — delight & polish ════════ */
+
+/* Elastic press: quick squash on touch, springy overshoot on release */
+.pressable {
+  transition:
+    transform 420ms var(--ease-spring),
+    background-color var(--dur-small),
+    border-color var(--dur-small),
+    box-shadow var(--dur-small);
+}
+.pressable:active:not(:disabled) {
+  transition-duration: 70ms, var(--dur-small), var(--dur-small), var(--dur-small);
+}
+
+/* Blur-to-focus words (whole words only: Arabic letters must stay joined) */
+.word-reveal {
+  display: inline-block;
+  animation: word-focus 720ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+@keyframes word-focus {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+.word-gradient {
+  background-image: linear-gradient(100deg, rgb(var(--c-navy)) 0%, rgb(var(--c-pink-ink)) 35%, rgb(var(--c-blue-ink)) 65%, rgb(var(--c-navy)) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: rgb(var(--c-pink-ink));
+  animation:
+    word-focus 720ms var(--ease-out-expo) both,
+    gradient-drift 7s linear 700ms infinite;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms), 0s;
+}
+@keyframes gradient-drift {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+/* Hold-to-confirm */
+.hold-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(var(--c-danger) / 0.22);
+  transform-origin: right center;
+  transform: scaleX(var(--hold, 0));
+}
+html[dir='ltr'] .hold-fill {
+  transform-origin: left center;
+}
+.hold-btn.is-holding {
+  transform: scale(0.985);
+}
+
+/* Spinner + success tick for async buttons */
+.spinner {
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 9999px;
+  border: 3px solid currentColor;
+  border-inline-end-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.btn-state-in {
+  animation: pop 320ms var(--ease-spring) both;
+}
+
+/* Error shake */
+.anim-shake {
+  animation: shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(3px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-6px);
+  }
+  40%,
+  60% {
+    transform: translateX(6px);
+  }
+}
+
+/* Gentle nudge for "swipe" hints */
+.nudge-x {
+  display: inline-block;
+  animation: nudge-x 1.8s var(--ease-in-out) 1s 3;
+}
+@keyframes nudge-x {
+  40% {
+    transform: translateX(calc(var(--nav-x) * 7px));
+  }
+  70% {
+    transform: none;
+  }
+}
+
+/* Scroll progress + back-to-top */
+.scroll-bar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 45;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--c-pink-400)), rgb(var(--c-blue-500)));
+  transform-origin: right center;
+  transform: scaleX(var(--p, 0));
+}
+html[dir='ltr'] .scroll-bar {
+  transform-origin: left center;
+}
+.to-top {
+  position: fixed;
+  inset-inline-end: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + 88px);
+  z-index: 41;
+  opacity: 0;
+  transform: translateY(14px) scale(0.85);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-medium) var(--ease-out-expo),
+    transform 420ms var(--ease-spring);
+}
+.to-top.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Rows below the fold fade up as they scroll into view (where supported) */
+@supports (animation-timeline: view()) {
+  .stagger-list > * {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+    animation-delay: 0ms !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger-list > * {
+    animation: none !important;
+  }
+}
+
+/* Exercise picture wipes in from the reading edge */
+.wipe-in {
+  animation: wipe-in 620ms var(--ease-out-expo) both;
+}
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+html[dir='ltr'] .wipe-in {
+  animation-name: wipe-in-ltr;
+}
+@keyframes wipe-in-ltr {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Photos: blur-up on load */
+.blur-up {
+  filter: blur(14px);
+  transform: scale(1.04);
+  transition:
+    filter 600ms var(--ease-out-expo),
+    transform 600ms var(--ease-out-expo);
+}
+.blur-up.is-loaded {
+  filter: none;
+  transform: none;
+}
+
+/* Before/after slider */
+.ba-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-inline-start: -1.5px;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 0 0 12px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+.ba-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: rgb(255 255 255);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(var(--c-pink-ink));
+}
+
+/* Animated gradient border (a record day deserves a halo) */
+@property --halo {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.glow-border {
+  padding: 2px;
+  border-radius: 1.25rem;
+  background: conic-gradient(from var(--halo), rgb(var(--c-pink-400)), rgb(var(--c-blue-500)), rgb(246 196 83), rgb(var(--c-pink-400)));
+  animation: halo-spin 5s linear infinite;
+}
+@keyframes halo-spin {
+  to {
+    --halo: 360deg;
+  }
+}
+
+/* Tap glow: a soft light follows the touch point */
+.tap-glow {
+  position: relative;
+  overflow: hidden;
+}
+.tap-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle 90px at var(--gx, 50%) var(--gy, 50%), rgb(var(--c-pink-400) / 0.28), transparent 70%);
+  transition: opacity 500ms var(--ease-out-expo);
+}
+.tap-glow.is-glowing::after {
+  opacity: 1;
+  transition-duration: 60ms;
+}
+
+/* Ambient atmosphere: slow-drifting soft colour behind the app (transform-only, cheap) */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient i {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 9999px;
+  opacity: 0.42;
+  will-change: transform;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.ambient i:nth-child(1) {
+  top: -30vmax;
+  inset-inline-start: -25vmax;
+  background: radial-gradient(circle, rgb(var(--c-pink-400) / 0.35), transparent 65%);
+}
+.ambient i:nth-child(2) {
+  bottom: -35vmax;
+  inset-inline-end: -30vmax;
+  background: radial-gradient(circle, rgb(var(--c-blue-500) / 0.28), transparent 65%);
+  animation-duration: 34s;
+  animation-delay: -9s;
+}
+.ambient i:nth-child(3) {
+  top: 30vh;
+  inset-inline-end: -40vmax;
+  width: 50vmax;
+  height: 50vmax;
+  background: radial-gradient(circle, rgb(246 196 83 / 0.16), transparent 65%);
+  animation-duration: 30s;
+  animation-delay: -15s;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(14vmax, 10vmax, 0) scale(1.15);
+  }
+}
+:root[data-theme='dark'] .ambient i {
+  opacity: 0.22;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ambient i {
+    opacity: 0.22;
+  }
+}
+
+/* Horizontal scrollers snap to their items */
+.snap-x-row {
+  scroll-snap-type: x proximity;
+}
+.snap-x-row > * {
+  scroll-snap-align: start;
+}
+
+/* Secondary buttons: colour sweeps in on hover (pointer devices) */
+@media (hover: hover) {
+  .btn-sweep {
+    background-image: linear-gradient(rgb(var(--c-blue-100)), rgb(var(--c-blue-100)));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    background-position: right;
+    transition:
+      background-size 380ms var(--ease-out-expo),
+      transform 420ms var(--ease-spring);
+  }
+  .btn-sweep:hover:not(:disabled) {
+    background-size: 100% 100%;
   }
 }

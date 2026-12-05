@@ -32,6 +32,23 @@ document.addEventListener(
   { passive: true },
 );
 
+// Tap glow: a soft light blooms where the finger lands, then fades.
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    const el = (e.target as Element | null)?.closest?.<HTMLElement>('.tap-glow');
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--gx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--gy', `${e.clientY - r.top}px`);
+    el.classList.add('is-glowing');
+    const off = () => el.classList.remove('is-glowing');
+    window.addEventListener('pointerup', off, { once: true });
+    window.addEventListener('pointercancel', off, { once: true });
+  },
+  { passive: true },
+);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

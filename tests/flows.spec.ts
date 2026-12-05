@@ -240,7 +240,7 @@ test('delete a trial workout (with undo) — from workout mode and from the summ
   await logSet(page);
   await skipRest(page);
   await page.getByRole('button', { name: 'المزيد' }).click();
-  await page.getByRole('button', { name: /احذفي هالتمرين/ }).click();
+  await page.getByRole('button', { name: /احذفي هالتمرين/ }).press('Enter');
   await expect(page.getByText('حذفنا التمرين')).toBeVisible();
   await expect(page.getByRole('button', { name: /ابدئي التمرين/ })).toBeVisible();
   // Finished workout → delete from the summary
@@ -250,7 +250,7 @@ test('delete a trial workout (with undo) — from workout mode and from the summ
   await skipRest(page);
   await page.getByRole('button', { name: 'المزيد' }).click();
   await page.getByRole('button', { name: /أنهي تمرين اليوم/ }).click();
-  await page.getByRole('button', { name: /احذفي هالتمرين/ }).click();
+  await page.getByRole('button', { name: /احذفي هالتمرين/ }).press('Enter');
   await expect(page.getByRole('button', { name: /ابدئي التمرين/ })).toBeVisible();
 });
 

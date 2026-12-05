@@ -150,3 +150,11 @@ One token set drives every animation (`--dur-instant/small/medium/large` = 120/2
 - **Scroll-driven header shadow** (`.scroll-shadow`, `animation-timeline: scroll()`): the sticky workout header gains depth as you scroll; ignored where unsupported.
 - **Idle float** on empty-state icons.
 - Quick-pick toggle enlarged to a 44 px target. All of it respects `prefers-reduced-motion`.
+
+## v11 — Delight & polish (curated)
+
+Chosen only where it fits a calm, feminine, touch-first fitness companion; each item has a reduced-motion fallback.
+
+**Added:** blur-to-focus headline words + animated gradient on the celebration title (`RevealText`, whole words only because Arabic letters must stay joined) · long-press to confirm for destructive actions (`HoldButton`: keyboard/AT activate instantly) · button loading + success states (spinner → drawn tick) · elastic press release · inline validation with shake · scroll progress bar + animated back-to-top (`ScrollAids`) · rows fade up as they scroll into view (scroll-driven, where supported) · before/after photo slider with a visible range control · blur-up photo loading · exercise picture wipe-in · animated gradient halo on a record day · tap glow on rows · ambient drifting colour behind tab screens · scroll-snap on horizontal tables · hover colour sweep on secondary buttons.
+
+**Deliberately not added:** smooth-scroll hijacking (iOS momentum is better), WebGL/Three.js/Spline/shaders/Rive/Lottie (weight, battery, off-tone), cursor effects/hover distortion/image trail (no cursor on a phone), marquee/oversized/kinetic-per-letter text (off-tone; per-letter breaks Arabic), mega/fullscreen menus and command palette (5-tab app), parallax tilt (needs a motion-permission prompt), voice/audio-reactive, infinite scroll, FAB (the primary action is already one tap in the hero).

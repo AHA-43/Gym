@@ -5,6 +5,7 @@ import { type LiftBlock, slotComplete, workSetsFor } from '../../logic/sessionMo
 import { getExercise } from '../../data/exercises';
 import { useFlip } from '../../hooks/useFlip';
 import { BottomSheet } from '../BottomSheet';
+import { HoldButton } from '../HoldButton';
 import { Icon } from '../Icon';
 import { Illustration } from '../Illustration';
 import { Badge, Button, IconButton, Num, cx } from '../ui';
@@ -254,7 +255,7 @@ export function MoreSheet({
         <OptionButton title="طريقة الأداء" body="الخطوات والتنبيه" icon="list" onClick={onHowTo} />
         <OptionButton title="تخطي هالتمرين" icon="next" onClick={onSkip} />
         <OptionButton title="أنهي تمرين اليوم" body="ينحفظ اللي سويتيه" icon="check" onClick={onEnd} />
-        <OptionButton title="احذفي هالتمرين" body="كان تجربة؟ نحذفه كأنه ما صار (وتقدرين تتراجعين)" icon="trash" onClick={onDelete} />
+        <HoldButton title="احذفي هالتمرين" body="كان تجربة؟ نحذفه كأنه ما صار (وتقدرين تتراجعين)" icon="trash" onConfirm={onDelete} />
       </div>
     </BottomSheet>
   );

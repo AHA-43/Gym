@@ -33,6 +33,7 @@ export function Stepper({
   unit,
   size = 'lg',
   quick,
+  invalid,
 }: {
   label: string;
   value: number;
@@ -44,6 +45,8 @@ export function Stepper({
   size?: 'lg' | 'md';
   /** Quick-pick values: long-press the number, or tap ⋯, to show them as chips. */
   quick?: readonly number[];
+  /** Inline validation: red outline, one shake, and the message read out. */
+  invalid?: string;
 }) {
   const id = useId();
   const [text, setText] = useState(fmt(value));
@@ -113,7 +116,10 @@ export function Stepper({
           </button>
         )}
       </div>
-      <div className="flex items-center justify-between gap-2 rounded-xl bg-surface p-2 shadow-soft">
+      <div
+        key={invalid ? `bad-${invalid}` : 'ok'}
+        className={cx('flex items-center justify-between gap-2 rounded-xl bg-surface p-2 shadow-soft', invalid && 'anim-shake outline outline-2 outline-danger')}
+      >
         <button
           type="button"
           aria-label={`${label}: أقل`}
@@ -154,7 +160,8 @@ export function Stepper({
               'num w-full min-w-0 bg-transparent text-center font-bold leading-none outline-none',
               big ? 'text-[2.75rem]' : 'text-[2.25rem]',
             )}
-            aria-describedby={unit ? `${id}-u` : undefined}
+            aria-invalid={invalid ? true : undefined}
+            aria-describedby={[unit ? `${id}-u` : null, invalid ? `${id}-e` : null].filter(Boolean).join(' ') || undefined}
           />
           {unit && (
             <span id={`${id}-u`} className="shrink-0 text-body font-semibold text-muted">
@@ -175,6 +182,11 @@ export function Stepper({
           <Icon name="plus" size={28} />
         </button>
       </div>
+      {invalid && (
+        <p id={`${id}-e`} role="alert" className="text-center text-caption font-semibold text-danger">
+          {invalid}
+        </p>
+      )}
       {showQuick && quick && quick.length > 0 && (
         <div role="group" aria-label={`${label}: قيم سريعة`} className="quick-row flex flex-wrap justify-center gap-2 pt-1">
           {quick.map((q) => (

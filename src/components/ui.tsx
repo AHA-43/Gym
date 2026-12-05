@@ -70,6 +70,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName;
   iconEnd?: IconName;
   block?: boolean;
+  /** Async work in flight: spinner replaces the icon, taps are ignored. */
+  loading?: boolean;
+  /** Work just finished: the icon morphs into a drawn tick. */
+  success?: boolean;
 }
 
 const variantCls: Record<Variant, string> = {
@@ -81,25 +85,37 @@ const variantCls: Record<Variant, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', icon, iconEnd, block, className, children, type = 'button', ...rest },
+  { variant = 'primary', size = 'md', icon, iconEnd, block, loading, success, className, children, type = 'button', onClick, ...rest },
   ref,
 ) {
   return (
     <button
       ref={ref}
       type={type}
+      aria-busy={loading || undefined}
+      onClick={loading ? undefined : onClick}
       className={cx(
         'pressable inline-flex select-none items-center justify-center gap-2 rounded-lg px-5 font-semibold',
         'disabled:cursor-not-allowed disabled:opacity-45',
         size === 'lg' ? 'min-h-tap-lg text-heading' : 'min-h-tap text-body',
         block && 'w-full',
+        loading && 'cursor-progress opacity-80',
+        variant === 'secondary' && 'btn-sweep',
         variantCls[variant],
         (variant === 'primary' || variant === 'accent') && 'ripple',
         className,
       )}
       {...rest}
     >
-      {icon && <Icon name={icon} size={size === 'lg' ? 24 : 20} />}
+      {loading ? (
+        <span className="spinner btn-state-in" aria-hidden="true" />
+      ) : success ? (
+        <svg width={size === 'lg' ? 24 : 20} height={size === 'lg' ? 24 : 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="btn-state-in" aria-hidden="true">
+          <path className="check-draw" d="M4 12.5l5 5L20 6.5" />
+        </svg>
+      ) : (
+        icon && <Icon name={icon} size={size === 'lg' ? 24 : 20} />
+      )}
       {children}
       {iconEnd && <Icon name={iconEnd} size={size === 'lg' ? 24 : 20} />}
     </button>
@@ -356,7 +372,7 @@ export function RowLink({
     <button
       type="button"
       onClick={onClick}
-      className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-bg"
+      className="pressable tap-glow flex min-h-tap-lg w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-bg"
     >
       {duo ? (
         <DuoTile name={duo} tone={tone} />

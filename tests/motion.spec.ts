@@ -87,3 +87,49 @@ test.describe('more frontend animation', () => {
     await expect(toast).toHaveCount(0);
   });
 });
+
+test.describe('delight and polish', () => {
+  test('hold-to-confirm: a quick tap does nothing, a full hold deletes (keyboard confirms at once)', async ({ page }) => {
+    await setup(page);
+    await page.getByRole('button', { name: 'ابدئي التمرين' }).click();
+    await page.getByRole('button', { name: 'المزيد', exact: true }).click();
+    const del = page.getByRole('button', { name: /احذفي هالتمرين/ });
+    await del.click(); // tap only
+    await expect(del).toBeVisible();
+    const b = (await del.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1250);
+    await page.mouse.up();
+    await expect(page.getByText('حذفنا التمرين')).toBeVisible();
+  });
+
+  test('inline validation: zero reps shakes and announces the problem', async ({ page }) => {
+    await setup(page);
+    await page.getByRole('button', { name: 'ابدئي التمرين' }).click();
+    await page.getByRole('button', { name: 'خلصت الجولة الخفيفة' }).click();
+    const reps = page.getByRole('textbox').nth(1);
+    await reps.fill('0');
+    await reps.blur();
+    await page.getByRole('button', { name: /^تم/ }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'اكتبي عدد التكرارات' })).toBeVisible();
+    await expect(reps).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  test('back to top appears after scrolling and returns to the top', async ({ page }) => {
+    await setup(page);
+    await page.goto('/more/exercises?hints=0');
+    await expect(page.getByRole('navigation', { name: 'التنقل الرئيسي' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(1500);
+    await page.evaluate(() => window.scrollTo(0, 1400));
+    const top = page.getByRole('button', { name: 'ارجعي لفوق' });
+    await expect(top).toBeVisible();
+    await top.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
+  });
+
+  test('headline words reveal without breaking the heading text', async ({ page }) => {
+    await setup(page);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/صباح|مساء|هلا|أهلا|اسما/);
+  });
+});

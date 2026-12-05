@@ -26,6 +26,7 @@ import { dayIdForDate, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/p
 import { colors } from '../styles/tokens';
 import { Ring } from '../components/Ring';
 import { CountUp } from '../components/CountUp';
+import { RevealText } from '../components/RevealText';
 import { VacationCard } from '../components/Vacation';
 import { GoalGradient } from '../components/GoalGradient';
 import { PlanCard } from '../components/PlanCard';
@@ -114,7 +115,9 @@ function TodayView({
       <Screen>
         <header className="mb-4 mt-4">
           <p className="text-caption font-semibold text-muted">{dateLine}</p>
-          <h1 className="text-title">{greeting(new Date().getHours(), settings.name?.trim() || undefined)}</h1>
+          <h1 className="text-title">
+            <RevealText text={greeting(new Date().getHours(), settings.name?.trim() || undefined)} />
+          </h1>
         </header>
         <VacationCard settings={settings} today={today} />
       </Screen>
@@ -125,7 +128,9 @@ function TodayView({
     <Screen>
       <header className="mb-4 mt-4">
         <p className="text-caption font-semibold text-muted">{dateLine}</p>
-        <h1 className="text-title">{greeting(new Date().getHours(), settings.name?.trim() || undefined)} 👋</h1>
+        <h1 className="text-title">
+          <RevealText text={greeting(new Date().getHours(), settings.name?.trim() || undefined)} /> 👋
+        </h1>
         <p className="mt-0.5 text-muted">{pick(DAILY_LINES, dayNum)}</p>
         <p className="mt-2">
           <Badge tone="blue" icon="star">

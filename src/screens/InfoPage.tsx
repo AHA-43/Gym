@@ -200,7 +200,7 @@ const PAGES: Record<string, () => ReactNode> = {
   goals: () => (
     <>
       <P className="text-muted">{GOALS.intro}</P>
-      <div className="mt-3 overflow-x-auto rounded-xl bg-surface p-2 shadow-soft" tabIndex={0} role="region" aria-label="جدول الأهداف">
+      <div className="snap-x-row mt-3 overflow-x-auto rounded-xl bg-surface p-2 shadow-soft" tabIndex={0} role="region" aria-label="جدول الأهداف">
         <table className="w-full text-start">
           <caption className="sr-only">الأهداف المتوقعة</caption>
           <thead>

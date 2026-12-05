@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DuoIcon } from '../components/DuoIcon';
+import { HoldButton } from '../components/HoldButton';
 import { BottomSheet } from '../components/BottomSheet';
 import { RemindersCard } from '../components/Reminders';
 import { useVacation } from '../components/Vacation';
@@ -228,7 +229,9 @@ export default function SettingsScreen() {
         <RowLink icon="upload" title="استرجاع من نسخة" subtitle="نشوف الملف قبل ما نبدّل شي" onClick={() => fileRef.current?.click()} />
         <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e.target.files?.[0])} />
         {importError && <p role="alert" className="m-2 rounded-lg bg-danger-bg p-3 text-danger">{importError}</p>}
-        <RowLink icon="trash" title="مسح كل البيانات" subtitle="تقدرين تتراجعين خلال 10 ثواني" onClick={() => void doReset()} />
+        <div className="p-1">
+          <HoldButton title="مسح كل البيانات" body="تقدرين تتراجعين خلال 10 ثواني" icon="trash" holdMs={1400} onConfirm={() => void doReset()} />
+        </div>
       </Card>
 
       <p className="mt-6 text-center text-caption text-muted">{DISCLAIMER}</p>
