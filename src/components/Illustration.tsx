@@ -495,23 +495,27 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'pallof-press': () => {
-    const pose: FrontPose = {
-      cx: 64,
-      hipY: 51,
-      left: { upper: 72, fore: -22 },
-      right: { upper: 108, fore: 202 },
-      legL: { thigh: 96, shin: 90 },
-      legR: { thigh: 84, shin: 90 },
+  'pallof-press': (m, t) => {
+    const hip = p(84, 50.5);
+    const hand = lerpPt(p(hip.x + 6, 37), p(hip.x + 28, 37), t);
+    const pose: SidePose = {
+      hip,
+      torso: -90,
+      face: 1,
+      arm: armTo(hip, -90, hand, 1),
+      leg: { thigh: 93, shin: 90 },
+      farLeg: { thigh: 86, shin: 91 },
     };
+    const j = fk(pose);
     return (
       <>
-        <Shadow cx={86} w={100} />
-        <Tube d="M126,88 V10 M118,88 H154" />
-        <Stack x={134} y={44} h={42} />
-        <Pulley c={p(126, 40)} />
-        <FrontFigure pose={pose} front={<Grip a={p(61, 40)} b={p(68, 40)} />} />
-        <Cable d="M68,40 L123,40" />
+        <Shadow cx={64} w={110} />
+        <Tube d="M32,88 V10 M24,88 H60" />
+        <Stack x={14} y={44} h={42} />
+        <Pulley c={p(32, 37)} />
+        <Cable d={`M32,37 L${j.ha.x},${j.ha.y}`} />
+        <SideFigure pose={pose} front={<Grip a={p(j.ha.x, j.ha.y - 2.5)} b={p(j.ha.x, j.ha.y + 2.5)} />} />
+        <Arrow markerId={m} d={`M${hip.x + 20},${hip.y - 22} H${hip.x + 34}`} />
       </>
     );
   },

@@ -27,7 +27,6 @@ export function GoalGradient({ list, onOpen }: { list: readonly MilestoneLike<Ac
         type="button"
         onClick={onOpen}
         className="pressable block w-full rounded-lg text-start"
-        aria-label={`أقرب إنجاز: ${n.a.title}، باقي ${n.remaining}`}
       >
         <div className="flex items-center gap-3">
           <span className="gradient-tile inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-navy">
