@@ -9,6 +9,7 @@ import { CountUp } from '../components/CountUp';
 import { ACHIEVEMENTS, isUnlocked, totalVolume, type Achievement } from '../logic/achievements';
 import { comparisonText, pickComparison, rungById } from '../logic/compare';
 import { journeyProgress } from '../logic/journey';
+import { isBigRecord } from '../logic/gift';
 import { CLOSERS, PRAISE, PRAISE_PR, pickFresh } from '../logic/praise';
 import { addDays } from '../logic/dates';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -55,8 +56,19 @@ export default function Summary() {
         .sort((a, b) => b.startedAt - a.startedAt)
         .slice(0, 12)
         .map((x) => x[k]!);
+    const prsHere = sets.filter((x) => x.isPR);
+    const prevBest: Record<string, number> = {};
+    for (const e of new Set(prsHere.map((x) => x.exerciseId))) {
+      const earlier = await db.sets
+        .where('exerciseId')
+        .equals(e)
+        .filter((x) => x.kind === 'work' && x.sessionId !== id && x.timestamp < s.startedAt)
+        .toArray();
+      prevBest[e] = earlier.length ? Math.max(...earlier.map((x) => x.weight)) : 0;
+    }
+    const gift = isBigRecord(sets, prevBest);
     const progress = { done: doneAll.length, doneThisWeek: doneAll.filter((x) => x.week === s.week).length };
-    return { s, sets, firstTimes, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), progress };
+    return { s, sets, firstTimes, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), gift, progress };
   }, [id]);
 
   if (data === undefined) return <Skeleton className="m-4 h-64" />;
@@ -81,11 +93,12 @@ function SummaryView({
     recent: string[];
     recentPraise: string[];
     recentCloser: string[];
+    gift: boolean;
     progress: { done: number; doneThisWeek: number };
   };
   onNav: (to: string) => void;
 }) {
-  const { s, sets, firstTimes, recent, recentPraise, recentCloser, progress } = data;
+  const { s, sets, firstTimes, recent, recentPraise, recentCloser, gift: giftNow, progress } = data;
   const toast = useToast();
   const [newBadges, setNewBadges] = useState<{ a: Achievement; current: number; target: number }[]>([]);
   const [party, setParty] = useState(false);
@@ -115,6 +128,7 @@ function SummaryView({
   const prs = sets.filter((x) => x.isPR);
   const praise = s.praise ?? pickFresh(prs.length > 0 ? PRAISE_PR : PRAISE, recentPraise, s.startedAt / 1000);
   const closer = s.closer ?? pickFresh(CLOSERS, recentCloser, s.startedAt / 997);
+  const gift = s.gift || giftNow;
   const volume = totalVolume(sets);
   const pickedCompare = pickComparison(volume, recent, s.startedAt / 1000);
   const savedRung = s.compareId ? rungById(s.compareId) : undefined;
@@ -127,8 +141,9 @@ function SummaryView({
     if (!s.compareId && compareToSave) patch.compareId = compareToSave;
     if (!s.praise) patch.praise = praise;
     if (!s.closer) patch.closer = closer;
+    if (gift && !s.gift) patch.gift = true;
     if (Object.keys(patch).length > 0) void db.sessions.update(s.id, patch);
-  }, [s.id, s.status, s.compareId, s.praise, s.closer, compareToSave, praise, closer]);
+  }, [s.id, s.status, s.compareId, s.praise, s.closer, s.gift, gift, compareToSave, praise, closer]);
   const journey = journeyProgress({ done: progress.done, week: s.week, doneThisWeek: progress.doneThisWeek });
   const end = s.finishedAt ?? Date.now();
   const minutes = Math.max(1, Math.round((end - s.startedAt) / 60000));
@@ -153,6 +168,18 @@ function SummaryView({
           {DAYS[s.dayId].nameAr} · {closer}
         </p>
       </div>
+
+      {gift && (
+        <div className="glow-border mt-5" data-testid="gift">
+          <Card className="text-center">
+            <p className="text-display" aria-hidden="true">
+              🎁
+            </p>
+            <h2 className="text-title">عندك هدية مني!</h2>
+            <p className="text-muted">رقمك اليوم قوي مرة، فخورين فيك.</p>
+          </Card>
+        </div>
+      )}
 
       <Card className="mt-5">
         <div className="flex items-baseline justify-between gap-2">

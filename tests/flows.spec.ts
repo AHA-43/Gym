@@ -419,3 +419,75 @@ test('tick a past day by hand («رحتي النادي»), count it in the journ
   await expect(week.getByRole('button', { name: /الثلاثاء/ })).toHaveCount(0);
   await expect(week.getByRole('button', { name: /الخميس/ })).toHaveCount(0);
 });
+
+test('a really strong record shows «عندك هدية مني»; a normal one does not', async ({ page }) => {
+  async function seedEarlier(weight: number) {
+    await page.evaluate(async (w) => {
+      const open = indexedDB.open('khotati');
+      const idb: IDBDatabase = await new Promise((res, rej) => {
+        open.onsuccess = () => res(open.result);
+        open.onerror = () => rej(open.error);
+      });
+      const tx = idb.transaction(['sessions', 'sets'], 'readwrite');
+      tx.objectStore('sessions').put({
+        id: 'old', date: '2026-11-29', dayId: 'A', week: 1, startedAt: 1000, finishedAt: 2000, status: 'done',
+        light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true,
+      });
+      tx.objectStore('sets').put({
+        id: 'old-set', sessionId: 'old', date: '2026-11-29', exerciseId: 'seated-cable-row', slotExerciseId: 'seated-cable-row',
+        blockIndex: 0, slotIndex: 0, setIndex: 0, weight: w, reps: 10, isAlternative: false, kind: 'work', timestamp: 1500,
+      });
+      await new Promise((res) => (tx.oncomplete = res));
+      idb.close();
+    }, weight);
+  }
+  async function finishWithWeight(kg: string) {
+    await startWorkout(page);
+    await page.getByRole('textbox').first().fill(kg);
+    await logSet(page);
+    await skipRest(page);
+    await page.getByRole('button', { name: 'المزيد' }).click();
+    await page.getByRole('button', { name: /أنهي تمرين اليوم/ }).click();
+    await expect(page.getByTestId('done-title')).toBeVisible();
+  }
+  // Previous best 10 kg → 12.5 kg is a +25% record → gift.
+  await setup(page, '2026-12-01');
+  await seedEarlier(10);
+  await page.reload();
+  await finishWithWeight('12.5');
+  await expect(page.getByTestId('gift')).toContainText('عندك هدية مني');
+  await page.getByRole('button', { name: 'رجوع لليوم' }).click();
+  await expect(page.getByTestId('done-today')).toContainText('خلصتي تمرين اليوم');
+  await expect(page.getByText('عندك هدية مني 🎁')).toBeVisible();
+});
+
+test('a small record (+10%) has no gift', async ({ page }) => {
+  await setup(page, '2026-12-01');
+  await page.evaluate(async () => {
+    const open = indexedDB.open('khotati');
+    const idb: IDBDatabase = await new Promise((res, rej) => {
+      open.onsuccess = () => res(open.result);
+      open.onerror = () => rej(open.error);
+    });
+    const tx = idb.transaction(['sessions', 'sets'], 'readwrite');
+    tx.objectStore('sessions').put({
+      id: 'old', date: '2026-11-29', dayId: 'A', week: 1, startedAt: 1000, finishedAt: 2000, status: 'done',
+      light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true,
+    });
+    tx.objectStore('sets').put({
+      id: 'old-set', sessionId: 'old', date: '2026-11-29', exerciseId: 'seated-cable-row', slotExerciseId: 'seated-cable-row',
+      blockIndex: 0, slotIndex: 0, setIndex: 0, weight: 20, reps: 10, isAlternative: false, kind: 'work', timestamp: 1500,
+    });
+    await new Promise((res) => (tx.oncomplete = res));
+    idb.close();
+  });
+  await page.reload();
+  await startWorkout(page);
+  await page.getByRole('textbox').first().fill('22');
+  await logSet(page);
+  await skipRest(page);
+  await page.getByRole('button', { name: 'المزيد' }).click();
+  await page.getByRole('button', { name: /أنهي تمرين اليوم/ }).click();
+  await expect(page.getByTestId('done-title')).toBeVisible();
+  await expect(page.getByTestId('gift')).toHaveCount(0);
+});

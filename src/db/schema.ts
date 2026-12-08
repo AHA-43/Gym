@@ -114,6 +114,8 @@ export interface Session {
   closer?: string;
   /** Marked by hand afterwards («رحتي النادي»): no sets were logged. */
   manual?: boolean;
+  /** Really strong record → «عندك هدية مني» (kept once seen). */
+  gift?: boolean;
 }
 
 export interface SetLog {

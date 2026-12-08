@@ -5,7 +5,7 @@ describe('praise lists', () => {
   it('no duplicates, no leftovers the user removed', () => {
     for (const l of [PRAISE, PRAISE_PR, CLOSERS]) expect(new Set(l).size).toBe(l.length);
     const all = [...PRAISE, ...PRAISE_PR, ...CLOSERS].join(' ');
-    for (const banned of ['يا بعد حيي', 'تسلمين', 'نار', 'أبدعتي', 'وحش', 'أحسنتي']) expect(all).not.toContain(banned);
+    for (const banned of ['يا بعد حيي', 'تسلمين', 'نار', 'أبدعتي', 'وحش', 'أحسنتي', 'تستاهلين', 'هنيئًا']) expect(all).not.toContain(banned);
   });
   it('the approved words are in', () => {
     expect(PRAISE).toEqual(expect.arrayContaining(['شطورة!', 'على القوة!', 'كفو!', 'عافية عليك!', 'كسرتي الحديد!']));

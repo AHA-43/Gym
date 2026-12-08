@@ -221,6 +221,7 @@ function TodayView({
           <h2 className="mt-2 text-title" data-testid="done-today">
             {doneToday.praise ?? pickFresh(PRAISE, [], doneToday.startedAt / 1000)} خلصتي تمرين اليوم
           </h2>
+          {doneToday.gift && <p className="mt-1 font-semibold text-pink-ink">عندك هدية مني 🎁</p>}
           <p className="text-muted">ارتاحي، واشربي موية، وكلي بروتين.</p>
           <Button variant="secondary" className="mt-3" onClick={() => onNav(`/summary/${doneToday.id}`)}>
             شوفي الملخص
