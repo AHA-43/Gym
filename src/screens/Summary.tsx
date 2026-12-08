@@ -6,7 +6,10 @@ import { markTrainedToday } from '../lib/push';
 import { useToast } from '../components/Toast';
 import { loadAchievementInput } from '../hooks/useAchievements';
 import { CountUp } from '../components/CountUp';
-import { ACHIEVEMENTS, isUnlocked, totalVolume, volumeComparison, type Achievement } from '../logic/achievements';
+import { ACHIEVEMENTS, isUnlocked, totalVolume, type Achievement } from '../logic/achievements';
+import { comparisonText, pickComparison, rungById } from '../logic/compare';
+import { journeyProgress } from '../logic/journey';
+import { addDays } from '../logic/dates';
 import { useNavigate, useParams } from 'react-router-dom';
 import { playFanfare } from '../hooks/feedback';
 import { DuoIcon, type DuoName, type DuoTone } from '../components/DuoIcon';
@@ -38,7 +41,15 @@ export default function Summary() {
         .count();
       if (earlier === 0) firstTimes.push(e);
     }
-    return { s, sets, firstTimes };
+    const all = await db.sessions.toArray();
+    const recent = all
+      .filter((x) => x.id !== id && x.compareId)
+      .sort((a, b) => b.startedAt - a.startedAt)
+      .slice(0, 12)
+      .map((x) => x.compareId!);
+    const doneAll = all.filter((x) => x.status === 'done' || x.id === id);
+    const progress = { done: doneAll.length, doneThisWeek: doneAll.filter((x) => x.week === s.week).length };
+    return { s, sets, firstTimes, recent, progress };
   }, [id]);
 
   if (data === undefined) return <Skeleton className="m-4 h-64" />;
@@ -58,10 +69,16 @@ function SummaryView({
   data,
   onNav: nav,
 }: {
-  data: { s: import('../db/schema').Session; sets: import('../db/schema').SetLog[]; firstTimes: string[] };
+  data: {
+    s: import('../db/schema').Session;
+    sets: import('../db/schema').SetLog[];
+    firstTimes: string[];
+    recent: string[];
+    progress: { done: number; doneThisWeek: number };
+  };
   onNav: (to: string) => void;
 }) {
-  const { s, sets, firstTimes } = data;
+  const { s, sets, firstTimes, recent, progress } = data;
   const toast = useToast();
   const [newBadges, setNewBadges] = useState<{ a: Achievement; current: number; target: number }[]>([]);
   const [party, setParty] = useState(false);
@@ -89,7 +106,15 @@ function SummaryView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.id]);
   const volume = totalVolume(sets);
-  const compare = volumeComparison(volume);
+  const pickedCompare = pickComparison(volume, recent, s.startedAt / 1000);
+  const savedRung = s.compareId ? rungById(s.compareId) : undefined;
+  const compare = savedRung ? comparisonText(volume, savedRung) : (pickedCompare?.text ?? null);
+  const compareToSave = pickedCompare?.id;
+  useEffect(() => {
+    // Keep the pick once the workout is done, so it never changes and the next ones avoid it.
+    if (s.status === 'done' && !s.compareId && compareToSave) void db.sessions.update(s.id, { compareId: compareToSave });
+  }, [s.id, s.status, s.compareId, compareToSave]);
+  const journey = journeyProgress({ done: progress.done, week: s.week, doneThisWeek: progress.doneThisWeek });
   const end = s.finishedAt ?? Date.now();
   const minutes = Math.max(1, Math.round((end - s.startedAt) / 60000));
   const prs = sets.filter((x) => x.isPR);
@@ -115,7 +140,44 @@ function SummaryView({
         </p>
       </div>
 
-      <div className="mt-6 grid grid-cols-3 gap-3 text-center">
+      <Card className="mt-5">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="font-bold">رحلتك</p>
+          <p className="text-caption text-muted">
+            حصة <Num>{journey.done}</Num> من <Num>{journey.total}</Num>
+          </p>
+        </div>
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-blue-100" role="img" aria-label={`أنجزتي ${Math.round(journey.pct)}% من الرحلة`}>
+          <div className="journey-fill fill-grow h-full rounded-full" style={{ width: `${Math.max(3, journey.pct)}%` }} />
+        </div>
+        {journey.finished ? (
+          <p className="mt-2 font-semibold text-pink-ink">{journey.line}</p>
+        ) : (
+          <>
+            <p className="mt-2 font-semibold">
+              باقي <Num>{journey.left}</Num> حصة{journey.weeksLeft > 0 && (
+                <>
+                  {' '}
+                  · <Num>{journey.weeksLeft}</Num> {journey.weeksLeft === 1 ? 'أسبوع' : 'أسابيع'} وتخلصين الـ<Num>12</Num>
+                </>
+              )}
+            </p>
+            <p className="text-pink-ink">{journey.line}</p>
+          </>
+        )}
+        {s.status === 'done' && next && !journey.finished && (
+          <p className="mt-1 text-muted">
+            {journey.leftThisWeek > 0 ? (
+              <>
+                باقي هالأسبوع <Num>{journey.leftThisWeek}</Num> {journey.leftThisWeek === 1 ? 'حصة' : 'حصص'} ·{' '}
+              </>
+            ) : null}
+            الجاية <span className="font-semibold text-navy">{next.date === addDays(s.date, 1) ? 'بكرة' : DAYS[next.dayId].weekdayAr} — {DAYS[next.dayId].nameAr}</span> 💗
+          </p>
+        )}
+      </Card>
+
+      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
         <Stat value={String(sets.length)} label="جولة" duo="dumbbell" tone="pink" />
         <Stat value={String(minutes)} label="دقيقة" duo="timer" tone="blue" />
         <Stat value={String(prs.length)} label="رقم جديد" duo="trophy" tone="sun" />
@@ -141,7 +203,7 @@ function SummaryView({
           <p>
             <Num className="text-display"><CountUp value={volume} group duration={1100} /></Num> <span className="text-heading">كجم</span>
           </p>
-          {compare && <p className="font-semibold text-pink-ink">يعني تقريبًا {compare}</p>}
+          {compare && <p className="font-semibold text-pink-ink">يعني {compare}</p>}
         </Card>
       )}
 
@@ -202,11 +264,6 @@ function SummaryView({
       )}
 
       <div className="flex-1" />
-      {s.status === 'done' && next && (
-        <p className="mt-6 text-center text-muted">
-          الجاية: <span className="font-semibold text-navy">{DAYS[next.dayId].weekdayAr} — {DAYS[next.dayId].nameAr}</span>. ارتاحي وكلي بروتين 💗
-        </p>
-      )}
       <div className="safe-bottom mt-3 space-y-2">
         {pendingCardio ? (
           <>

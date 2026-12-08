@@ -3,6 +3,8 @@
  * listening to your body. Never punish, never streak-shame. All computed from data.
  */
 
+import { pickComparison } from './compare';
+
 export type AchievementIcon = 'star' | 'heart' | 'trophy' | 'lift' | 'check' | 'ruler' | 'steps' | 'feather' | 'settings' | 'habits';
 
 export interface AchievementInput {
@@ -78,15 +80,9 @@ export function unlockedIds(i: AchievementInput): string[] {
   return ACHIEVEMENTS.filter((a) => isUnlocked(a, i)).map((a) => a.id);
 }
 
-/** Fun, motivating comparison for total kg lifted in a session. */
+/** Fun, motivating comparison for total kg lifted in a session (no history: closest rung). */
 export function volumeComparison(kg: number): string | null {
-  if (kg <= 0) return null;
-  if (kg >= 1000) return 'وزن سيارة صغيرة 🚗';
-  if (kg >= 600) return 'وزن جمل 🐪';
-  if (kg >= 300) return 'وزن بيانو 🎹';
-  if (kg >= 150) return 'وزن ثلاجة 🧊';
-  if (kg >= 60) return 'وزن كنبة 🛋️';
-  return 'وزن شنطة سفر كبيرة 🧳';
+  return pickComparison(kg, [], 0)?.text ?? null;
 }
 
 /** Encouraging lines, rotated by day (Saudi dialect, feminine, no guilt). */

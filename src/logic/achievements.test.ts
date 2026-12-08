@@ -62,6 +62,7 @@ describe('fun & copy helpers', () => {
     expect(volumeComparison(0)).toBeNull();
     expect(volumeComparison(650)).toContain('جمل');
     expect(volumeComparison(1200)).toContain('سيارة');
+    expect(volumeComparison(1)).toBeNull();
   });
   it('greeting by time of day, with optional name', () => {
     expect(greeting(8, 'أسماء')).toBe('صباح الخير يا أسماء');

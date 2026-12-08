@@ -107,6 +107,8 @@ export interface Session {
   restEndsAt?: number;
   restTotal?: number;
   stretchDone?: boolean;
+  /** «يعني تقريبًا وزن …» shown on the summary (kept so it never repeats). */
+  compareId?: string;
 }
 
 export interface SetLog {

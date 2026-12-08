@@ -216,6 +216,11 @@ test('motivation: personal greeting, summary celebration and first achievement',
   await page.getByRole('button', { name: 'المزيد' }).click();
   await page.getByRole('button', { name: /أنهي تمرين اليوم/ }).click();
   await expect(page.getByText('مجموع اللي رفعتيه اليوم')).toBeVisible();
+  // Journey line on top: how far she is and how much is left, plus a varied «يعني …» comparison.
+  const journey = page.locator('section').filter({ hasText: 'رحلتك' }).first();
+  await expect(journey).toContainText('حصة 1 من 48');
+  await expect(journey).toContainText('باقي 47 حصة');
+  await expect(page.getByText(/^يعني (تقريبًا وزن|أكثر من وزن|حوالي ضعف وزن)/)).toBeVisible();
   await expect(page.getByText('إنجاز جديد!')).toBeVisible();
   await expect(page.getByText('أول خطوة').first()).toBeVisible();
   await page.goto('/progress?tab=badges');
