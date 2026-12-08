@@ -167,3 +167,7 @@ Chosen only where it fits a calm, feminine, touch-first fitness companion; each 
 ## v12b — varied praise
 
 - «أحسنتي» was replaced by user-approved lists in `logic/praise.ts`: praise words (normal workout), PR words (personal record) and 26 sub-lines. The title and sub-line are saved on the session (`praise`, `closer`); the next sessions skip the last 8 words, so nothing repeats back to back. The rest-overlay PR badge and home workout use the same lists.
+
+## v12c — tick a past day by hand
+
+- Past days of the current week (since the program start) in «هالأسبوع» are buttons: tap → «رحتي النادي X؟» → pick which workout → ✓ (a done session with `manual: true`, no sets). It counts in the weekly count, the journey and the badges; the toast and the sheet can undo/remove it. Today and future days are not tappable.

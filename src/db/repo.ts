@@ -152,6 +152,28 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
   return s;
 }
 
+/** «رحتي النادي يوم X» — a past day marked by hand, with no sets logged. */
+export async function markDayDone(i: { date: string; dayId: DayId; week: number }): Promise<Session> {
+  const noon = new Date(`${i.date}T12:00:00`).getTime();
+  const s: Session = {
+    id: uid(),
+    date: i.date,
+    dayId: i.dayId,
+    week: i.week,
+    startedAt: noon,
+    finishedAt: noon,
+    status: 'done',
+    light: false,
+    blocks: [],
+    blockIndex: 0,
+    cursor: 0,
+    warmupDone: true,
+    manual: true,
+  };
+  await db.sessions.put(s);
+  return s;
+}
+
 export async function saveSession(s: Session): Promise<void> {
   await db.sessions.put(s);
 }

@@ -400,3 +400,22 @@ test('swap: any exercise offers 2+ alternatives, from the header chip or the bot
   await again.getByRole('button', { name: /رجعي لـ جهاز الرفرفة الجانبي/ }).click();
   await expect(page.getByRole('heading', { name: 'جهاز الرفرفة الجانبي' })).toBeVisible();
 });
+
+test('tick a past day by hand («رحتي النادي»), count it in the journey, undo it', async ({ page }) => {
+  await setup(page, '2026-12-01');
+  const week = page.getByRole('list', { name: 'أيام الأسبوع' });
+  // Monday (yesterday, a rest day) → tick it.
+  await week.getByRole('button', { name: /الاثنين/ }).click();
+  const sheet = page.getByRole('dialog', { name: /رحتي النادي/ });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('button', { name: 'إي، سجّليه' }).click();
+  await expect(week.getByRole('listitem').filter({ hasText: 'اثن' }).locator('svg').first()).toBeVisible();
+  await expect(week.getByRole('button', { name: /الاثنين.*تم/ })).toBeVisible();
+  // Remove it again from the same sheet.
+  await week.getByRole('button', { name: /الاثنين.*تم/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'شيلي العلامة' }).click();
+  await expect(week.getByRole('button', { name: /الاثنين.*اضغطي لو رحتي/ })).toBeVisible();
+  // Today and future days are not tappable.
+  await expect(week.getByRole('button', { name: /الثلاثاء/ })).toHaveCount(0);
+  await expect(week.getByRole('button', { name: /الخميس/ })).toHaveCount(0);
+});

@@ -112,6 +112,8 @@ export interface Session {
   /** Title and sub-line shown on the summary (kept so they never repeat). */
   praise?: string;
   closer?: string;
+  /** Marked by hand afterwards («رحتي النادي»): no sets were logged. */
+  manual?: boolean;
 }
 
 export interface SetLog {

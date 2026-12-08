@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DayHeader, Duration, ExerciseList, useStartWorkout } from '../components/DayPreview';
 import { Icon } from '../components/Icon';
@@ -11,7 +12,7 @@ import { EIGHT_STEPS, TIPS } from '../data/guide';
 import { INBODY_WEEKS } from '../data/inbody';
 import { CARDIO_DAY } from '../data/program';
 import type { DayId } from '../data/types';
-import { getActiveSession, updateSettings } from '../db/repo';
+import { deleteSession, getActiveSession, markDayDone, restoreSession, updateSettings } from '../db/repo';
 import { db, type HabitLog, type Session } from '../db/schema';
 import { EnergyCheckin } from '../components/health';
 import { RemindersCard } from '../components/Reminders';
@@ -22,7 +23,7 @@ import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
 import { DAILY_LINES, greeting, pick } from '../logic/achievements';
 import { addDays, daysBetween, formatDayMonthAr, weekStartSunday, weekdayOf } from '../logic/dates';
-import { dayIdForDate, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
+import { dayIdForDate, programWeek, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
 import { colors } from '../styles/tokens';
 import { Ring } from '../components/Ring';
 import { CountUp } from '../components/CountUp';
@@ -30,6 +31,8 @@ import { RevealText } from '../components/RevealText';
 import { VacationCard } from '../components/Vacation';
 import { GoalGradient } from '../components/GoalGradient';
 import { PlanCard } from '../components/PlanCard';
+import { MarkDaySheet } from '../components/MarkDaySheet';
+import { useToast } from '../components/Toast';
 import { PRAISE, pickFresh } from '../logic/praise';
 
 interface TodayData {
@@ -83,6 +86,8 @@ function TodayView({
   onNav: (to: string) => void;
 }) {
   const start = useStartWorkout(settings, today, prog.week);
+  const toast = useToast();
+  const [markDate, setMarkDate] = useState<string | null>(null);
   const { status, week } = prog;
   const dayId = dayIdForDate(today);
   const doneToday = data.recent.find((s) => s.date === today && s.status === 'done');
@@ -100,6 +105,33 @@ function TodayView({
   const nextGoal = ach?.list.filter((x) => !x.unlocked).sort((a, b) => b.current / b.target - a.current / a.target)[0];
   const calStart = weekStartSunday(today);
   const doneDates = new Set(data.recent.filter((s) => s.status === 'done').map((s) => s.date));
+  // Past days (since the program started) she can tick by hand; a hand-made ✓ can be removed.
+  const manualByDate = new Map(data.recent.filter((s) => s.manual && s.status === 'done').map((s) => [s.date, s]));
+  const pickable = new Set(
+    Array.from({ length: 7 }, (_, i) => addDays(calStart, i)).filter(
+      (d) => d < today && d >= settings.startDate && (!doneDates.has(d) || manualByDate.has(d)),
+    ),
+  );
+  const weekDone = new Set(data.recent.filter((s) => s.status === 'done' && s.date >= calStart).map((s) => s.dayId));
+  const defaultFor = (date: string): DayId =>
+    dayIdForDate(date) ?? (['A', 'B', 'C', 'D'] as const).find((d) => !weekDone.has(d)) ?? 'A';
+  const markDay = async (date: string, id: DayId) => {
+    setMarkDate(null);
+    const s = await markDayDone({ date, dayId: id, week: programWeek(settings.startDate, date) });
+    toast({
+      message: `حطينا ✓ على ${WEEKDAYS_AR[weekdayOf(date)]}`,
+      icon: 'check',
+      actionLabel: 'تراجعي',
+      onAction: () => void deleteSession(s.id),
+    });
+  };
+  const unmarkDay = async (date: string) => {
+    setMarkDate(null);
+    const s = manualByDate.get(date);
+    if (!s) return;
+    const snap = await deleteSession(s.id);
+    toast({ message: 'شلنا العلامة', actionLabel: 'تراجعي', onAction: () => snap && void restoreSession(snap) });
+  };
   const dayNum = daysBetween('2026-01-01', today);
   const cyc = cycleStatus(data.periods, today);
   const lowDay = data.habit?.energy === 'low' || (!!settings.cycleTracking && cyc.onPeriod);
@@ -240,7 +272,15 @@ function TodayView({
             {doneThisWeek === 0 ? 'عادي، نبدأ اليوم' : doneThisWeek >= 4 ? 'أسبوع كامل! 🎉' : 'كل حصة تفرق'}
           </p>
         </div>
-        <WeekStrip weekStart={calStart} today={today} doneDates={doneDates} />
+        <WeekStrip weekStart={calStart} today={today} doneDates={doneDates} pickable={pickable} onPick={setMarkDate} />
+        <MarkDaySheet
+          date={markDate}
+          existing={!!markDate && manualByDate.has(markDate)}
+          defaultDay={markDate ? defaultFor(markDate) : 'A'}
+          onClose={() => setMarkDate(null)}
+          onMark={(id) => markDate && void markDay(markDate, id)}
+          onRemove={() => markDate && void unmarkDay(markDate)}
+        />
       </Card>
 
       {status.kind !== 'not-started' && ach && <GoalGradient list={ach.list} onOpen={() => onNav('/progress?tab=badges')} />}

@@ -4,6 +4,8 @@ import {
   applyLight,
   createSession,
   ensureSettings,
+  getActiveSession,
+  markDayDone,
   historyFor,
   lastPerformance,
   logSet,
@@ -170,5 +172,12 @@ describe('backup', () => {
       ok: false,
     });
     expect(validateBackup({ app: 'khotati', version: 1, data: {} })).toMatchObject({ ok: true });
+  });
+
+  it('markDayDone puts a done, hand-made session on a past day', async () => {
+    const s = await markDayDone({ date: '2026-11-30', dayId: 'A', week: 1 });
+    const got = await db.sessions.get(s.id);
+    expect(got).toMatchObject({ date: '2026-11-30', dayId: 'A', status: 'done', manual: true, blocks: [] });
+    expect(await getActiveSession()).toBeUndefined();
   });
 });

@@ -64,20 +64,20 @@ export function Confetti({ pieces = 44 }: { pieces?: number }) {
             ♥
           </span>
         ) : (
-        <span
-          key={i}
-          style={{
-            left: `${b.left}%`,
-            width: b.w,
-            height: b.round ? b.w : b.w * 1.6,
-            background: b.color,
-            borderRadius: b.round ? '50%' : 2,
-            animationDelay: `${b.delay}s`,
-            animationDuration: `${b.dur}s`,
-            ['--rot' as string]: `${b.rot}deg`,
-            ['--drift' as string]: `${b.drift}px`,
-          }}
-        />
+          <span
+            key={i}
+            style={{
+              left: `${b.left}%`,
+              width: b.w,
+              height: b.round ? b.w : b.w * 1.6,
+              background: b.color,
+              borderRadius: b.round ? '50%' : 2,
+              animationDelay: `${b.delay}s`,
+              animationDuration: `${b.dur}s`,
+              ['--rot' as string]: `${b.rot}deg`,
+              ['--drift' as string]: `${b.drift}px`,
+            }}
+          />
         ),
       )}
     </div>
@@ -90,8 +90,20 @@ export function Sparkles({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 60 40" className={className}>
       <path d={star} fill={colors.pink[400]} className="sparkle" transform="translate(4 6)" />
-      <path d={star} fill={colors.blue[500]} className="sparkle" style={{ animationDelay: '0.8s' }} transform="translate(30 0) scale(0.7)" />
-      <path d={star} fill={colors.pink[600]} className="sparkle" style={{ animationDelay: '1.5s' }} transform="translate(44 22) scale(0.9)" />
+      <path
+        d={star}
+        fill={colors.blue[500]}
+        className="sparkle"
+        style={{ animationDelay: '0.8s' }}
+        transform="translate(30 0) scale(0.7)"
+      />
+      <path
+        d={star}
+        fill={colors.pink[600]}
+        className="sparkle"
+        style={{ animationDelay: '1.5s' }}
+        transform="translate(44 22) scale(0.9)"
+      />
     </svg>
   );
 }
@@ -139,7 +151,12 @@ export function AchievementTile({
         )}
       >
         {BADGE_DUO[a.id] ? (
-          <DuoIcon name={BADGE_DUO[a.id]!} tone={unlocked ? 'sun' : 'blue'} size={size === 'lg' ? 42 : 30} className={unlocked ? 'text-white' : 'text-muted'} />
+          <DuoIcon
+            name={BADGE_DUO[a.id]!}
+            tone={unlocked ? 'sun' : 'blue'}
+            size={size === 'lg' ? 42 : 30}
+            className={unlocked ? 'text-white' : 'text-muted'}
+          />
         ) : (
           <Icon name={ICON[a.icon]} size={size === 'lg' ? 38 : 26} />
         )}
@@ -173,10 +190,15 @@ export function WeekStrip({
   weekStart,
   today,
   doneDates,
+  pickable,
+  onPick,
 }: {
   weekStart: string;
   today: string;
   doneDates: ReadonlySet<string>;
+  /** Past days she can tap to put (or remove) a ✓ by hand. */
+  pickable?: ReadonlySet<string>;
+  onPick?: (date: string) => void;
 }) {
   return (
     <ol className="grid grid-cols-7 gap-1" aria-label="أيام الأسبوع">
@@ -186,26 +208,39 @@ export function WeekStrip({
         const done = doneDates.has(date);
         const isToday = date === today;
         const label = `${WEEKDAYS_AR[i]}: ${id ? DAYS[id].nameAr : 'راحة'}${done ? '، تم' : ''}${isToday ? '، اليوم' : ''}`;
+        const canPick = !!onPick && !!pickable?.has(date);
+        const Wrap = canPick ? 'button' : 'div';
         return (
-          <li key={date} aria-label={label} className="flex flex-col items-center gap-1">
-            <span className={cx('text-caption font-semibold', isToday ? 'text-pink-ink' : 'text-muted')} aria-hidden="true">
-              {WEEKDAYS_AR[i]!.replace('ال', '').slice(0, 3)}
-            </span>
-            <span
-              aria-hidden="true"
-              className={cx(
-                'inline-flex h-10 w-10 items-center justify-center rounded-full text-body font-bold transition-colors duration-base',
-                done
-                  ? 'bg-leaf text-white'
-                  : isToday
-                    ? 'bg-rose text-white ring-4 ring-pink-100'
-                    : id
-                      ? 'bg-blue-100 text-blue-ink'
-                      : 'bg-surface text-muted shadow-soft',
-              )}
+          <li key={date} aria-label={canPick ? undefined : label}>
+            <Wrap
+              {...(canPick
+                ? {
+                    type: 'button' as const,
+                    onClick: () => onPick(date),
+                    'aria-label': `${label}، ${done ? 'اضغطي لتعديل العلامة' : 'اضغطي لو رحتي النادي هذا اليوم'}`,
+                  }
+                : {})}
+              className={cx('flex w-full flex-col items-center gap-1', canPick && 'pressable -my-1 rounded-lg py-1')}
             >
-              {done ? <Icon name="check" size={20} /> : id ?? <Icon name="moon" size={18} />}
-            </span>
+              <span className={cx('text-caption font-semibold', isToday ? 'text-pink-ink' : 'text-muted')} aria-hidden="true">
+                {WEEKDAYS_AR[i]!.replace('ال', '').slice(0, 3)}
+              </span>
+              <span
+                aria-hidden="true"
+                className={cx(
+                  'inline-flex h-10 w-10 items-center justify-center rounded-full text-body font-bold transition-colors duration-base',
+                  done
+                    ? 'bg-leaf text-white'
+                    : isToday
+                      ? 'bg-rose text-white ring-4 ring-pink-100'
+                      : id
+                        ? 'bg-blue-100 text-blue-ink'
+                        : 'bg-surface text-muted shadow-soft',
+                )}
+              >
+                {done ? <Icon name="check" size={20} /> : (id ?? <Icon name="moon" size={18} />)}
+              </span>
+            </Wrap>
           </li>
         );
       })}
@@ -237,7 +272,9 @@ export function Journey({ week }: { week: number }) {
                 <div className="h-3 overflow-hidden rounded-full bg-blue-100">
                   <div className="journey-fill fill-grow h-full rounded-full" style={{ width: `${(doneW / span) * 100}%` }} />
                 </div>
-                <p className={cx('mt-1 text-center text-caption', phase?.id === p.id ? 'font-bold text-pink-ink' : 'text-muted')}>{p.nameAr}</p>
+                <p className={cx('mt-1 text-center text-caption', phase?.id === p.id ? 'font-bold text-pink-ink' : 'text-muted')}>
+                  {p.nameAr}
+                </p>
               </div>
             );
           })}
@@ -245,7 +282,9 @@ export function Journey({ week }: { week: number }) {
       </div>
       {phase && (
         <p className="mt-1 text-caption text-muted">
-          {left === 0 ? `آخر أسبوع في «${phase.nameAr}» — المرحلة الجاية قريب!` : `باقي ${left} ${left === 1 ? 'أسبوع' : 'أسابيع'} على نهاية «${phase.nameAr}»`}
+          {left === 0
+            ? `آخر أسبوع في «${phase.nameAr}» — المرحلة الجاية قريب!`
+            : `باقي ${left} ${left === 1 ? 'أسبوع' : 'أسابيع'} على نهاية «${phase.nameAr}»`}
         </p>
       )}
     </div>
