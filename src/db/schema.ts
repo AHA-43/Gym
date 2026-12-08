@@ -109,6 +109,9 @@ export interface Session {
   stretchDone?: boolean;
   /** «يعني تقريبًا وزن …» shown on the summary (kept so it never repeats). */
   compareId?: string;
+  /** Title and sub-line shown on the summary (kept so they never repeat). */
+  praise?: string;
+  closer?: string;
 }
 
 export interface SetLog {

@@ -1,3 +1,4 @@
+import { PRAISE, pickFresh } from '../logic/praise';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -514,7 +515,9 @@ function HomeSummary({ session, onClose }: { session: HomeSession; onClose: () =
         <span className="medal anim-cheer mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full text-white">
           <DuoIcon name="medal" tone="sun" size={46} />
         </span>
-        <h1 className="mt-3 text-display">أحسنتي!</h1>
+        <h1 className="mt-3 text-display" data-testid="done-title">
+          {pickFresh(PRAISE, [], session.startedAt / 1000)}
+        </h1>
         <p className="text-muted">خلصتي تمرين البيت — {w.nameAr}. ما فوّتي يومك.</p>
       </div>
       <div className="mt-6 grid grid-cols-3 gap-3 text-center">

@@ -163,3 +163,7 @@ Chosen only where it fits a calm, feminine, touch-first fitness companion; each 
 
 - «يعني تقريبًا وزن …» now comes from a ladder of 21 things (cat → school bus → truck) in `logic/compare.ts`. Only rungs within 0.4×–1× of the lifted kg are candidates; the phrase says «تقريبًا / أكثر من / حوالي ضعف» honestly. The pick is saved on the session (`compareId`) once it is done and the next sessions skip the last 12 picks; if every close rung was used, the one shown longest ago returns.
 - The top of the summary has a «رحلتك» card: session X of 48 (12 weeks × 4), sessions and weeks left, a milestone line, sessions left this week and the next training day (`logic/journey.ts`).
+
+## v12b — varied praise
+
+- «أحسنتي» was replaced by user-approved lists in `logic/praise.ts`: praise words (normal workout), PR words (personal record) and 26 sub-lines. The title and sub-line are saved on the session (`praise`, `closer`); the next sessions skip the last 8 words, so nothing repeats back to back. The rest-overlay PR badge and home workout use the same lists.

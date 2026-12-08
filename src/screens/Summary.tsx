@@ -9,6 +9,7 @@ import { CountUp } from '../components/CountUp';
 import { ACHIEVEMENTS, isUnlocked, totalVolume, type Achievement } from '../logic/achievements';
 import { comparisonText, pickComparison, rungById } from '../logic/compare';
 import { journeyProgress } from '../logic/journey';
+import { CLOSERS, PRAISE, PRAISE_PR, pickFresh } from '../logic/praise';
 import { addDays } from '../logic/dates';
 import { useNavigate, useParams } from 'react-router-dom';
 import { playFanfare } from '../hooks/feedback';
@@ -48,8 +49,14 @@ export default function Summary() {
       .slice(0, 12)
       .map((x) => x.compareId!);
     const doneAll = all.filter((x) => x.status === 'done' || x.id === id);
+    const recentOf = (k: 'praise' | 'closer') =>
+      all
+        .filter((x) => x.id !== id && x[k])
+        .sort((a, b) => b.startedAt - a.startedAt)
+        .slice(0, 12)
+        .map((x) => x[k]!);
     const progress = { done: doneAll.length, doneThisWeek: doneAll.filter((x) => x.week === s.week).length };
-    return { s, sets, firstTimes, recent, progress };
+    return { s, sets, firstTimes, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), progress };
   }, [id]);
 
   if (data === undefined) return <Skeleton className="m-4 h-64" />;
@@ -63,8 +70,6 @@ export default function Summary() {
   return <SummaryView data={data} onNav={nav} />;
 }
 
-const CLOSERS = ['جسمك يشكرك على هالحصة.', 'كل حصة تقربك من هدفك.', 'فخورين فيك — ارتاحي وكلي بروتين.', 'خطوة جديدة في رحلتك. كمّلي!'];
-
 function SummaryView({
   data,
   onNav: nav,
@@ -74,11 +79,13 @@ function SummaryView({
     sets: import('../db/schema').SetLog[];
     firstTimes: string[];
     recent: string[];
+    recentPraise: string[];
+    recentCloser: string[];
     progress: { done: number; doneThisWeek: number };
   };
   onNav: (to: string) => void;
 }) {
-  const { s, sets, firstTimes, recent, progress } = data;
+  const { s, sets, firstTimes, recent, recentPraise, recentCloser, progress } = data;
   const toast = useToast();
   const [newBadges, setNewBadges] = useState<{ a: Achievement; current: number; target: number }[]>([]);
   const [party, setParty] = useState(false);
@@ -105,6 +112,9 @@ function SummaryView({
     // Celebrate once per visit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.id]);
+  const prs = sets.filter((x) => x.isPR);
+  const praise = s.praise ?? pickFresh(prs.length > 0 ? PRAISE_PR : PRAISE, recentPraise, s.startedAt / 1000);
+  const closer = s.closer ?? pickFresh(CLOSERS, recentCloser, s.startedAt / 997);
   const volume = totalVolume(sets);
   const pickedCompare = pickComparison(volume, recent, s.startedAt / 1000);
   const savedRung = s.compareId ? rungById(s.compareId) : undefined;
@@ -112,12 +122,16 @@ function SummaryView({
   const compareToSave = pickedCompare?.id;
   useEffect(() => {
     // Keep the pick once the workout is done, so it never changes and the next ones avoid it.
-    if (s.status === 'done' && !s.compareId && compareToSave) void db.sessions.update(s.id, { compareId: compareToSave });
-  }, [s.id, s.status, s.compareId, compareToSave]);
+    if (s.status !== 'done') return;
+    const patch: Partial<import('../db/schema').Session> = {};
+    if (!s.compareId && compareToSave) patch.compareId = compareToSave;
+    if (!s.praise) patch.praise = praise;
+    if (!s.closer) patch.closer = closer;
+    if (Object.keys(patch).length > 0) void db.sessions.update(s.id, patch);
+  }, [s.id, s.status, s.compareId, s.praise, s.closer, compareToSave, praise, closer]);
   const journey = journeyProgress({ done: progress.done, week: s.week, doneThisWeek: progress.doneThisWeek });
   const end = s.finishedAt ?? Date.now();
   const minutes = Math.max(1, Math.round((end - s.startedAt) / 60000));
-  const prs = sets.filter((x) => x.isPR);
   const peak = pickPeak(sets);
   const next = nextTrainingDay(s.date);
   const pending = s.status === 'active' ? firstIncompleteBlock(s, sets, s.blockIndex) : -1;
@@ -132,11 +146,11 @@ function SummaryView({
         <span className="medal anim-cheer mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full text-white">
           <DuoIcon name="medal" tone="sun" size={46} />
         </span>
-        <h1 className="mt-3 text-display">
-          <RevealText text="أحسنتي!" gradient />
+        <h1 className="mt-3 text-display" data-testid="done-title">
+          <RevealText text={praise} gradient />
         </h1>
         <p className="text-muted">
-          {DAYS[s.dayId].nameAr} · {CLOSERS[(s.startedAt / 1000) % CLOSERS.length | 0]}
+          {DAYS[s.dayId].nameAr} · {closer}
         </p>
       </div>
 

@@ -25,7 +25,7 @@ export async function passLearn(page: Page) {
 
 export async function logSet(page: Page) {
   await page.getByRole('button', { name: /^تم/ }).click();
-  await expect(page.getByRole('dialog', { name: 'وقت الراحة' }).or(page.getByRole('heading', { name: 'أحسنتي!' }))).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'وقت الراحة' }).or(page.getByTestId('done-title'))).toBeVisible();
 }
 
 export async function skipRest(page: Page) {

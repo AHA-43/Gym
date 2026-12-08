@@ -104,9 +104,9 @@ test('finish: summary, then cardio, stretch, back to today', async ({ page }) =>
   await skipRest(page);
   await page.getByRole('button', { name: 'المزيد' }).click();
   await page.getByRole('button', { name: /أنهي تمرين اليوم/ }).click();
-  await expect(page.getByRole('heading', { name: 'أحسنتي!' })).toBeVisible();
+  await expect(page.getByTestId('done-title')).toBeVisible();
   await page.getByRole('button', { name: 'رجوع لليوم' }).click();
-  await expect(page.getByText('أحسنتي! خلصتي تمرين اليوم')).toBeVisible();
+  await expect(page.getByTestId('done-today')).toContainText('خلصتي تمرين اليوم');
 });
 
 test('full cardio path after the last exercise', async ({ page }) => {
@@ -121,12 +121,12 @@ test('full cardio path after the last exercise', async ({ page }) => {
   await logSet(page);
   await skipRest(page);
   await logSet(page);
-  await expect(page.getByRole('heading', { name: 'أحسنتي!' })).toBeVisible();
+  await expect(page.getByTestId('done-title')).toBeVisible();
   await page.getByRole('button', { name: /يلا الكارديو/ }).click();
   await expect(page.getByRole('heading', { name: 'كارديو بعد التمرين' })).toBeVisible();
   await page.getByRole('button', { name: 'خلصت الكارديو' }).click();
   await page.getByRole('button', { name: 'خلصت التمدد' }).click();
-  await expect(page.getByText('أحسنتي! خلصتي تمرين اليوم')).toBeVisible();
+  await expect(page.getByTestId('done-today')).toContainText('خلصتي تمرين اليوم');
 });
 
 test('rest day shows steps goal; Saturday shows the cardio plan', async ({ page }) => {
@@ -342,7 +342,7 @@ test('home workout: pick, log sets with rest, finish, habit is ticked', async ({
   // 5 exercises × 2 sets in phase 1.
   for (let i = 0; i < 10; i++) {
     await page.getByRole('button', { name: /^تم — سجّلي/ }).click();
-    const done = page.getByRole('heading', { name: 'أحسنتي!' });
+    const done = page.getByTestId('done-title');
     if (i < 9) {
       await page.getByRole('button', { name: 'يلا', exact: true }).click();
     } else {
@@ -378,7 +378,7 @@ test('home workout: hold timer, resume after leaving, light day', async ({ page 
   await expect(page.getByRole('heading', { name: 'بلانك على الركبتين' })).toBeVisible();
   await page.getByRole('button', { name: /ابدئي المؤقت/ }).click();
   await page.getByRole('button', { name: /وقفت/ }).click();
-  await expect(page.getByRole('heading', { name: 'أحسنتي!' })).toBeVisible();
+  await expect(page.getByTestId('done-title')).toBeVisible();
 });
 
 test('swap: any exercise offers 2+ alternatives, from the header chip or the bottom bar', async ({ page }) => {

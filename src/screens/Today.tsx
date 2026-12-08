@@ -30,6 +30,7 @@ import { RevealText } from '../components/RevealText';
 import { VacationCard } from '../components/Vacation';
 import { GoalGradient } from '../components/GoalGradient';
 import { PlanCard } from '../components/PlanCard';
+import { PRAISE, pickFresh } from '../logic/praise';
 
 interface TodayData {
   active: Session | undefined;
@@ -185,7 +186,9 @@ function TodayView({
           <span className="gradient-tile anim-pop mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full text-navy">
             <DuoIcon name="medal" tone="sun" size={36} />
           </span>
-          <h2 className="mt-2 text-title">أحسنتي! خلصتي تمرين اليوم</h2>
+          <h2 className="mt-2 text-title" data-testid="done-today">
+            {doneToday.praise ?? pickFresh(PRAISE, [], doneToday.startedAt / 1000)} خلصتي تمرين اليوم
+          </h2>
           <p className="text-muted">ارتاحي، واشربي موية، وكلي بروتين.</p>
           <Button variant="secondary" className="mt-3" onClick={() => onNav(`/summary/${doneToday.id}`)}>
             شوفي الملخص

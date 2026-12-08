@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { PRAISE_PR, pickFresh } from '../../logic/praise';
+import { useEffect, useMemo, useRef } from 'react';
 import { playTimerEnd } from '../../hooks/feedback';
 import { useNow } from '../../hooks/useApp';
 import type { Effort } from '../../logic/progression';
@@ -51,6 +52,8 @@ export function RestOverlay({
   cheer?: string;
 }) {
   const now = useNow(250);
+  // Stable while the overlay is open (the +15 s button moves endsAt); skips lines that repeat «رقم جديد».
+  const prWord = useMemo(() => pickFresh(PRAISE_PR.filter((w) => !w.includes('رقم جديد')), [], Date.now() / 1000).replace('!', ''), []);
   const left = Math.max(0, Math.ceil((endsAt - now) / 1000));
   const finished = left === 0;
   const fired = useRef(false);
@@ -91,7 +94,7 @@ export function RestOverlay({
             <Confetti pieces={26} />
             <span className="peak-burst">
               <Badge tone="pink" icon="trophy" className="anim-pop px-4 py-1 text-body">
-                رقم جديد لك! أحسنتي
+                رقم جديد لك! {prWord}
               </Badge>
             </span>
           </>
