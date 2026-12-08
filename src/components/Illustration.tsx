@@ -565,39 +565,8 @@ const SCENES: Record<IllustrationKey, Scene> = {
       </>
     );
   },
-  'pec-deck': (m, t) => {
-    const pose: FrontPose = {
-      cx: 80,
-      hipY: 66,
-      left: { upper: lerp(186, 168, t), fore: lerp(-94, -62, t) },
-      right: { upper: lerp(-6, 12, t), fore: lerp(-86, -118, t) },
-      legL: { thigh: 100, shin: 92, thighLen: 6, shinLen: 15 },
-      legR: { thigh: 80, shin: 88, thighLen: 6, shinLen: 15 },
-    };
-    const j = frontJoints(pose);
-    return (
-      <>
-        <Shadow cx={80} w={66} />
-        <Tube d="M80,88 V16 H136 M70,88 H90 M128,88 H150" />
-        <Pulley c={p(135.5, 16)} />
-        <Stack x={128} y={42} h={44} lift={t} />
-        <Pad x={66} y={66} w={28} h={5} />
-        <Pad x={72} y={36} w={16} h={30} />
-        <Tube d={`M74,18 L${j.haL.x},${j.haL.y - 2} M86,18 L${j.haR.x},${j.haR.y - 2}`} w={3} />
-        <FrontFigure
-          pose={pose}
-          front={
-            <>
-              <Pad x={j.elL.x - 3.5} y={j.haL.y - 4} w={6} h={j.elL.y - j.haL.y + 8} />
-              <Pad x={j.elR.x - 2.5} y={j.haR.y - 4} w={6} h={j.elR.y - j.haR.y + 8} />
-            </>
-          }
-        />
-        <Arrow markerId={m} d={`M${j.elL.x - 10},${j.elL.y + 8} H${j.elL.x - 2}`} />
-        <Arrow markerId={m} d={`M${j.elR.x + 10},${j.elR.y + 8} H${j.elR.x + 2}`} />
-      </>
-    );
-  },
+  'pec-deck': (m, t) => pecDeckScene(m, t, false),
+  'reverse-pec-deck': (m, t) => pecDeckScene(m, t, true),
   'seated-dip': (m, t) => {
     const hand = lerpPt(p(60, 54), p(55, 72.3), t);
     const pose = seated({ arm: armTo(p(56, 70), -90, hand, -1) });
@@ -773,6 +742,41 @@ const SCENES: Record<IllustrationKey, Scene> = {
     );
   },
 };
+
+function pecDeckScene(m: string, t: number, reverse: boolean) {
+  const tt = reverse ? 1 - t : t;
+    const pose: FrontPose = {
+      cx: 80,
+      hipY: 66,
+      left: { upper: lerp(186, 168, tt), fore: lerp(-94, -62, tt) },
+      right: { upper: lerp(-6, 12, tt), fore: lerp(-86, -118, tt) },
+      legL: { thigh: 100, shin: 92, thighLen: 6, shinLen: 15 },
+      legR: { thigh: 80, shin: 88, thighLen: 6, shinLen: 15 },
+    };
+    const j = frontJoints(pose);
+    return (
+      <>
+        <Shadow cx={80} w={66} />
+        <Tube d="M80,88 V16 H136 M70,88 H90 M128,88 H150" />
+        <Pulley c={p(135.5, 16)} />
+        <Stack x={128} y={42} h={44} lift={t} />
+        <Pad x={66} y={66} w={28} h={5} />
+        <Pad x={72} y={36} w={16} h={30} />
+        <Tube d={`M74,18 L${j.haL.x},${j.haL.y - 2} M86,18 L${j.haR.x},${j.haR.y - 2}`} w={3} />
+        <FrontFigure
+          pose={pose}
+          front={
+            <>
+              <Pad x={j.elL.x - 3.5} y={j.haL.y - 4} w={6} h={j.elL.y - j.haL.y + 8} />
+              <Pad x={j.elR.x - 2.5} y={j.haR.y - 4} w={6} h={j.elR.y - j.haR.y + 8} />
+            </>
+          }
+        />
+        <Arrow markerId={m} d={reverse ? `M${j.elL.x - 2},${j.elL.y + 8} H${j.elL.x - 10}` : `M${j.elL.x - 10},${j.elL.y + 8} H${j.elL.x - 2}`} />
+        <Arrow markerId={m} d={reverse ? `M${j.elR.x + 2},${j.elR.y + 8} H${j.elR.x + 10}` : `M${j.elR.x + 10},${j.elR.y + 8} H${j.elR.x + 2}`} />
+      </>
+    );
+  }
 
 function legPress(m: string, t: number, bent: { x: number; y: number }, straight: { x: number; y: number }) {
   const hip = p(46, 74);

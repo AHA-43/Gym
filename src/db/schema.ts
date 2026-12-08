@@ -62,6 +62,8 @@ export interface SlotState {
   effort: EffortHint;
   heavy: boolean;
   useAlt: boolean;
+  /** Which alternative is in use (default: the primary one). */
+  altId?: string;
   skipped: boolean;
   later: boolean;
   painStopped: boolean;

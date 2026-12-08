@@ -4,7 +4,7 @@ import { HowTo, SetupGuideView, VideoLink } from '../components/HowTo';
 import { Illustration } from '../components/Illustration';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, RowLink, SectionTitle, cx } from '../components/ui';
-import { EXERCISES, findExercise, getExercise } from '../data/exercises';
+import { EXERCISES, alternativesOf, findExercise } from '../data/exercises';
 import type { ExerciseDef } from '../data/types';
 import { db } from '../db/schema';
 import { fmtKg } from '../logic/progression';
@@ -45,8 +45,8 @@ export default function ExerciseDetail() {
   const ex = findExercise(id);
   const ms = useLiveQuery(() => db.machineSettings.get(id), [id]);
   if (!ex) return <Screen title="ما لقينا التمرين" />;
-  const alt = ex.alternativeId ? getExercise(ex.alternativeId) : undefined;
-  const mainFor = EXERCISES.filter((e) => e.alternativeId === ex.id);
+  const alts = alternativesOf(ex);
+  const mainFor = EXERCISES.filter((e) => alternativesOf(e).some((a) => a.id === ex.id));
   return (
     <Screen>
       <div className="mt-2 flex items-center gap-2">
@@ -82,11 +82,13 @@ export default function ExerciseDetail() {
           <Targets ex={ex} />
         </>
       )}
-      {alt && (
+      {alts.length > 0 && (
         <>
-          <SectionTitle>الجهاز مشغول؟ البديل</SectionTitle>
+          <SectionTitle>الجهاز مشغول؟ البدائل</SectionTitle>
           <Card className="p-2">
-            <RowLink title={alt.nameAr} subtitle={ex.alternativeNote ?? alt.nameEn} onClick={() => nav(`/more/exercises/${alt.id}`)} />
+            {alts.map((a, i) => (
+              <RowLink key={a.id} title={a.nameAr} subtitle={i === 0 ? (ex.alternativeNote ?? a.nameEn) : a.nameEn} onClick={() => nav(`/more/exercises/${a.id}`)} />
+            ))}
           </Card>
         </>
       )}

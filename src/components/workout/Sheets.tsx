@@ -2,7 +2,7 @@ import type { ExerciseDef } from '../../data/types';
 import { STOP_SIGNS } from '../../data/guide';
 import type { SetLog } from '../../db/schema';
 import { type LiftBlock, slotComplete, workSetsFor } from '../../logic/sessionModel';
-import { getExercise } from '../../data/exercises';
+import { activeExercise } from '../../data/exercises';
 import { useFlip } from '../../hooks/useFlip';
 import { BottomSheet } from '../BottomSheet';
 import { HoldButton } from '../HoldButton';
@@ -45,12 +45,13 @@ const OptionButton = ({
   </button>
 );
 
-/** «الجهاز مشغول؟» — swap to the alternative, or do the next exercise first. */
+/** «بدّلي التمرين» — busy machine or just not today: pick any alternative, go back, or do it later. */
 export function BusySheet({
   open,
   onClose,
   main,
-  alt,
+  alts,
+  current,
   usingAlt,
   canLater,
   onUseAlt,
@@ -60,36 +61,32 @@ export function BusySheet({
   open: boolean;
   onClose: () => void;
   main: ExerciseDef;
-  alt?: ExerciseDef;
+  alts: readonly ExerciseDef[];
+  current: ExerciseDef;
   usingAlt: boolean;
   canLater: boolean;
-  onUseAlt: () => void;
+  onUseAlt: (id: string) => void;
   onUseMain: () => void;
   onLater: () => void;
 }) {
   return (
-    <BottomSheet open={open} onClose={onClose} title="الجهاز مشغول؟">
-      <p className="mb-3 text-muted">لا تنتظرين كثير. اختاري وحدة:</p>
+    <BottomSheet open={open} onClose={onClose} title="بدّلي التمرين">
+      <p className="mb-3 text-muted">الجهاز مشغول؟ أو ما تبغينه اليوم؟ لا تنتظرين، اختاري وحدة:</p>
       <div className="space-y-3">
-        {usingAlt ? (
-          <OptionButton title={`رجعي لـ ${main.nameAr}`} body="الجهاز الأساسي فضى" ex={main} onClick={onUseMain} />
-        ) : (
-          alt && (
+        {usingAlt && <OptionButton title={`رجعي لـ ${main.nameAr}`} body="التمرين الأساسي" ex={main} onClick={onUseMain} />}
+        {alts
+          .filter((a) => a.id !== current.id)
+          .map((a, i) => (
             <OptionButton
-              title={`البديل: ${alt.nameAr}`}
-              body={main.alternativeNote ?? alt.nameEn}
-              ex={alt}
-              onClick={onUseAlt}
+              key={a.id}
+              title={`${usingAlt ? 'بديل ثاني' : 'البديل'}: ${a.nameAr}`}
+              body={i === 0 && !usingAlt && main.alternativeNote ? `${a.muscles} · ${main.alternativeNote}` : a.muscles}
+              ex={a}
+              onClick={() => onUseAlt(a.id)}
             />
-          )
-        )}
+          ))}
         {canLater && (
-          <OptionButton
-            title="سوّي اللي بعده وارجعي له"
-            body="نحطه في «بعدين» آخر التمرين"
-            icon="later"
-            onClick={onLater}
-          />
+          <OptionButton title="سوّي اللي بعده وارجعي له" body="نحطه في «بعدين» آخر التمرين" icon="later" onClick={onLater} />
         )}
       </div>
     </BottomSheet>
@@ -165,7 +162,7 @@ export function OrderSheet({
       <ol ref={listRef} className="space-y-2">
         {block.order.map((si, c) => {
           const slot = block.slots[si]!;
-          const ex = getExercise(slot.useAlt ? (getExercise(slot.exerciseId).alternativeId ?? slot.exerciseId) : slot.exerciseId);
+          const ex = activeExercise(slot);
           const n = workSetsFor(sets, blockIndex, si).length;
           const done = slotComplete(slot, n);
           return (

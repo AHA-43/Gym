@@ -27,6 +27,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '10–20',
     startKg: 10,
     targets: { w4: '20–25', w8: '30–35', w12: '40+' },
+    moreAlternativeIds: ['cable-hip-abduction'],
     stepKg: 5,
     compound: true,
     illustration: 'hip-thrust',
@@ -49,6 +50,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '10–15',
     startKg: 10,
     targets: { w4: '15', w8: '17.5', w12: '20+' },
+    moreAlternativeIds: ['high-foot-leg-press'],
     stepKg: 2.5,
     compound: false,
     illustration: 'leg-curl',
@@ -71,6 +73,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '15',
     startKg: 15,
     targets: { w4: '17.5–20', w8: '22.5', w12: '25+' },
+    moreAlternativeIds: ['close-grip-pulldown'],
     stepKg: 2.5,
     compound: true,
     illustration: 'lat-pulldown',
@@ -93,6 +96,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '10',
     startKg: 10,
     targets: { w4: '12.5', w8: '15', w12: '17.5–20' },
+    moreAlternativeIds: ['seated-dip'],
     stepKg: 2.5,
     compound: true,
     illustration: 'chest-press',
@@ -115,6 +119,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '5',
     startKg: 5,
     targets: { w4: '7.5', w8: '10', w12: '12.5' },
+    moreAlternativeIds: ['chest-press'],
     stepKg: 2.5,
     compound: false,
     illustration: 'triceps-pushdown',
@@ -137,6 +142,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '15',
     startKg: 15,
     targets: { w4: '17.5–20', w8: '22.5', w12: '25+' },
+    moreAlternativeIds: ['lat-pulldown'],
     stepKg: 2.5,
     compound: true,
     illustration: 'seated-cable-row',
@@ -159,6 +165,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '5–10',
     startKg: 5,
     targets: { w4: '7.5–10', w8: '10–12.5', w12: '12.5–15' },
+    moreAlternativeIds: ['cable-lateral-raise'],
     stepKg: 2.5,
     compound: false,
     illustration: 'shoulder-press',
@@ -181,6 +188,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '2.5–5',
     startKg: 2.5,
     targets: { w4: '5', w8: '5–7.5', w12: '7.5' },
+    moreAlternativeIds: ['reverse-pec-deck', 'shoulder-press'],
     stepKg: 2.5,
     compound: false,
     illustration: 'lateral-raise',
@@ -203,6 +211,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '5',
     startKg: 5,
     targets: { w4: '7.5', w8: '10', w12: '12.5' },
+    moreAlternativeIds: ['close-grip-pulldown'],
     stepKg: 2.5,
     compound: false,
     illustration: 'biceps-curl',
@@ -225,6 +234,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '20–40',
     startKg: 20,
     targets: { w4: '35–45', w8: '50–60', w12: '65+' },
+    moreAlternativeIds: ['high-foot-leg-press'],
     stepKg: 5,
     compound: true,
     illustration: 'leg-press',
@@ -247,6 +257,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '20',
     startKg: 20,
     targets: { w4: '25', w8: '30', w12: '35+' },
+    moreAlternativeIds: ['hip-thrust'],
     stepKg: 5,
     compound: false,
     illustration: 'hip-abduction',
@@ -269,6 +280,7 @@ export const EXERCISES: readonly ExerciseDef[] = [
     startDisplay: '15',
     startKg: 15,
     targets: { w4: '17.5', w8: '20', w12: '22.5+' },
+    moreAlternativeIds: ['lat-pulldown'],
     stepKg: 2.5,
     compound: true,
     illustration: 'close-grip-pulldown',
@@ -288,6 +300,8 @@ export const EXERCISES: readonly ExerciseDef[] = [
       'ارجعي ببطء بدون ما تخلين الأوزان تضرب.',
     ],
     caution: 'الحركة من البطن، لا تسحبين برقبتك أو يدينك.',
+    alternativeId: 'pallof-press',
+    alternativeNote: 'نفس عدد الجولات.',
     stepKg: 2.5,
     compound: false,
     illustration: 'ab-crunch',
@@ -306,6 +320,8 @@ export const EXERCISES: readonly ExerciseDef[] = [
       'اثبتي ثانيتين، وبعدين رجّعيه لصدرك ببطء.',
     ],
     caution: 'لا تلفّين جسمك، البطن مشدود والحوض ثابت.',
+    alternativeId: 'ab-crunch',
+    alternativeNote: 'نفس عدد الجولات.',
     stepKg: 2.5,
     compound: false,
     illustration: 'pallof-press',
@@ -383,6 +399,24 @@ export const EXERCISES: readonly ExerciseDef[] = [
     stepKg: 2.5,
     compound: false,
     illustration: 'pec-deck',
+    addedContent: true,
+  },
+  {
+    id: 'reverse-pec-deck',
+    kind: 'alternative',
+    nameAr: 'جهاز الأكتاف الخلفية',
+    nameEn: 'Reverse Pec Deck',
+    muscles: 'الأكتاف الخلفية · أعلى الظهر',
+    benefit: 'يشد الجزء الخلفي من الأكتاف وأعلى الظهر، ويحسّن وقفة الظهر.',
+    steps: [
+      'اجلسي مواجهة المسند، وصدرك عليه، وامسكي المقابض قدامك.',
+      'افتحي ذراعينك للخلف لين مستوى الكتف، والكوع مثني شوي.',
+      'رجّعيها لقدام ببطء بدون ما تخلين الأوزان تضرب.',
+    ],
+    caution: 'ابدئي بوزن خفيف، والكتوف تحت بعيد عن الأذن.',
+    stepKg: 2.5,
+    compound: false,
+    illustration: 'reverse-pec-deck',
     addedContent: true,
   },
   {
@@ -485,6 +519,20 @@ export function getExercise(id: string): ExerciseDef {
   const ex = byId.get(id);
   if (!ex) throw new Error(`Unknown exercise: ${id}`);
   return ex;
+}
+
+/** All swap options for an exercise, primary first. */
+export function alternativesOf(ex: ExerciseDef): ExerciseDef[] {
+  const ids = [ex.alternativeId, ...(ex.moreAlternativeIds ?? [])].filter((x): x is string => !!x && x !== ex.id);
+  return [...new Set(ids)].map((id) => getExercise(id));
+}
+
+/** The exercise actually performed in a slot (main, or the chosen alternative). */
+export function activeExercise(slot: { exerciseId: string; useAlt: boolean; altId?: string }): ExerciseDef {
+  const main = getExercise(slot.exerciseId);
+  if (!slot.useAlt) return main;
+  const alts = alternativesOf(main);
+  return alts.find((a) => a.id === slot.altId) ?? alts[0] ?? main;
 }
 
 export function findExercise(id: string): ExerciseDef | undefined {

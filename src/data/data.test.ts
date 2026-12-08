@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAYS, SATURDAY_ARMS } from './days';
-import { EXERCISES, findExercise, getExercise, videoUrl } from './exercises';
+import { EXERCISES, activeExercise, alternativesOf, findExercise, getExercise, videoUrl } from './exercises';
 import { SETUP } from './setup';
 
 describe('content integrity', () => {
@@ -10,6 +10,20 @@ describe('content integrity', () => {
   });
   it('every alternative id resolves', () => {
     for (const e of EXERCISES) if (e.alternativeId) expect(findExercise(e.alternativeId)).toBeDefined();
+  });
+  it('every main exercise has 2+ distinct alternatives, abs 1+, none pointing at itself', () => {
+    for (const e of EXERCISES.filter((x) => x.kind === 'main' || x.kind === 'abs')) {
+      const alts = alternativesOf(e);
+      expect(alts.length, e.id).toBeGreaterThanOrEqual(e.kind === 'main' ? 2 : 1);
+      expect(alts.map((a) => a.id)).not.toContain(e.id);
+      expect(new Set(alts.map((a) => a.id)).size).toBe(alts.length);
+    }
+  });
+  it('activeExercise picks the chosen alternative, else the primary', () => {
+    const base = { exerciseId: 'lateral-raise', useAlt: true };
+    expect(activeExercise({ ...base }).id).toBe('cable-lateral-raise');
+    expect(activeExercise({ ...base, altId: 'reverse-pec-deck' }).id).toBe('reverse-pec-deck');
+    expect(activeExercise({ exerciseId: 'lateral-raise', useAlt: false, altId: 'reverse-pec-deck' }).id).toBe('lateral-raise');
   });
   it('training days have 5 exercises each; ids unique', () => {
     expect(DAYS.A.exercises).toHaveLength(5);

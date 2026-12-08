@@ -58,7 +58,7 @@ const SWATCHES: { name: string; hex: string; text?: boolean }[] = [
 const ILLUS: IllustrationKey[] = [
   'hip-thrust', 'leg-curl', 'lat-pulldown', 'chest-press', 'triceps-pushdown', 'seated-cable-row', 'shoulder-press', 'lateral-raise',
   'biceps-curl', 'leg-press', 'hip-abduction', 'close-grip-pulldown', 'ab-crunch', 'pallof-press', 'high-foot-leg-press', 'leg-curl-other',
-  'seated-row-machine', 'pec-deck', 'seated-dip', 'cable-lateral-raise', 'cable-curl', 'leg-extension', 'cable-hip-abduction', 'treadmill', 'elliptical', 'bike',
+  'seated-row-machine', 'pec-deck', 'reverse-pec-deck', 'seated-dip', 'cable-lateral-raise', 'cable-curl', 'leg-extension', 'cable-hip-abduction', 'treadmill', 'elliptical', 'bike',
   'home-glute-bridge', 'home-squat', 'home-lunge', 'home-leg-raise', 'home-donkey-kick', 'home-pushup', 'home-plank', 'home-bird-dog', 'home-dead-bug', 'home-superman',
 ];
 

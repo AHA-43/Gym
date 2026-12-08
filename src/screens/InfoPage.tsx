@@ -7,7 +7,7 @@ import { Illustration } from '../components/Illustration';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, SectionTitle, T, cx } from '../components/ui';
 import { DAYS, SESSION_SHAPE, SESSION_TOTAL_MINUTES, WEEKDAYS_AR, dayIdForWeekday } from '../data/days';
-import { getExercise } from '../data/exercises';
+import { alternativesOf, getExercise } from '../data/exercises';
 import { APP_GUIDE, DISCLAIMER, EIGHT_STEPS, GIRL_TIPS, GYM_BAG, OVERVIEW, STOP_SIGNS, TIPS, WEEKLY_SCHEDULE_INTRO, WHY_EXERCISES } from '../data/guide';
 import { useState } from 'react';
 import { CheckRow } from '../components/ui';
@@ -390,11 +390,11 @@ const PAGES: Record<string, () => ReactNode> = {
             <tbody>
               {DAYS[d].exercises.map((t) => {
                 const ex = getExercise(t.exerciseId);
-                const alt = ex.alternativeId ? getExercise(ex.alternativeId) : undefined;
+                const alts = alternativesOf(ex);
                 return (
                   <tr key={t.exerciseId} className="border-t border-line">
                     <td className="py-2 pe-2">{ex.nameAr}</td>
-                    <td className="py-2 font-semibold">{alt?.nameAr}</td>
+                    <td className="py-2 font-semibold">{alts.map((a) => a.nameAr).join(' · ')}</td>
                   </tr>
                 );
               })}

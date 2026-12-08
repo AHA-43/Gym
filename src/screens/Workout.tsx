@@ -18,7 +18,7 @@ import { Badge, Button, Disclosure, EmptyState, IconButton, KgReps, Num, Progres
 import { MachineSettingsSheet } from '../components/workout/MachineSettingsSheet';
 import { RestOverlay } from '../components/workout/RestOverlay';
 import { BusySheet, ConfirmJumpSheet, MoreSheet, OrderSheet, PainSheet, type InputIssue } from '../components/workout/Sheets';
-import { getExercise, videoUrl } from '../data/exercises';
+import { activeExercise, alternativesOf, getExercise, videoUrl } from '../data/exercises';
 import { embedUrl, youtubeId } from '../lib/youtube';
 import { WARMUP } from '../data/program';
 import {
@@ -112,8 +112,9 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const si = block.order[cursor]!;
   const slot = block.slots[si]!;
   const main = getExercise(slot.exerciseId);
-  const alt = main.alternativeId ? getExercise(main.alternativeId) : undefined;
-  const ex = slot.useAlt && alt ? alt : main;
+  const alts = alternativesOf(main);
+  const alt = alts[0];
+  const ex = activeExercise(slot);
   const done = workSetsFor(sets, bi, si);
   const setIndex = done.length;
   const complete = slotComplete(slot, done.length);
@@ -311,10 +312,16 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     toast({ message: 'تخطينا التمرين', actionLabel: 'تراجعي', onAction: () => void save(session) });
   };
 
-  const switchAlt = async (on: boolean, pain = false) => {
+  const switchAlt = async (on: boolean, pain = false, altId?: string) => {
     setSheet('none');
-    await save(updateSlot(session, bi, si, { useAlt: on, ...(pain ? { painFlag: true } : {}) }));
-    toast({ message: on ? `بدّلنا: ${alt?.nameAr ?? ''}` : `رجعنا لـ ${main.nameAr}`, icon: 'swap' });
+    const chosen = on ? (alts.find((a) => a.id === altId) ?? alt) : undefined;
+    await save(updateSlot(session, bi, si, { useAlt: on, altId: chosen?.id, ...(pain ? { painFlag: true } : {}) }));
+    toast({
+      message: chosen ? `بدّلنا: ${chosen.nameAr}` : `رجعنا لـ ${main.nameAr}`,
+      icon: 'swap',
+      actionLabel: 'تراجعي',
+      onAction: () => void save(session),
+    });
   };
 
   const later = async () => {
@@ -458,6 +465,16 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
               {slot.later && <Badge tone="neutral">من «بعدين»</Badge>}
               {slot.heavy && <Badge tone="pink">أثقل · 8–10</Badge>}
             </div>
+            {alts.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSheet('busy')}
+                className="pressable mt-2 inline-flex min-h-tap items-center gap-1.5 rounded-full border-2 border-blue-300 px-3 text-caption font-semibold text-blue-ink"
+              >
+                <Icon name="swap" size={16} />
+                بدّلي التمرين
+              </button>
+            )}
           </div>
         </div>
 
@@ -658,7 +675,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             ) : (
               <SecondaryLink href={videoUrl(ex)} icon="play" label="فيديو" />
             )}
-            <Secondary icon="swap" label="مشغول؟" onClick={() => setSheet('busy')} />
+            <Secondary icon="swap" label="بدّلي" onClick={() => setSheet('busy')} />
             <Secondary icon="heart" label="أحس بألم" onClick={() => setSheet('pain')} tone="pink" />
             <Secondary icon="more" label="المزيد" onClick={() => setSheet('more')} />
           </div>
@@ -733,10 +750,11 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         open={sheet === 'busy'}
         onClose={() => setSheet('none')}
         main={main}
-        alt={alt}
+        alts={alts}
+        current={ex}
         usingAlt={slot.useAlt}
         canLater={block.order.length > 1 && !complete}
-        onUseAlt={() => void switchAlt(true)}
+        onUseAlt={(id) => void switchAlt(true, false, id)}
         onUseMain={() => void switchAlt(false)}
         onLater={() => void later()}
       />

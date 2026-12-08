@@ -66,10 +66,10 @@ test('session is resumable after closing the app', async ({ page }) => {
 test('busy machine: swap to the alternative, or do the next one first', async ({ page }) => {
   await setup(page);
   await startWorkout(page);
-  await page.getByRole('button', { name: 'مشغول؟' }).click();
+  await page.getByRole('button', { name: 'بدّلي', exact: true }).click();
   await page.getByRole('button', { name: /البديل: دفع الأرجل بقدمين عالية/ }).click();
   await expect(page.getByRole('heading', { name: 'دفع الأرجل بقدمين عالية' })).toBeVisible();
-  await page.getByRole('button', { name: 'مشغول؟' }).click();
+  await page.getByRole('button', { name: 'بدّلي', exact: true }).click();
   await page.getByRole('button', { name: /سوّي اللي بعده/ }).click();
   await expect(page.getByRole('heading', { name: 'جهاز ثني الأرجل' })).toBeVisible();
   await page.getByRole('button', { name: 'ترتيب التمارين' }).click();
@@ -374,4 +374,24 @@ test('home workout: hold timer, resume after leaving, light day', async ({ page 
   await page.getByRole('button', { name: /ابدئي المؤقت/ }).click();
   await page.getByRole('button', { name: /وقفت/ }).click();
   await expect(page.getByRole('heading', { name: 'أحسنتي!' })).toBeVisible();
+});
+
+test('swap: any exercise offers 2+ alternatives, from the header chip or the bottom bar', async ({ page }) => {
+  await setup(page, '2026-12-01');
+  await startWorkout(page);
+  await page.getByRole('button', { name: 'ترتيب التمارين' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^جهاز الرفرفة الجانبي/ }).click();
+  await expect(page.getByRole('heading', { name: 'جهاز الرفرفة الجانبي' })).toBeVisible();
+  await page.getByRole('button', { name: 'بدّلي التمرين' }).click();
+  const sheet = page.getByRole('dialog', { name: 'بدّلي التمرين' });
+  await expect(sheet.getByRole('button', { name: /البديل: رفرفة جانبي بالكيبل/ })).toBeVisible();
+  await sheet.getByRole('button', { name: /البديل: جهاز الأكتاف الخلفية/ }).click();
+  await expect(page.getByRole('heading', { name: 'جهاز الأكتاف الخلفية' })).toBeVisible();
+  // while on an alternative: back to the main + the other options
+  await page.getByRole('button', { name: 'بدّلي', exact: true }).click();
+  const again = page.getByRole('dialog', { name: 'بدّلي التمرين' });
+  await expect(again.getByRole('button', { name: /رجعي لـ جهاز الرفرفة الجانبي/ })).toBeVisible();
+  await expect(again.getByRole('button', { name: /بديل ثاني: رفرفة جانبي بالكيبل/ })).toBeVisible();
+  await again.getByRole('button', { name: /رجعي لـ جهاز الرفرفة الجانبي/ }).click();
+  await expect(page.getByRole('heading', { name: 'جهاز الرفرفة الجانبي' })).toBeVisible();
 });

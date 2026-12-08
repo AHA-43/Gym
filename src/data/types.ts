@@ -22,6 +22,7 @@ export type IllustrationKey =
   | 'leg-curl-other'
   | 'seated-row-machine'
   | 'pec-deck'
+  | 'reverse-pec-deck'
   | 'seated-dip'
   | 'cable-lateral-raise'
   | 'cable-curl'
@@ -56,6 +57,8 @@ export interface ExerciseDef {
   alternativeId?: string;
   /** Short note printed under the alternative in the PDF. */
   alternativeNote?: string;
+  /** Extra swap options (after `alternativeId`), so every exercise has 2+ ways out. */
+  moreAlternativeIds?: readonly string[];
   /** Starting weight as printed (display) + numeric lower bound for prefill. */
   startDisplay?: string;
   startKg?: number;
