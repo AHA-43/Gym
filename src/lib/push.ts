@@ -33,7 +33,7 @@ async function currentSubscription(): Promise<PushSubscription | null> {
 export type EnableResult = 'ok' | 'denied' | 'needs-install' | 'unsupported' | 'error';
 
 /** Must be called from a tap (iOS asks for permission only on a user gesture). */
-export async function enableReminders(o: { hour: number; days: ReminderDays; name: string }): Promise<EnableResult> {
+export async function enableReminders(o: { hour: number; minute?: number; days: ReminderDays; name: string }): Promise<EnableResult> {
   const sup = pushSupport();
   if (sup !== 'ok') return sup;
   try {
@@ -50,7 +50,7 @@ export async function enableReminders(o: { hour: number; days: ReminderDays; nam
     const res = await fetch('/api/push/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON(), hour: o.hour, days: o.days, name: o.name, tz }),
+      body: JSON.stringify({ subscription: sub.toJSON(), hour: o.hour, minute: o.minute ?? 0, days: o.days, name: o.name, tz }),
     });
     return res.ok ? 'ok' : 'error';
   } catch {
@@ -89,6 +89,10 @@ export async function markTrainedToday(date: string): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ endpoint: sub.endpoint, date }),
   }).catch(() => {});
+}
+
+export function timeLabel(h: number, m = 0): string {
+  return m === 0 ? hourLabel(h) : `${hourLabel(h)} و${m === 30 ? 'نص' : m}`;
 }
 
 export function hourLabel(h: number): string {

@@ -12,6 +12,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     id,
     subscription: body.subscription,
     hour: body.hour,
+    minute: body.minute ?? 0,
     tz: body.tz,
     name: body.name.trim().slice(0, 30),
     days: body.days,

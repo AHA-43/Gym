@@ -11,6 +11,7 @@ export interface ReminderRecord {
   id: string;
   subscription: { endpoint: string; keys: { p256dh: string; auth: string }; expirationTime?: number | null };
   hour: number; // 0–23 local
+  minute?: number; // 0 or 30 (default 0)
   tz: string; // IANA, e.g. Asia/Riyadh
   name: string;
   days: ReminderDays;
@@ -22,6 +23,7 @@ export interface ReminderRecord {
 export interface LocalNow {
   date: string; // YYYY-MM-DD
   hour: number;
+  minute: number;
   weekday: number; // 0 = Sunday
 }
 
@@ -32,23 +34,26 @@ export function localNow(now: Date, tz: string): LocalNow {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
+    minute: '2-digit',
     hourCycle: 'h23',
     weekday: 'short',
   }).formatToParts(now);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
-  return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) % 24, weekday: wd };
+  return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) % 24, minute: Number(get('minute')), weekday: wd };
 }
 
 export function dayKind(_weekday?: number): DayKind {
   return 'train';
 }
 
-/** Send once per local day, in the chosen hour (or up to 2 h late if a run was missed). */
+/** Send once per local day, at the chosen time (or up to 2 h late if a run was missed). */
 export function isDue(r: ReminderRecord, now: LocalNow): boolean {
   if (r.lastSent === now.date) return false;
   if (r.doneDate === now.date) return false;
-  return now.hour >= r.hour && now.hour <= r.hour + 2;
+  const at = r.hour * 60 + (r.minute ?? 0);
+  const nowMin = now.hour * 60 + now.minute;
+  return nowMin >= at && nowMin <= at + 120;
 }
 
 type Line = readonly [title: string, body: string];
@@ -101,6 +106,7 @@ export function validRecordInput(x: unknown): x is Omit<ReminderRecord, 'id' | '
     Number.isInteger(r.hour) &&
     (r.hour as number) >= 0 &&
     (r.hour as number) <= 23 &&
+    (r.minute === undefined || r.minute === 0 || r.minute === 30) &&
     typeof r.tz === 'string' &&
     r.tz.length < 64 &&
     typeof r.name === 'string' &&

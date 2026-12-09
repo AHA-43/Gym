@@ -33,7 +33,7 @@ export function PlanCard({ settings }: { settings: Settings }) {
     const res = await enableReminders({ hour: plan.hour, days: 'training', name: settings.name?.trim() || 'اسما' });
     setRemindState(res === 'ok' ? 'done' : 'idle');
     if (res === 'ok') {
-      await updateSettings({ reminder: { enabled: true, hour: plan.hour, days: 'training' } });
+      await updateSettings({ reminder: { enabled: true, hour: plan.hour, minute: 0, days: 'training' } });
       toast({ message: `بنذكرك الساعة ${hourLabel(plan.hour)} في أيام التمرين 🔔`, icon: 'check' });
     } else if (res === 'needs-install') toast({ message: 'ثبّتي التطبيق على الشاشة الرئيسية أول 📲', icon: 'info' });
     else if (res === 'denied') toast({ message: 'الإشعارات مقفلة. فعّليها من إعدادات الآيفون ← خطتي ← الإشعارات', icon: 'info', durationMs: 7000 });

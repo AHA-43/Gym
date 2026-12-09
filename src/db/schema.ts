@@ -26,7 +26,7 @@ export interface Settings {
   /** First-time guided tour completed. */
   tourSeen?: boolean;
   /** Daily push reminder (server stores only subscription, hour, first name). */
-  reminder?: { enabled: boolean; hour: number; days: 'training' | 'all' };
+  reminder?: { enabled: boolean; hour: number; minute?: number; days: 'training' | 'all' };
   reminderPromptDismissed?: boolean;
   theme?: 'auto' | 'light' | 'dark';
   /** Vacation mode: program clock and reminders are paused. */

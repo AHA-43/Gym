@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 're
 import { WelcomeSplash } from './components/WelcomeSplash';
 import { ensureSettings, requestPersistence } from './db/repo';
 import { Tour } from './components/Tour';
+import { enableReminders } from './lib/push';
 import { updateSettings } from './db/repo';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { navDirection } from './logic/motion';
@@ -49,6 +50,17 @@ function alreadyWelcomed(): boolean {
 
 export function App() {
   const settings = useSettings();
+
+  // One-time move of an existing daily reminder to the early-morning 6:30 slot.
+  const reminder = settings?.reminder;
+  const movedReminder = useRef(false);
+  useEffect(() => {
+    if (!settings || !reminder?.enabled || reminder.minute !== undefined || movedReminder.current || settings.pause) return;
+    movedReminder.current = true;
+    void enableReminders({ hour: 6, minute: 30, days: reminder.days, name: settings.name?.trim() || 'اسما' }).then((res) => {
+      if (res === 'ok') void updateSettings({ reminder: { ...reminder, hour: 6, minute: 30 } });
+    });
+  }, [settings, reminder]);
   const loc = useLocation();
   const navType = useNavigationType();
   const lastPath = useRef(loc.pathname);

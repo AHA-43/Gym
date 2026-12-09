@@ -4,7 +4,7 @@ import { addDays, daysBetween, type ISODate } from './dates';
 export interface Pause {
   since: ISODate;
   /** Reminder settings to restore when she comes back. */
-  reminderWas?: { hour: number; days: 'training' | 'all' };
+  reminderWas?: { hour: number; minute?: number; days: 'training' | 'all' };
 }
 
 export function pausedDays(since: ISODate, today: ISODate): number {

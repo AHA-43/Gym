@@ -11,7 +11,7 @@ export function useVacation(settings: Settings, today: string) {
   const toast = useToast();
   const start = async () => {
     const r = settings.reminder;
-    const reminderWas = r?.enabled ? { hour: r.hour, days: r.days } : undefined;
+    const reminderWas = r?.enabled ? { hour: r.hour, minute: r.minute, days: r.days } : undefined;
     if (reminderWas) await disableReminders();
     await updateSettings({
       pause: { since: today, reminderWas },
