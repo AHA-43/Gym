@@ -9,14 +9,12 @@ import { Stepper } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
 import { Button, Card, IconButton, Num, RowLink, SectionTitle, SegmentedControl, Skeleton, SwitchRow } from '../components/ui';
-import { WEEKDAYS_AR } from '../data/days';
 import { DISCLAIMER } from '../data/guide';
 import { clearAll, downloadJson, exportAll, importAll, validateBackup, type BackupFile } from '../db/backup';
 import { ensureSettings, updateSettings } from '../db/repo';
 import type { TableName } from '../db/schema';
 import { playDone, unlockAudio } from '../hooks/feedback';
 import { useSettings, useToday } from '../hooks/useApp';
-import { formatDayMonthAr, weekdayOf } from '../logic/dates';
 
 const TABLE_AR: Partial<Record<TableName, string>> = {
   sessions: 'حصص',
@@ -103,18 +101,6 @@ export default function SettingsScreen() {
             className="mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-surface px-3"
           />
         </label>
-        <label className="block font-semibold">
-          تاريخ بداية البرنامج
-          <input
-            type="date"
-            value={s.startDate}
-            onChange={(e) => e.target.value && void updateSettings({ startDate: e.target.value })}
-            className="mt-1 block min-h-tap w-full rounded-md border-2 border-line bg-surface px-3"
-          />
-        </label>
-        <p className="mt-1 text-caption text-muted">
-          {WEEKDAYS_AR[weekdayOf(s.startDate)]} {formatDayMonthAr(s.startDate)} — الأفضل يكون يوم اثنين.
-        </p>
         <div className="mt-3">
           <Stepper
             label="خطواتك اليومية بأول أسبوع"

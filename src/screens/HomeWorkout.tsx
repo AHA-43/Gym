@@ -1,3 +1,4 @@
+import type { DayId } from '../data/types';
 import { PRAISE, pickFresh } from '../logic/praise';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -20,7 +21,6 @@ import { useNow, useProgram, useSettings, useToday } from '../hooks/useApp';
 import { cycleStatus } from '../logic/cycle';
 import { weekStartMonday } from '../logic/dates';
 import { homeHint, homeMinutes, homePrescription, homeTotals, prefillReps, suggestedHomeWorkout, type HomeSetLog } from '../logic/home';
-import { dayIdForDate } from '../logic/program';
 import { colors } from '../styles/tokens';
 
 const DRAFT_KEY = 'khotati-home-draft';
@@ -70,6 +70,7 @@ export default function HomeWorkout() {
     <HomeFlow
       today={today}
       week={Math.max(1, prog.week)}
+      nextDay={prog.next.dayId}
       sound={settings.sound}
       lowDay={data.habit?.energy === 'low' || onPeriod}
       history={data.history}
@@ -77,13 +78,13 @@ export default function HomeWorkout() {
   );
 }
 
-function HomeFlow({ today, week, sound, lowDay, history }: { today: string; week: number; sound: boolean; lowDay: boolean; history: HomeSession[] }) {
+function HomeFlow({ today, week, nextDay, sound, lowDay, history }: { today: string; week: number; nextDay: DayId; sound: boolean; lowDay: boolean; history: HomeSession[] }) {
   const nav = useNavigate();
   const toast = useToast();
   const [draft, setDraft] = useState<Draft | null>(() => loadDraft(today));
   const [light, setLight] = useState(lowDay);
   const [summary, setSummary] = useState<HomeSession | null>(null);
-  const suggested = suggestedHomeWorkout(dayIdForDate(today));
+  const suggested = suggestedHomeWorkout(nextDay);
 
   // Latest reps per exercise from earlier home sessions (pre-fill + progress hints).
   const lastReps = useMemo(() => {
@@ -197,7 +198,7 @@ function HomeFlow({ today, week, sound, lowDay, history }: { today: string; week
               <div className="flex flex-col items-end gap-1">
                 {w.id === suggested.id && (
                   <Badge tone="pink">
-                    {dayIdForDate(today) ? `يناسب ${DAYS[dayIdForDate(today)!].nameAr}` : 'يناسب اليوم'}
+                    {`يناسب ${DAYS[nextDay].nameAr}`}
                   </Badge>
                 )}
                 <Badge tone="blue" icon="clock">

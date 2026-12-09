@@ -19,8 +19,8 @@ describe('reminders', () => {
     // 22:30 UTC Saturday = 01:30 Sunday in Riyadh
     expect(localNow(new Date('2026-12-12T22:30:00Z'), 'Asia/Riyadh')).toMatchObject({ date: '2026-12-13', hour: 1, weekday: 0 });
   });
-  it('day kinds follow the plan', () => {
-    expect([0, 1, 2, 3, 4, 5, 6].map(dayKind)).toEqual(['rest', 'A', 'rest', 'B', 'rest', 'C', 'D']);
+  it('no fixed weekdays: every day is a training nudge', () => {
+    expect([0, 1, 2, 3, 4, 5, 6].map(dayKind)).toEqual(Array(7).fill('train'));
   });
   it('due in the chosen hour, once a day, up to 2 h late', () => {
     const now = { date: '2026-12-13', hour: 17, weekday: 0 };
@@ -33,16 +33,14 @@ describe('reminders', () => {
   it('no nudge after she already trained today', () => {
     expect(isDue(rec({ doneDate: '2026-12-13' }), { date: '2026-12-13', hour: 17, weekday: 0 })).toBe(false);
   });
-  it('"training days only" skips rest days', () => {
-    expect(isDue(rec({ days: 'training' }), { date: '2026-12-15', hour: 17, weekday: 2 })).toBe(false);
-    expect(isDue(rec({ days: 'training' }), { date: '2026-12-16', hour: 17, weekday: 3 })).toBe(true);
-  });
-  it('messages use her name and the day, rotate daily', () => {
-    const m = reminderMessage('اسما', 'A', 3);
+  it('messages use her name, never mention a weekday, rotate daily', () => {
+    const m = reminderMessage('اسما', 'train', 3);
     expect(`${m.title} ${m.body}`).toContain('اسما');
-    expect(reminderMessage('', 'A', 4).body).toContain('يوم الأرداف والظهر');
-    expect(reminderMessage('', 'rest', 0).title).toContain('اسما');
-    expect(reminderMessage('اسما', 'D', 1).title).not.toContain('{');
+    expect(reminderMessage('', 'train', 0).title).toContain('اسما');
+    for (let i = 0; i < 12; i++) {
+      const x = reminderMessage('اسما', 'train', i);
+      expect(`${x.title} ${x.body}`).not.toMatch(/\{|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت/);
+    }
     expect(daySeed('2026-12-14') - daySeed('2026-12-13')).toBe(1);
   });
   it('validates subscription input', () => {

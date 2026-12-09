@@ -4,34 +4,34 @@ import { useNavigate } from 'react-router-dom';
 import { DayHeader, Duration, ExerciseList, useStartWorkout } from '../components/DayPreview';
 import { Icon } from '../components/Icon';
 import { DuoIcon, DuoTile } from '../components/DuoIcon';
-import { AchievementTile, Journey, WeekStrip } from '../components/motivation';
+import { AchievementTile, Journey, SessionStrip } from '../components/motivation';
 import { Screen } from '../components/TabBar';
 import { Badge, Button, Card, Num, Skeleton, T } from '../components/ui';
 import { DAYS, SATURDAY_ARMS_FROM_WEEK, WEEKDAYS_AR } from '../data/days';
-import { EIGHT_STEPS, TIPS } from '../data/guide';
 import { INBODY_WEEKS } from '../data/inbody';
 import { CARDIO_DAY } from '../data/program';
 import type { DayId } from '../data/types';
-import { deleteSession, getActiveSession, markDayDone, restoreSession, updateSettings } from '../db/repo';
+import { deleteSession, getActiveSession, markDayDone, updateSettings } from '../db/repo';
 import { db, type HabitLog, type Session } from '../db/schema';
 import { EnergyCheckin } from '../components/health';
 import { RemindersCard } from '../components/Reminders';
 import { WeeklyRecap } from '../components/WeeklyRecap';
 import { ChallengeCard } from '../components/ChallengeCard';
 import { PHASE_INFO, cycleStatus, type Period } from '../logic/cycle';
+import { colors } from '../styles/tokens';
+import { Ring } from '../components/Ring';
+import { CountUp } from '../components/CountUp';
+import { EIGHT_STEPS, TIPS } from '../data/guide';
 import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
 import { DAILY_LINES, greeting, pick } from '../logic/achievements';
 import { addDays, daysBetween, formatDayMonthAr, weekStartMonday, weekdayOf } from '../logic/dates';
-import { dayIdForDate, programWeek, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
-import { colors } from '../styles/tokens';
-import { Ring } from '../components/Ring';
-import { CountUp } from '../components/CountUp';
+import { SESSIONS_PER_WEEK, nextSession, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
 import { RevealText } from '../components/RevealText';
 import { VacationCard } from '../components/Vacation';
 import { GoalGradient } from '../components/GoalGradient';
 import { PlanCard } from '../components/PlanCard';
-import { MarkDaySheet } from '../components/MarkDaySheet';
+import { MarkDaySheet, type MarkWhen } from '../components/MarkDaySheet';
 import { useToast } from '../components/Toast';
 import { PRAISE, pickFresh } from '../logic/praise';
 
@@ -87,60 +87,36 @@ function TodayView({
 }) {
   const start = useStartWorkout(settings, today, prog.week);
   const toast = useToast();
-  const [markDate, setMarkDate] = useState<string | null>(null);
+  const [markOpen, setMarkOpen] = useState(false);
   const { status, week } = prog;
-  const dayId = dayIdForDate(today);
+  const dayId = prog.next.dayId;
   const doneToday = data.recent.find((s) => s.date === today && s.status === 'done');
   const wd = weekdayOf(today);
   const dateLine = `${WEEKDAYS_AR[wd]} ${formatDayMonthAr(today)}`;
 
-  // Weekly consistency: sessions done in this calendar week (Mon–Sun) out of 4 planned (A, B, C, D).
+  // Weekly consistency: sessions finished in this program week (counted in order, not by weekday).
+  const doneThisWeek = prog.done % SESSIONS_PER_WEEK;
   const calStart = weekStartMonday(today);
-  const doneThisWeek = new Set(
-    data.recent.filter((s) => s.status === 'done' && s.date >= calStart && daysBetween(calStart, s.date) < 7).map((s) => s.dayId),
-  ).size;
   const nextInBody = INBODY_WEEKS.find((w) => w >= Math.max(1, week));
   const ach = useAchievements(week);
   const latest = ach?.list.filter((x) => x.unlocked).at(-1);
   const nextGoal = ach?.list.filter((x) => !x.unlocked).sort((a, b) => b.current / b.target - a.current / a.target)[0];
-  const doneDates = new Set(data.recent.filter((s) => s.status === 'done').map((s) => s.date));
-  // Past days (since the program started) she can tick by hand; a hand-made ✓ can be removed.
-  const manualByDate = new Map(data.recent.filter((s) => s.manual && s.status === 'done').map((s) => [s.date, s]));
-  const pickable = new Set(
-    Array.from({ length: 7 }, (_, i) => addDays(calStart, i)).filter(
-      (d) => d < today && d >= settings.startDate && (!doneDates.has(d) || manualByDate.has(d)),
-    ),
-  );
-  const weekDone = new Set(data.recent.filter((s) => s.status === 'done' && s.date >= calStart).map((s) => s.dayId));
-  const defaultFor = (date: string): DayId =>
-    dayIdForDate(date) ?? (['A', 'B', 'C', 'D'] as const).find((d) => !weekDone.has(d)) ?? 'A';
-  const markDay = async (date: string, id: DayId) => {
-    setMarkDate(null);
-    const s = await markDayDone({ date, dayId: id, week: programWeek(settings.startDate, date) });
+  // «رحتي النادي وما سجلتي؟»: counts as her next session in order, on the day she picks.
+  const markDay = async (when: MarkWhen) => {
+    setMarkOpen(false);
+    const date = addDays(today, when === 'today' ? 0 : when === 'yesterday' ? -1 : -2);
+    const n = nextSession(prog.done);
+    const s = await markDayDone({ date, dayId: n.dayId, week: n.week });
     toast({
-      message: `حطينا ✓ على ${WEEKDAYS_AR[weekdayOf(date)]}`,
+      message: `حسبناه ${n.ordinalAr === 'الأول' ? 'يوم التمرين الأول' : `يوم التمرين ${n.ordinalAr}`} ✓`,
       icon: 'check',
       actionLabel: 'تراجعي',
       onAction: () => void deleteSession(s.id),
     });
   };
-  const unmarkDay = async (date: string) => {
-    setMarkDate(null);
-    const s = manualByDate.get(date);
-    if (!s) return;
-    const snap = await deleteSession(s.id);
-    toast({ message: 'شلنا العلامة', actionLabel: 'تراجعي', onAction: () => snap && void restoreSession(snap) });
-  };
   const dayNum = daysBetween('2026-01-01', today);
   const cyc = cycleStatus(data.periods, today);
   const lowDay = data.habit?.energy === 'low' || (!!settings.cycleTracking && cyc.onPeriod);
-
-  // Missed workout: on a rest day, offer yesterday's training if nothing was done yesterday.
-  const yDay = dayIdForDate(data.yesterday);
-  const missed: DayId | null =
-    !dayId && yDay && yDay !== 'D' && status.kind === 'active' && !data.recent.some((s) => s.date === data.yesterday) && !doneToday
-      ? yDay
-      : null;
 
   if (settings.pause) {
     return (
@@ -186,7 +162,7 @@ function TodayView({
         </button>
       )}
 
-      {status.kind !== 'not-started' && !doneToday && !data.active && (
+      {!doneToday && !data.active && (
         <Card className="mb-3">
           <EnergyCheckin log={data.habit ?? { date: today }} compact />
         </Card>
@@ -202,8 +178,6 @@ function TodayView({
             نكمل من وين وقفتي؟
           </Button>
         </Card>
-      ) : status.kind === 'not-started' ? (
-        <NotStarted startDate={settings.startDate} today={today} />
       ) : status.kind === 'finished' ? (
         <Card>
           <h2 className="text-title">خلصتي البرنامج! 🎉</h2>
@@ -226,12 +200,10 @@ function TodayView({
             شوفي الملخص
           </Button>
         </Card>
-      ) : dayId && dayId !== 'D' ? (
+      ) : dayId !== 'D' ? (
         <TrainingHero dayId={dayId} week={week} suggestLight={lowDay} onStart={(l) => void start(dayId, l)} />
-      ) : dayId === 'D' ? (
-        <CardioHero week={week} arms={settings.saturdayArms} onStart={() => void start('D')} />
       ) : (
-        <RestDay week={week} steps={data.habit?.steps ?? 0} stepsBase={settings.stepsBase} today={today} missed={missed} onMissed={(d) => void start(d)} onNav={onNav} />
+        <CardioHero week={week} arms={settings.saturdayArms} onStart={() => void start('D')} />
       )}
 
       {(wd === 5 || wd === 6) && (
@@ -239,13 +211,13 @@ function TodayView({
           <WeeklyRecap weekStart={calStart} title="ملخص أسبوعك" />
         </div>
       )}
-      {wd === 0 && status.kind !== 'not-started' && week > 1 && (
+      {wd === 0 && week > 1 && (
         <div className="mt-4">
           <WeeklyRecap weekStart={addDays(calStart, -7)} title="أسبوعك اللي فات" />
         </div>
       )}
 
-      {status.kind !== 'not-started' && !data.active && (
+      {!data.active && (
         <button
           type="button"
           onClick={() => onNav('/home-workout')}
@@ -260,33 +232,37 @@ function TodayView({
         </button>
       )}
 
+      {!data.active && (
+        <div className="mt-4">
+          <StepsAndTip week={week} steps={data.habit?.steps ?? 0} stepsBase={settings.stepsBase} today={today} onNav={onNav} />
+        </div>
+      )}
+
       {/* This week at a glance */}
       <Card className="mt-4">
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <h2 className="flex items-center gap-2 text-heading">
             <DuoIcon name="calendar" tone="blue" size={26} className="text-navy" />
-            هالأسبوع
+            أسبوعك
           </h2>
           <p className="text-caption font-semibold text-muted">
             <Num>{doneThisWeek}</Num> من <Num>4</Num> ·{' '}
-            {doneThisWeek === 0 ? 'عادي، نبدأ اليوم' : doneThisWeek >= 4 ? 'أسبوع كامل! 🎉' : 'كل حصة تفرق'}
+            {doneThisWeek === 0 ? 'عادي، نبدأ اليوم' : 'كل حصة تفرق'}
           </p>
         </div>
-        <WeekStrip weekStart={calStart} today={today} doneDates={doneDates} pickable={pickable} onPick={setMarkDate} />
-        <MarkDaySheet
-          date={markDate}
-          existing={!!markDate && manualByDate.has(markDate)}
-          defaultDay={markDate ? defaultFor(markDate) : 'A'}
-          onClose={() => setMarkDate(null)}
-          onMark={(id) => markDate && void markDay(markDate, id)}
-          onRemove={() => markDate && void unmarkDay(markDate)}
-        />
+        <SessionStrip doneInWeek={doneThisWeek} />
+        {!data.active && (
+          <button type="button" onClick={() => setMarkOpen(true)} className="pressable mt-3 min-h-tap w-full rounded-lg bg-bg px-3 text-caption font-semibold text-pink-ink">
+            رحتي النادي وما سجلتي؟
+          </button>
+        )}
+        <MarkDaySheet open={markOpen} nextDay={prog.next.dayId} onClose={() => setMarkOpen(false)} onMark={(w) => void markDay(w)} />
       </Card>
 
-      {status.kind !== 'not-started' && ach && <GoalGradient list={ach.list} onOpen={() => onNav('/progress?tab=badges')} />}
-      {status.kind !== 'not-started' && <PlanCard settings={settings} />}
+      {ach && <GoalGradient list={ach.list} onOpen={() => onNav('/progress?tab=badges')} />}
+      {<PlanCard settings={settings} />}
 
-      {status.kind !== 'not-started' && (
+      {(
         <div className="mt-3">
           <ChallengeCard weekStart={calStart} />
         </div>
@@ -345,25 +321,6 @@ function TodayView({
         </button>
       </div>
     </Screen>
-  );
-}
-
-function NotStarted({ startDate, today }: { startDate: string; today: string }) {
-  const wd = weekdayOf(startDate);
-  return (
-    <Card>
-      <h2 className="text-heading">
-        البرنامج يبدأ {WEEKDAYS_AR[wd]} {formatDayMonthAr(startDate)}
-      </h2>
-      <p className="mt-1 text-muted">جهّزي ملابسك وقارورة موية. وأول أسبوع اطلبي من مدربة النادي توريك الأجهزة.</p>
-      <Button variant="secondary" className="mt-3" onClick={() => void updateSettings({ startDate: today })}>
-        أبي أبدأ من اليوم
-      </Button>
-      <div className="mt-4 border-t border-line pt-3">
-        <p className="mb-1 font-semibold">أول يوم: {DAYS.A.nameAr}</p>
-        <ExerciseList dayId="A" week={1} />
-      </div>
-    </Card>
   );
 }
 
@@ -448,7 +405,7 @@ function CardioHero({ week, arms, onStart }: { week: number; arms: boolean; onSt
           >
             <span className="flex-1">
               <span className="block font-semibold">ذراع قبل الكارديو (اختياري)</span>
-              <span className="block text-caption text-muted">لو حسيتي عضلك تعبان يوم الاثنين، خففي أو اكتفي بالكارديو.</span>
+              <span className="block text-caption text-muted">لو حسيتي عضلك تعبان في تمرينك الجاي، خففي أو اكتفي بالكارديو.</span>
             </span>
             <Badge tone={arms ? 'success' : 'neutral'} icon={arms ? 'check' : undefined}>
               {arms ? 'مضاف' : 'مو مضاف'}
@@ -463,21 +420,17 @@ function CardioHero({ week, arms, onStart }: { week: number; arms: boolean; onSt
   );
 }
 
-function RestDay({
+function StepsAndTip({
   week,
   steps,
   stepsBase,
   today,
-  missed,
-  onMissed,
   onNav,
 }: {
   week: number;
   steps: number;
   stepsBase: number;
   today: string;
-  missed: DayId | null;
-  onMissed: (d: DayId) => void;
   onNav: (to: string) => void;
 }) {
   const goal = stepsGoal(week, stepsBase).goal;
@@ -488,7 +441,7 @@ function RestDay({
       <Card>
         <p className="flex items-center gap-2 font-semibold text-pink-ink">
           <DuoIcon name="sneaker" tone="mint" size={26} className="text-navy" />
-          يوم راحة + مشي
+          مشيك اليوم
         </p>
         <div className="mt-2 flex items-center gap-4">
           <Ring value={steps / goal} size={120} stroke={12} color={colors.blue.ink} label={`${steps} من ${goal} خطوة`}>
@@ -508,15 +461,6 @@ function RestDay({
           </div>
         </div>
       </Card>
-      {missed && (
-        <Card className="mt-3">
-          <p className="font-semibold">فاتك تمرين {DAYS[missed].weekdayAr}؟</p>
-          <p className="text-muted">عادي، تقدرين تسوينه اليوم — {DAYS[missed].nameAr}.</p>
-          <Button variant="secondary" className="mt-2" iconEnd="next" onClick={() => onMissed(missed)}>
-            سويه اليوم
-          </Button>
-        </Card>
-      )}
       <Card className="mt-3">
         <p className="flex items-center gap-2 text-caption font-semibold text-blue-ink">
           <DuoIcon name="sparkle" tone="sun" size={22} className="text-navy" /> نصيحة اليوم

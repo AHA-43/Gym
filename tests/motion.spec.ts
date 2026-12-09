@@ -32,7 +32,7 @@ test('tab bar: one glide indicator follows the active tab (RTL-aware)', async ({
 test('disclosure animates open/closed and hides closed content from assistive tech', async ({ page }) => {
   await setup(page);
   await page.getByRole('link', { name: 'التمرين' }).click();
-  const closed = page.getByRole('button', { name: /الأربعاء/ }).first();
+  const closed = page.getByRole('button', { name: /يوم التمرين الثاني/ }).first();
   await expect(closed).toHaveAttribute('aria-expanded', 'false');
   await closed.click();
   await expect(closed).toHaveAttribute('aria-expanded', 'true');
@@ -45,7 +45,7 @@ test.describe('with motion enabled', () => {
 
   test('steps count up to the exact value and rings sweep in', async ({ page }) => {
     await setup(page, '2026-12-01');
-    await expect(page.getByText('يوم راحة + مشي')).toBeVisible();
+    await expect(page.getByText('مشيك اليوم')).toBeVisible();
     // Final number is exact (never stuck mid-count).
     await expect(page.getByRole('img', { name: /من .* خطوة/ })).toBeVisible();
     await page.waitForTimeout(1300);

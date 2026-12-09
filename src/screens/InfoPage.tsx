@@ -6,7 +6,7 @@ import { DuoIcon, DuoTile, type DuoName } from '../components/DuoIcon';
 import { Illustration } from '../components/Illustration';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, SectionTitle, T, cx } from '../components/ui';
-import { DAYS, SESSION_SHAPE, SESSION_TOTAL_MINUTES, WEEKDAYS_AR, WEEK_ORDER, dayIdForWeekday } from '../data/days';
+import { DAYS, SESSION_SHAPE, SESSION_TOTAL_MINUTES } from '../data/days';
 import { alternativesOf, getExercise } from '../data/exercises';
 import { APP_GUIDE, DISCLAIMER, EIGHT_STEPS, GIRL_TIPS, GYM_BAG, OVERVIEW, STOP_SIGNS, TIPS, WEEKLY_SCHEDULE_INTRO, WHY_EXERCISES } from '../data/guide';
 import { useState } from 'react';
@@ -262,19 +262,15 @@ const PAGES: Record<string, () => ReactNode> = {
     <>
       <P className="text-muted">{WEEKLY_SCHEDULE_INTRO}</P>
       <ul className="mt-3 space-y-2">
-        {WEEK_ORDER.map((wd) => {
-          const w = WEEKDAYS_AR[wd]!;
-          const d = dayIdForWeekday(wd);
-          return (
-            <li key={w} className="flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
-              {d ? <DayLetter id={d} /> : <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-bg text-muted"><Icon name="steps" size={20} /></span>}
-              <div>
-                <p className="font-semibold">{w}</p>
-                <p className="text-caption text-muted">{d ? DAYS[d].nameAr : 'راحة + مشي'}</p>
-              </div>
-            </li>
-          );
-        })}
+        {(['A', 'B', 'C', 'D'] as const).map((d) => (
+          <li key={d} className="flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
+            <DayLetter id={d} />
+            <div>
+              <p className="font-semibold">{DAYS[d].ordinalAr}</p>
+              <p className="text-caption text-muted">{DAYS[d].nameAr}</p>
+            </div>
+          </li>
+        ))}
       </ul>
       <Box title={`شكل كل حصة (${SESSION_TOTAL_MINUTES} دقيقة)`}>
         <ol className="grid grid-cols-4 gap-2 text-center">

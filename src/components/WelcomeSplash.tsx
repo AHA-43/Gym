@@ -8,7 +8,6 @@ import { db, type Settings } from '../db/schema';
 import { useProgram, useToday } from '../hooks/useApp';
 import { pick } from '../logic/achievements';
 import { cycleStatus } from '../logic/cycle';
-import { dayIdForDate } from '../logic/program';
 import { useStartWorkout } from './DayPreview';
 import { Sparkles } from './motivation';
 import { Button } from './ui';
@@ -51,7 +50,7 @@ export function WelcomeSplash({ settings, onClose }: { settings: Settings; onClo
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const dayId = dayIdForDate(today);
+  const dayId = prog?.next.dayId;
   const status = prog?.status.kind;
   const onPeriod = !!settings.cycleTracking && !!data && cycleStatus(data.periods, today).onPeriod;
 
@@ -69,8 +68,6 @@ export function WelcomeSplash({ settings, onClose }: { settings: Settings; onClo
     };
   } else if (data?.doneToday) {
     line = 'خلصتي تمرين اليوم! فخورين فيك 👑';
-  } else if (status === 'not-started') {
-    line = 'البرنامج قرّب يبدأ — جهّزي حماسك ✨';
   } else if (dayId && dayId !== 'D' && status !== 'finished') {
     line = onPeriod ? `اليوم ${DAYS[dayId].nameAr} — خذيها بهدوء 🌸` : `مستعدة لتمرين اليوم؟ ${DAYS[dayId].nameAr}`;
     cta = 'يلا نبدأ! 💪';

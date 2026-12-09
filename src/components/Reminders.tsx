@@ -6,7 +6,7 @@ import { disableReminders, enableReminders, hourLabel, pushSupport, sendTestRemi
 import { dayKind, reminderMessage, type ReminderDays } from '../shared/reminders';
 import { Icon } from './Icon';
 import { useToast } from './Toast';
-import { Button, Card, SegmentedControl, cx } from './ui';
+import { Button, Card, cx } from './ui';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
@@ -126,16 +126,7 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
         </select>
       </label>
       <div className="mt-3">
-        <SegmentedControl<ReminderDays>
-          label="أي أيام؟"
-          value={days}
-          onChange={(d) => void change(hour, d)}
-          options={[
-            { value: 'all', label: 'كل يوم' },
-            { value: 'training', label: 'أيام التمرين بس' },
-          ]}
-        />
-        <p className="mt-1 text-caption text-muted">لو خلصتي تمرينك قبل الوقت، ما نزعجك ذاك اليوم 😉</p>
+        <p className="text-caption text-muted">لو خلصتي تمرينك قبل الوقت، ما نزعجك ذاك اليوم 😉</p>
       </div>
 
       <div className={cx('mt-3 flex flex-wrap gap-2', compact && 'flex-col')}>

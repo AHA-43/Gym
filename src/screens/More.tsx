@@ -19,7 +19,7 @@ export const INFO_PAGES: readonly { slug: string; title: string; subtitle: strin
   { slug: 'why', title: 'ليش هالتمارين؟', subtitle: 'البرنامج مبني على الفحص', icon: 'sparkle', tone: 'pink' },
   { slug: 'rules', title: 'قواعد الأوزان', subtitle: 'متى تزيدين ومتى تثبّتين', icon: 'dumbbell' },
   { slug: 'warmup', title: 'الإحماء والتمدد', subtitle: 'والراحة بين الجولات', icon: 'flame', tone: 'sun' },
-  { slug: 'cardio', title: 'يوم الكارديو', subtitle: 'السبت', icon: 'run', tone: 'mint' },
+  { slug: 'cardio', title: 'يوم الكارديو', subtitle: 'التمرين الرابع', icon: 'run', tone: 'mint' },
   { slug: 'busy', title: 'لو الجهاز مشغول', subtitle: 'جدول البدائل', icon: 'gear' },
   { slug: 'nutrition', title: 'السعرات والماكروز', subtitle: 'وتقسيم الوجبة باليد', icon: 'bowl', tone: 'mint' },
   { slug: 'meals', title: 'أمثلة وجبات', subtitle: 'يوم تمرين ويوم راحة', icon: 'apple', tone: 'pink' },

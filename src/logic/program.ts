@@ -1,29 +1,47 @@
-import { DAYS, SATURDAY_ARMS, SATURDAY_ARMS_FROM_WEEK, dayIdForWeekday } from '../data/days';
+import { DAYS, SATURDAY_ARMS, SATURDAY_ARMS_FROM_WEEK } from '../data/days';
 import { LIGHT_WEEK, PHASES, PROGRAM_WEEKS, type Phase } from '../data/program';
 import type { DayId, RepRange, TemplateExercise } from '../data/types';
-import { addDays, daysBetween, weekdayOf, type ISODate } from './dates';
 
 export type ProgramStatus =
-  | { kind: 'not-started'; daysUntil: number }
   | { kind: 'active'; week: number; phase: Phase }
   | { kind: 'light-week'; week: typeof LIGHT_WEEK }
   | { kind: 'finished'; week: number };
 
-/** Program week from the start date: day 0–6 → week 1, etc. */
-export function programWeek(startDate: ISODate, today: ISODate): number {
-  const d = daysBetween(startDate, today);
-  if (d < 0) return 0;
-  return Math.floor(d / 7) + 1;
+export const SESSIONS_PER_WEEK = 4;
+const ORDER: readonly DayId[] = ['A', 'B', 'C', 'D'];
+export const ORDINALS_AR = ['الأول', 'الثاني', 'الثالث', 'الرابع'] as const;
+
+/**
+ * The program is a sequence, not a calendar: whatever day she trains, it counts as the
+ * next session (first, second, third, fourth, then the next week starts again).
+ */
+export interface NextSession {
+  dayId: DayId;
+  /** 1–4 inside the program week. */
+  ordinal: number;
+  ordinalAr: string;
+  week: number;
+  /** 1-based number of the session in the whole program. */
+  number: number;
+}
+
+export function nextSession(doneCount: number): NextSession {
+  const n = Math.max(0, doneCount);
+  const i = n % SESSIONS_PER_WEEK;
+  return { dayId: ORDER[i]!, ordinal: i + 1, ordinalAr: ORDINALS_AR[i]!, week: Math.floor(n / SESSIONS_PER_WEEK) + 1, number: n + 1 };
+}
+
+/** Program week from the number of finished sessions. */
+export function programWeek(doneCount: number): number {
+  return nextSession(doneCount).week;
 }
 
 export function phaseForWeek(week: number): Phase | null {
   return PHASES.find((p) => week >= p.weeks[0] && week <= p.weeks[1]) ?? null;
 }
 
-export function programStatus(startDate: ISODate, today: ISODate): ProgramStatus {
-  const d = daysBetween(startDate, today);
-  if (d < 0) return { kind: 'not-started', daysUntil: -d };
-  const week = programWeek(startDate, today);
+export function programStatus(doneCount: number): ProgramStatus {
+  const week = programWeek(doneCount);
   if (week <= PROGRAM_WEEKS) {
     const phase = phaseForWeek(week);
     if (phase) return { kind: 'active', week, phase };
@@ -35,8 +53,6 @@ export function programStatus(startDate: ISODate, today: ISODate): ProgramStatus
 /** «الأسبوع 3 من 12 — التأسيس». */
 export function weekLabelAr(status: ProgramStatus): string {
   switch (status.kind) {
-    case 'not-started':
-      return status.daysUntil === 1 ? 'البرنامج يبدأ بكرة' : `البرنامج يبدأ بعد ${status.daysUntil} أيام`;
     case 'active':
       return `الأسبوع ${status.week} من ${PROGRAM_WEEKS} — ${status.phase.nameAr}`;
     case 'light-week':
@@ -44,10 +60,6 @@ export function weekLabelAr(status: ProgramStatus): string {
     case 'finished':
       return 'خلصتي البرنامج';
   }
-}
-
-export function dayIdForDate(date: ISODate): DayId | null {
-  return dayIdForWeekday(weekdayOf(date));
 }
 
 /** Effort target shown as a hint. */
@@ -211,14 +223,4 @@ export function warmupSets(workingKg: number): { weight: number; reps: number }[
     { weight: r(workingKg / 2), reps: 10 },
     { weight: r(workingKg * 0.75), reps: 5 },
   ];
-}
-
-/** Next calendar day (after `from`) that has a planned session — for the «الجاية» line. */
-export function nextTrainingDay(from: ISODate): { date: ISODate; dayId: DayId } | null {
-  for (let i = 1; i <= 7; i++) {
-    const d = addDays(from, i);
-    const id = dayIdForDate(d);
-    if (id) return { date: d, dayId: id };
-  }
-  return null;
 }

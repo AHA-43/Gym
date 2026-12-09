@@ -3,7 +3,8 @@
  * Pure: no I/O. Fun, warm, a little cheeky — never shaming.
  */
 
-export type DayKind = 'A' | 'B' | 'C' | 'D' | 'rest';
+/** Training has no fixed weekdays any more, so every reminder is a generic «time to train» nudge. */
+export type DayKind = 'train';
 export type ReminderDays = 'training' | 'all';
 
 export interface ReminderRecord {
@@ -39,24 +40,16 @@ export function localNow(now: Date, tz: string): LocalNow {
   return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) % 24, weekday: wd };
 }
 
-export function dayKind(weekday: number): DayKind {
-  return (['rest', 'A', 'rest', 'B', 'rest', 'C', 'D'] as const)[weekday] ?? 'rest';
+export function dayKind(_weekday?: number): DayKind {
+  return 'train';
 }
 
 /** Send once per local day, in the chosen hour (or up to 2 h late if a run was missed). */
 export function isDue(r: ReminderRecord, now: LocalNow): boolean {
   if (r.lastSent === now.date) return false;
   if (r.doneDate === now.date) return false;
-  if (r.days === 'training' && dayKind(now.weekday) === 'rest') return false;
   return now.hour >= r.hour && now.hour <= r.hour + 2;
 }
-
-const DAY_NAME: Record<Exclude<DayKind, 'rest'>, string> = {
-  A: 'يوم الأرداف والظهر',
-  B: 'يوم الجزء العلوي',
-  C: 'يوم الأرداف والرجل',
-  D: 'يوم الكارديو',
-};
 
 type Line = readonly [title: string, body: string];
 
@@ -64,29 +57,15 @@ const TRAINING: readonly Line[] = [
   ['{n}! الهيب ثرست زعلان 😤', 'يقول وينك؟ له أيام يستناك. قومي فرّحيه 💪'],
   ['تنبيه رسمي جدًا 🚨', 'الكنبة قدّمت شكوى إنك جالسة عليها كثير. النادي ينتظرك يا {n}!'],
   ['يا {n} الحديد ما يرفع نفسه 🏋️‍♀️', 'ساعة وحدة بس، وبعدها افتخري بنفسك طول اليوم.'],
-  ['خبر عاجل 📢', 'عضلاتك طلبت تمرين اليوم ({d}). لا تكسرين خاطرها يا {n} 💗'],
-  ['مستعدة يا بطلة؟ 👑', 'اليوم {d}. البسي جزمتك وخلّينا نكسر الحديد!'],
+  ['خبر عاجل 📢', 'عضلاتك طلبت تمرين اليوم. لا تكسرين خاطرها يا {n} 💗'],
+  ['مستعدة يا بطلة؟ 👑', 'اليوم يومك. البسي جزمتك وخلّينا نكسر الحديد!'],
   ['{n}، نسختك بعد 12 أسبوع تقول شكرًا 🙏', 'على التمرين اللي بتسوينه اليوم. يلا يلا!'],
   ['لا تخلين المزاج يقرر 😌', 'حتى لو تعبانة، روحي وسوي «يوم خفيف». المهم تروحين يا {n}!'],
   ['الأجهزة اشتاقت لك 🥺', 'خصوصًا جهاز ضغط الصدر، كل شوي يسأل: {n} وينها؟'],
   ['تذكير لطيف… وشوي غصب 😂', 'النادي اليوم يا {n}. الأعذار مرفوضة بكل حب 💗'],
-  ['ترا الكسل ما يبني عضل 🙃', 'والنادي يبني. {d} ينتظرك يا {n}!'],
+  ['ترا الكسل ما يبني عضل 🙃', 'والنادي يبني. تمرينك ينتظرك يا {n}!'],
   ['يلا يا {n} قومي 🔥', 'الموية، السماعات، الجزمة… وانطلقي! أنتِ قدها.'],
-  ['{n} البطلة رجعت؟ 💪', 'أثبتيها اليوم في {d} 😎'],
-];
-
-const CARDIO: readonly Line[] = [
-  ['يوم الكارديو يا {n} 🏃‍♀️', 'قلبك بيشكرك، والدهون الحشوية بتزعل 😂 يلا 30 دقيقة!'],
-  ['السير يناديك 🎶', 'حطي أغنيتك المفضلة وامشي بميلان. سهلة يا {n}!'],
-  ['{n}، الكارديو ما يعض 😅', 'تكلمين وتمشين؟ ممتاز، هذي الشدة المطلوبة. يلا!'],
-  ['آخر يوم بالأسبوع… اختميها صح 🏁', 'كارديو وبطن، وبعدها انبسطي بإنجازك يا {n} 👑'],
-];
-
-const REST: readonly Line[] = [
-  ['يوم راحة يا {n} 😌', 'بس مو راحة من المشي! 10 دقايق بعد الغدا تكفي 🚶‍♀️'],
-  ['عضلاتك تتبني الحين 💪', 'اشربي موية، ونامي بدري، وبكرة نكسر الحديد.'],
-  ['تذكير صحي 💧', 'كم كوب موية شربتي اليوم يا {n}؟ سجليهم في «صحتي».'],
-  ['دلّعي نفسك اليوم 🌸', 'راحة اليوم جزء من التمرين. وبكرة نرجع أقوى!'],
+  ['{n} البطلة رجعت؟ 💪', 'أثبتيها اليوم في النادي 😎'],
 ];
 
 export interface ReminderMessage {
@@ -95,12 +74,10 @@ export interface ReminderMessage {
   url: string;
 }
 
-export function reminderMessage(name: string, kind: DayKind, seed: number): ReminderMessage {
+export function reminderMessage(name: string, _kind: DayKind, seed: number): ReminderMessage {
   const n = name.trim() || 'اسما';
-  const list = kind === 'rest' ? REST : kind === 'D' ? CARDIO : TRAINING;
-  const [t, b] = list[Math.abs(Math.floor(seed)) % list.length]!;
-  const d = kind === 'rest' ? '' : DAY_NAME[kind];
-  const fill = (s: string) => s.replaceAll('{n}', n).replaceAll('{d}', d);
+  const [t, b] = TRAINING[Math.abs(Math.floor(seed)) % TRAINING.length]!;
+  const fill = (x: string) => x.replaceAll('{n}', n);
   return { title: fill(t), body: fill(b), url: '/' };
 }
 

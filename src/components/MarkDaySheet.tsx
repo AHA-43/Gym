@@ -1,71 +1,60 @@
 import { useEffect, useState } from 'react';
-import { DAYS, WEEKDAYS_AR } from '../data/days';
+import { DAYS } from '../data/days';
 import type { DayId } from '../data/types';
-import { weekdayOf } from '../logic/dates';
 import { BottomSheet } from './BottomSheet';
 import { Button, cx } from './ui';
 
-const IDS: DayId[] = ['A', 'B', 'C', 'D'];
+export type MarkWhen = 'today' | 'yesterday' | 'before';
 
 /**
- * «رحتي النادي يوم X؟» — put a ✓ on a past day she trained without the app.
- * Also removes a ✓ that was put by hand.
+ * «رحتي النادي وما سجلتي؟» — count a session she did without the app. It simply becomes
+ * her next session in order (first, second, …), so only the day she went is asked.
  */
 export function MarkDaySheet({
-  date,
-  existing,
-  defaultDay,
+  open,
+  nextDay,
   onClose,
   onMark,
-  onRemove,
 }: {
-  date: string | null;
-  /** True when the day already has a hand-made ✓. */
-  existing: boolean;
-  defaultDay: DayId;
+  open: boolean;
+  nextDay: DayId;
   onClose: () => void;
-  onMark: (dayId: DayId) => void;
-  onRemove: () => void;
+  onMark: (when: MarkWhen) => void;
 }) {
-  const [pick, setPick] = useState<DayId>(defaultDay);
-  useEffect(() => setPick(defaultDay), [defaultDay, date]);
-  const weekday = date ? WEEKDAYS_AR[weekdayOf(date)] : '';
+  const [when, setWhen] = useState<MarkWhen>('yesterday');
+  useEffect(() => setWhen('yesterday'), [open]);
+  const opts: { id: MarkWhen; label: string }[] = [
+    { id: 'today', label: 'اليوم' },
+    { id: 'yesterday', label: 'أمس' },
+    { id: 'before', label: 'قبل أمس' },
+  ];
   return (
-    <BottomSheet open={date !== null} onClose={onClose} title={existing ? `${weekday}: علامة ✓` : `رحتي النادي ${weekday}؟`}>
-      {existing ? (
-        <>
-          <p className="mb-3 text-muted">حطيتي ✓ على هذا اليوم بدون تفاصيل الأوزان.</p>
-          <Button variant="secondary" block onClick={onRemove}>
-            شيلي العلامة
-          </Button>
-        </>
-      ) : (
-        <>
-          <p className="mb-3 text-muted">ولا يهمك لو ما سجلتي الأوزان، نحط ✓ على اليوم بس وتنحسب في رحلتك.</p>
-          <p className="mb-2 font-semibold">أي تمرين سويتي؟</p>
-          <div className="mb-4 grid grid-cols-1 gap-2" role="radiogroup" aria-label="أي تمرين سويتي؟">
-            {IDS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={pick === id}
-                onClick={() => setPick(id)}
-                className={cx(
-                  'pressable flex min-h-tap items-center gap-3 rounded-xl border-2 p-3 text-start',
-                  pick === id ? 'border-pink-ink bg-pink-100' : 'border-line bg-surface',
-                )}
-              >
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-ink">{id}</span>
-                <span className="font-semibold">{DAYS[id].nameAr}</span>
-              </button>
-            ))}
-          </div>
-          <Button size="lg" block icon="check" onClick={() => onMark(pick)}>
-            إي، سجّليه
-          </Button>
-        </>
-      )}
+    <BottomSheet open={open} onClose={onClose} title="رحتي النادي وما سجلتي؟">
+      <p className="mb-3 text-muted">ولا يهمك لو ما سجلتي الأوزان، نحسبه وينحسب في رحلتك.</p>
+      <p className="mb-3 rounded-lg bg-blue-100 p-3 font-semibold text-blue-ink">
+        بنحسبه {DAYS[nextDay].ordinalAr} — {DAYS[nextDay].nameAr}
+      </p>
+      <p className="mb-2 font-semibold">متى رحتي؟</p>
+      <div className="mb-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label="متى رحتي؟">
+        {opts.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={when === o.id}
+            onClick={() => setWhen(o.id)}
+            className={cx(
+              'pressable flex min-h-tap items-center justify-center rounded-xl border-2 p-2 font-semibold',
+              when === o.id ? 'border-pink-ink bg-pink-100' : 'border-line bg-surface',
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <Button size="lg" block icon="check" onClick={() => onMark(when)}>
+        إي، سجّليه
+      </Button>
     </BottomSheet>
   );
 }

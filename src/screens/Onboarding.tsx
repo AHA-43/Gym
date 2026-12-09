@@ -4,19 +4,15 @@ import { Icon, type IconName } from '../components/Icon';
 import { Illustration } from '../components/Illustration';
 import { Button } from '../components/ui';
 import { updateSettings } from '../db/repo';
-import { useIsStandalone, useSettings, useToday } from '../hooks/useApp';
-import { formatDayMonthAr, nextMonday, weekdayOf } from '../logic/dates';
-import { WEEKDAYS_AR } from '../data/days';
+import { useIsStandalone, useSettings } from '../hooks/useApp';
 
 /** First run: ≤ 4 short, skippable screens. */
 export default function Onboarding() {
   const nav = useNavigate();
   const settings = useSettings();
-  const today = useToday();
   const standalone = useIsStandalone();
-  const steps = (['welcome', 'date', ...(standalone ? [] : ['install']), 'privacy'] as const).slice();
+  const steps = (['welcome', 'how', ...(standalone ? [] : ['install']), 'privacy'] as const).slice();
   const [i, setI] = useState(0);
-  const [date, setDate] = useState<string>(() => settings?.startDate ?? nextMonday(today));
   const [name, setName] = useState('اسما');
   const step = steps[i]!;
   const last = i === steps.length - 1;
@@ -31,7 +27,7 @@ export default function Onboarding() {
     } catch {
       /* ignore */
     }
-    await updateSettings({ onboarded: true, startDate: date, name: name.trim() || 'اسما' });
+    await updateSettings({ onboarded: true, name: name.trim() || 'اسما' });
   };
   const next = () => (last ? void finish() : setI(i + 1));
 
@@ -71,22 +67,19 @@ export default function Onboarding() {
             </label>
           </>
         )}
-        {step === 'date' && (
+        {step === 'how' && (
           <>
-            <h1 className="text-title">متى تبدين البرنامج؟</h1>
-            <p className="text-muted">الأفضل يوم اثنين، عشان أول يوم يكون يوم الأرداف والظهر.</p>
-            <label className="block font-semibold">
-              تاريخ البداية
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => e.target.value && setDate(e.target.value)}
-                className="mt-1 block min-h-tap-lg w-full rounded-lg border-2 border-line bg-surface px-3 text-heading"
-              />
-            </label>
-            <p className="rounded-lg bg-blue-100 p-3 text-blue-ink">
-              {WEEKDAYS_AR[weekdayOf(date)]} {formatDayMonthAr(date)} — 12 أسبوع على 3 مراحل، وأسبوع 13 خفيف.
-            </p>
+            <h1 className="text-title">كيف يشتغل البرنامج؟</h1>
+            <p className="text-muted">ما فيه أيام ثابتة. أي يوم تروحين فيه النادي، نحسبه التمرين اللي بعده بالترتيب.</p>
+            <ol className="space-y-2">
+              {(['الأول', 'الثاني', 'الثالث', 'الرابع'] as const).map((o, i) => (
+                <li key={o} className="flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-ink">{i + 1}</span>
+                  <span className="font-semibold">يوم التمرين {o}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="rounded-lg bg-blue-100 p-3 text-blue-ink">بعد الرابع تبدين أسبوع جديد. 12 أسبوع على 3 مراحل، وأسبوع 13 خفيف. المهم تكملين.</p>
           </>
         )}
         {step === 'install' && (

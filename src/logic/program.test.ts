@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DAYS } from '../data/days';
-import { addDays, daysBetween, nextMonday, weekStartMonday, weekStartSunday } from './dates';
+import { daysBetween, weekStartMonday, weekStartSunday } from './dates';
 import {
-  dayIdForDate,
+  nextSession,
   phaseForWeek,
   planSession,
   prescribe,
@@ -15,18 +15,10 @@ import {
   weekLabelAr,
 } from './program';
 
-const START = '2026-11-30'; // Monday
-
 describe('dates', () => {
   it('daysBetween is DST-safe and signed', () => {
     expect(daysBetween('2026-03-01', '2026-04-01')).toBe(31);
     expect(daysBetween('2026-11-30', '2026-11-29')).toBe(-1);
-  });
-  it('nextMonday returns same day on Monday, otherwise the coming Monday', () => {
-    expect(nextMonday('2026-11-30')).toBe('2026-11-30');
-    expect(nextMonday('2026-11-27')).toBe('2026-11-30'); // Friday
-    expect(nextMonday('2026-11-29')).toBe('2026-11-30'); // Sunday
-    expect(nextMonday('2026-12-01')).toBe('2026-12-07'); // Tuesday
   });
   it('weekStartMonday: Monday starts the week, Sunday ends it', () => {
     expect(weekStartMonday('2026-12-07')).toBe('2026-12-07'); // Monday
@@ -39,15 +31,18 @@ describe('dates', () => {
   });
 });
 
-describe('program week & phase', () => {
-  it('is 0 before the start date', () => {
-    expect(programWeek(START, '2026-11-29')).toBe(0);
-    expect(programStatus(START, '2026-11-28')).toEqual({ kind: 'not-started', daysUntil: 2 });
+describe('program is a sequence, not a calendar', () => {
+  it('the next session follows the number of finished sessions', () => {
+    expect(nextSession(0)).toMatchObject({ dayId: 'A', ordinal: 1, ordinalAr: 'الأول', week: 1, number: 1 });
+    expect(nextSession(1)).toMatchObject({ dayId: 'B', ordinal: 2, ordinalAr: 'الثاني', week: 1 });
+    expect(nextSession(2)).toMatchObject({ dayId: 'C', ordinal: 3, ordinalAr: 'الثالث', week: 1 });
+    expect(nextSession(3)).toMatchObject({ dayId: 'D', ordinal: 4, ordinalAr: 'الرابع', week: 1 });
+    expect(nextSession(4)).toMatchObject({ dayId: 'A', ordinal: 1, week: 2, number: 5 });
   });
-  it('day 0–6 is week 1, day 7 is week 2', () => {
-    expect(programWeek(START, START)).toBe(1);
-    expect(programWeek(START, addDays(START, 6))).toBe(1);
-    expect(programWeek(START, addDays(START, 7))).toBe(2);
+  it('week 1 for the first four sessions, week 2 from the fifth', () => {
+    expect(programWeek(0)).toBe(1);
+    expect(programWeek(3)).toBe(1);
+    expect(programWeek(4)).toBe(2);
   });
   it('maps weeks to phases', () => {
     expect(phaseForWeek(1)?.nameAr).toBe('التأسيس');
@@ -58,20 +53,11 @@ describe('program week & phase', () => {
     expect(phaseForWeek(13)).toBeNull();
   });
   it('week 13 is the light week, 14+ finished', () => {
-    expect(programStatus(START, addDays(START, 12 * 7)).kind).toBe('light-week');
-    expect(programStatus(START, addDays(START, 13 * 7)).kind).toBe('finished');
+    expect(programStatus(48).kind).toBe('light-week');
+    expect(programStatus(52).kind).toBe('finished');
   });
   it('label', () => {
-    expect(weekLabelAr(programStatus(START, addDays(START, 14)))).toBe('الأسبوع 3 من 12 — التأسيس');
-    expect(weekLabelAr({ kind: 'not-started', daysUntil: 1 })).toBe('البرنامج يبدأ بكرة');
-  });
-  it('detects the day from the weekday', () => {
-    expect(dayIdForDate('2026-11-30')).toBe('A'); // Mon
-    expect(dayIdForDate('2026-12-01')).toBeNull(); // Tue
-    expect(dayIdForDate('2026-12-02')).toBe('B'); // Wed
-    expect(dayIdForDate('2026-12-04')).toBe('C'); // Fri
-    expect(dayIdForDate('2026-12-05')).toBe('D'); // Sat
-    expect(dayIdForDate('2026-12-06')).toBeNull(); // Sun: rest
+    expect(weekLabelAr(programStatus(8))).toBe('الأسبوع 3 من 12 — التأسيس');
   });
 });
 
@@ -182,14 +168,5 @@ describe('cardio, steps, rest, warm-up', () => {
       { weight: 2.5, reps: 5 },
     ]);
     expect(warmupSets(2.5)).toEqual([]);
-  });
-});
-
-import { nextTrainingDay } from './program';
-describe('nextTrainingDay', () => {
-  it('finds the next planned day within a week', () => {
-    const n = nextTrainingDay('2026-11-29');
-    expect(n).not.toBeNull();
-    expect(n!.date > '2026-11-29').toBe(true);
   });
 });

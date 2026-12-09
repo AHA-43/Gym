@@ -1,7 +1,7 @@
 import { updateSettings } from '../db/repo';
 import type { Settings } from '../db/schema';
 import { disableReminders, enableReminders } from '../lib/push';
-import { pausedDays, resumedStartDate } from '../logic/pause';
+import { pausedDays } from '../logic/pause';
 import { DuoIcon } from './DuoIcon';
 import { useToast } from './Toast';
 import { Button, Card, Num } from './ui';
@@ -22,7 +22,7 @@ export function useVacation(settings: Settings, today: string) {
   const end = async () => {
     const p = settings.pause;
     if (!p) return;
-    const patch: Partial<Settings> = { pause: undefined, startDate: resumedStartDate(settings.startDate, p.since, today) };
+    const patch: Partial<Settings> = { pause: undefined };
     if (p.reminderWas) {
       const res = await enableReminders({ ...p.reminderWas, name: settings.name?.trim() || 'اسما' });
       if (res === 'ok') patch.reminder = { enabled: true, ...p.reminderWas };

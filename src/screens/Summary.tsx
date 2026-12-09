@@ -11,7 +11,6 @@ import { comparisonText, pickComparison, rungById } from '../logic/compare';
 import { journeyProgress } from '../logic/journey';
 import { isBigRecord } from '../logic/gift';
 import { CLOSERS, PRAISE, PRAISE_PR, pickFresh } from '../logic/praise';
-import { addDays, weekStartMonday } from '../logic/dates';
 import { useNavigate, useParams } from 'react-router-dom';
 import { playFanfare } from '../hooks/feedback';
 import { DuoIcon, type DuoName, type DuoTone } from '../components/DuoIcon';
@@ -23,7 +22,7 @@ import { db } from '../db/schema';
 import { fmtKg } from '../logic/progression';
 import { pickPeak } from '../logic/peak';
 import { RevealText } from '../components/RevealText';
-import { nextTrainingDay } from '../logic/program';
+import { nextSession } from '../logic/program';
 import { firstIncompleteBlock } from '../logic/sessionModel';
 
 export default function Summary() {
@@ -67,8 +66,8 @@ export default function Summary() {
       prevBest[e] = earlier.length ? Math.max(...earlier.map((x) => x.weight)) : 0;
     }
     const gift = isBigRecord(sets, prevBest);
-    const ws = weekStartMonday(s.date);
-    const progress = { done: doneAll.length, doneThisWeek: doneAll.filter((x) => x.date >= ws && x.date < addDays(ws, 7)).length };
+    // Sessions are counted in order: 1st … 4th of the week, whatever days she trained on.
+    const progress = { done: doneAll.length, doneThisWeek: doneAll.length === 0 ? 0 : ((doneAll.length - 1) % 4) + 1 };
     return { s, sets, firstTimes, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), gift, progress };
   }, [id]);
 
@@ -149,7 +148,7 @@ function SummaryView({
   const end = s.finishedAt ?? Date.now();
   const minutes = Math.max(1, Math.round((end - s.startedAt) / 60000));
   const peak = pickPeak(sets);
-  const next = nextTrainingDay(s.date);
+  const next = nextSession(progress.done);
   const pending = s.status === 'active' ? firstIncompleteBlock(s, sets, s.blockIndex) : -1;
   const pendingCardio = pending >= 0 && s.blocks[pending]?.type === 'cardio';
   const post = DAYS[s.dayId].postCardio;
@@ -214,7 +213,7 @@ function SummaryView({
                 باقي هالأسبوع <Num>{journey.leftThisWeek}</Num> {journey.leftThisWeek === 1 ? 'حصة' : 'حصص'} ·{' '}
               </>
             ) : null}
-            الجاية <span className="font-semibold text-navy">{next.date === addDays(s.date, 1) ? 'بكرة' : DAYS[next.dayId].weekdayAr} — {DAYS[next.dayId].nameAr}</span> 💗
+            الجاية <span className="font-semibold text-navy">{DAYS[next.dayId].ordinalAr} — {DAYS[next.dayId].nameAr}</span> 💗
           </p>
         )}
       </Card>

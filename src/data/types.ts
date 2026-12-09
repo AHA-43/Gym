@@ -88,9 +88,8 @@ export interface TemplateExercise {
 
 export interface DayTemplate {
   id: DayId;
-  /** JS weekday: 0 = Sunday. */
-  weekday: number;
-  weekdayAr: string;
+  /** «يوم التمرين الأول» … — the day is a place in the sequence, not a weekday. */
+  ordinalAr: string;
   nameAr: string;
   focusAr: string;
   exercises: readonly TemplateExercise[];

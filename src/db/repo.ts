@@ -5,7 +5,7 @@
 import { getExercise } from '../data/exercises';
 import { INBODY_BASELINE } from '../data/inbody';
 import type { DayId, RepRange } from '../data/types';
-import { addDays, nextMonday, toISODate, weekdayOf } from '../logic/dates';
+import { toISODate } from '../logic/dates';
 import { isHonestySlot } from '../logic/honesty';
 import { planSession } from '../logic/program';
 import { cycleStatus, type Period } from '../logic/cycle';
@@ -36,16 +36,8 @@ export async function getSettings(): Promise<Settings | undefined> {
 
 export async function ensureSettings(today = toISODate(new Date())): Promise<Settings> {
   const s = await db.settings.get('app');
-  if (s) {
-    // The week now starts on Monday (A = Mon). A start date saved on a Sunday moves to the next day.
-    if (weekdayOf(s.startDate) === 0) {
-      const startDate = addDays(s.startDate, 1);
-      await db.settings.update('app', { startDate });
-      return { ...s, startDate };
-    }
-    return s;
-  }
-  const fresh: Settings = { ...DEFAULT_SETTINGS, startDate: nextMonday(today) };
+  if (s) return s;
+  const fresh: Settings = { ...DEFAULT_SETTINGS, startDate: today };
   await db.settings.put(fresh);
   await seedBaseline();
   return fresh;
@@ -85,11 +77,10 @@ export async function getActiveSession(): Promise<Session | undefined> {
   return db.sessions.where('status').equals('active').first();
 }
 
-async function honestyDoneInWeek(week: number, startDate: string): Promise<boolean> {
+async function honestyDoneInWeek(week: number): Promise<boolean> {
   const sessions = await db.sessions.where('week').equals(week).toArray();
   return sessions.some(
     (s) =>
-      s.date >= startDate &&
       s.blocks.some((b) => b.type === 'lift' && b.slots.some((sl) => sl.honesty && !sl.skipped)),
   );
 }
@@ -100,14 +91,13 @@ export interface CreateSessionInput {
   week: number;
   light?: boolean;
   saturdayArms?: boolean;
-  startDate: string;
 }
 
 export async function createSession(i: CreateSessionInput): Promise<Session> {
   const existing = await getActiveSession();
   if (existing) return existing;
   const light = i.light ?? false;
-  const done = await honestyDoneInWeek(i.week, i.startDate);
+  const done = await honestyDoneInWeek(i.week);
   let honestyAssigned = false;
   const basePlan = planSession(i.dayId, i.week, { saturdayArms: i.saturdayArms });
   const plan = planSession(i.dayId, i.week, { light, saturdayArms: i.saturdayArms });

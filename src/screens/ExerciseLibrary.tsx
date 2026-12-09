@@ -32,7 +32,7 @@ export default function ExerciseLibrary() {
       {(['A', 'B', 'C', 'D'] as DayId[]).map((d) => (
         <section key={d}>
           <SectionTitle>
-            {DAYS[d].weekdayAr} — {DAYS[d].nameAr}
+            {DAYS[d].ordinalAr} — {DAYS[d].nameAr}
           </SectionTitle>
           <ul className="stagger-list space-y-2">
             {DAYS[d].exercises.map((t) => (

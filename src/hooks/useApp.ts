@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db, type Settings } from '../db/schema';
 import { toISODate } from '../logic/dates';
-import { programStatus, programWeek, type ProgramStatus } from '../logic/program';
+import { nextSession, programStatus, type NextSession, type ProgramStatus } from '../logic/program';
 
 /** undefined while loading, null when none. */
 export function useSettings(): Settings | null | undefined {
@@ -41,11 +41,23 @@ function readToday(): string {
   return toISODate(new Date());
 }
 
-export function useProgram(settings: Settings | null | undefined, today: string): { status: ProgramStatus; week: number } | null {
+export interface ProgramState {
+  status: ProgramStatus;
+  week: number;
+  /** Finished gym sessions so far. */
+  done: number;
+  /** The next session in the sequence (first … fourth). */
+  next: NextSession;
+}
+
+/** Where she is in the program, counted by finished sessions (never by calendar days). */
+export function useProgram(settings: Settings | null | undefined, _today?: string): ProgramState | null {
+  const done = useLiveQuery(() => db.sessions.where('status').equals('done').count(), []);
   return useMemo(() => {
-    if (!settings) return null;
-    return { status: programStatus(settings.startDate, today), week: programWeek(settings.startDate, today) };
-  }, [settings, today]);
+    if (!settings || done === undefined) return null;
+    const next = nextSession(done);
+    return { status: programStatus(done), week: next.week, done, next };
+  }, [settings, done]);
 }
 
 /** Keeps the screen awake during a session (feature-detected, released after). */

@@ -8,7 +8,6 @@ import { WEEKLY_SCHEDULE_INTRO } from '../data/guide';
 import type { DayId } from '../data/types';
 import { getActiveSession } from '../db/repo';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
-import { dayIdForDate } from '../logic/program';
 
 /** «التمرين» tab: resume, today's day first, any other day on demand. */
 export function Train() {
@@ -23,13 +22,14 @@ export function Train() {
         <Skeleton className="h-64" />
       </Screen>
     );
-  return <TrainView settings={settings} today={today} week={prog.week} active={!!active} onResume={() => nav('/workout')} onLib={() => nav('/more/exercises')} onHome={() => nav('/home-workout')} />;
+  return <TrainView settings={settings} today={today} week={prog.week} nextDay={prog.next.dayId} active={!!active} onResume={() => nav('/workout')} onLib={() => nav('/more/exercises')} onHome={() => nav('/home-workout')} />;
 }
 
 function TrainView({
   settings,
   today,
   week,
+  nextDay,
   active,
   onResume,
   onLib,
@@ -38,15 +38,16 @@ function TrainView({
   settings: NonNullable<ReturnType<typeof useSettings>>;
   today: string;
   week: number;
+  nextDay: DayId;
   active: boolean;
   onResume: () => void;
   onLib: () => void;
   onHome: () => void;
 }) {
   const start = useStartWorkout(settings, today, week);
-  const todayId = dayIdForDate(today);
+  const todayId: DayId = nextDay;
   const ids: DayId[] = ['A', 'B', 'C', 'D'];
-  const ordered = todayId ? [todayId, ...ids.filter((i) => i !== todayId)] : ids;
+  const ordered = [todayId, ...ids.filter((i) => i !== todayId)];
   return (
     <Screen title="التمرين">
       {active && (
@@ -60,7 +61,7 @@ function TrainView({
       <p className="mb-3 text-muted">{WEEKLY_SCHEDULE_INTRO}</p>
       <div className="stagger-list space-y-3">
         {ordered.map((id) => (
-          <Disclosure key={id} title={`${DAYS[id].weekdayAr} — ${DAYS[id].nameAr}${id === todayId ? ' (اليوم)' : ''}`} defaultOpen={id === todayId}>
+          <Disclosure key={id} title={`${DAYS[id].ordinalAr} — ${DAYS[id].nameAr}${id === todayId ? ' (الجاي)' : ''}`} defaultOpen={id === todayId}>
             <DayHeader dayId={id} />
             <div className="mt-2">
               <Duration dayId={id} week={week} />

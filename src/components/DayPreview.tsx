@@ -69,7 +69,6 @@ export function useStartWorkout(settings: Settings, today: string, week: number)
       week: Math.max(1, week),
       light,
       saturdayArms: dayId === 'D' && settings.saturdayArms && week >= SATURDAY_ARMS_FROM_WEEK,
-      startDate: settings.startDate,
     });
     nav('/workout');
   };
@@ -81,7 +80,7 @@ export function DayHeader({ dayId }: { dayId: DayId }) {
     <div className="flex items-center gap-3">
       <DayLetter id={dayId} size="lg" />
       <div className="min-w-0">
-        <p className="text-caption font-semibold text-pink-ink">{d.weekdayAr}</p>
+        <p className="text-caption font-semibold text-pink-ink">{d.ordinalAr}</p>
         <h2 className="text-title">{d.nameAr}</h2>
         <p className="text-caption text-muted">{d.focusAr}</p>
       </div>

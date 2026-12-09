@@ -4,8 +4,7 @@ import type { DayId, DayTemplate, TemplateExercise } from './types';
 export const DAYS: Readonly<Record<DayId, DayTemplate>> = {
   A: {
     id: 'A',
-    weekday: 1,
-    weekdayAr: 'الاثنين',
+    ordinalAr: 'يوم التمرين الأول',
     nameAr: 'يوم الأرداف والظهر',
     focusAr: 'الأرداف · خلفية الفخذ · الظهر · الصدر · خلفية الذراع',
     exercises: [
@@ -24,8 +23,7 @@ export const DAYS: Readonly<Record<DayId, DayTemplate>> = {
   },
   B: {
     id: 'B',
-    weekday: 3,
-    weekdayAr: 'الأربعاء',
+    ordinalAr: 'يوم التمرين الثاني',
     nameAr: 'يوم الجزء العلوي',
     focusAr: 'الظهر · الصدر · الأكتاف · الذراع',
     exercises: [
@@ -45,8 +43,7 @@ export const DAYS: Readonly<Record<DayId, DayTemplate>> = {
   },
   C: {
     id: 'C',
-    weekday: 5,
-    weekdayAr: 'الجمعة',
+    ordinalAr: 'يوم التمرين الثالث',
     nameAr: 'يوم الأرداف والرجل',
     focusAr: 'الأرداف · الفخذ · جانب الأرداف · الظهر',
     exercises: [
@@ -65,8 +62,7 @@ export const DAYS: Readonly<Record<DayId, DayTemplate>> = {
   },
   D: {
     id: 'D',
-    weekday: 6,
-    weekdayAr: 'السبت',
+    ordinalAr: 'يوم التمرين الرابع',
     nameAr: 'يوم الكارديو',
     focusAr: 'كارديو · بطن',
     /** Abs, 2 rounds, after the cardio. */
@@ -88,25 +84,6 @@ export const SATURDAY_ARMS: readonly TemplateExercise[] = [
 export const SATURDAY_ARMS_FROM_WEEK = 9;
 
 export const WEEKDAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] as const;
-
-/** Weekdays in display order: the week starts on Monday (Mon…Sun). */
-export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
-
-/** Weekday (0=Sun) → day id, or null for rest days (Sun/Tue/Thu: «راحة + مشي»; Sunday is always rest). */
-export function dayIdForWeekday(weekday: number): DayId | null {
-  switch (weekday) {
-    case 1:
-      return 'A';
-    case 3:
-      return 'B';
-    case 5:
-      return 'C';
-    case 6:
-      return 'D';
-    default:
-      return null;
-  }
-}
 
 /** «شكل كل حصة (50–60 دقيقة)» — home file p.7. */
 export const SESSION_SHAPE = [

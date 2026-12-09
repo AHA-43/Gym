@@ -22,32 +22,32 @@ beforeEach(async () => {
 });
 
 describe('repo', () => {
-  it('first run: settings default to next Monday and InBody baseline is seeded as approximate', async () => {
+  it('first run: settings are created and InBody baseline is seeded as approximate', async () => {
     const s = await ensureSettings('2026-11-27');
-    expect(s.startDate).toBe('2026-11-30');
+    expect(s.onboarded).toBe(false);
     const scans = await db.inbody.toArray();
     expect(scans).toHaveLength(1);
     expect(scans[0]).toMatchObject({ fatPct: 40.5, approximate: true });
   });
 
   it('creates a session with honesty slot only in test weeks and only once per week', async () => {
-    const a = await createSession({ dayId: 'A', date: '2026-12-20', week: 4, startDate: '2026-11-29' });
+    const a = await createSession({ dayId: 'A', date: '2026-12-20', week: 4 });
     const main = a.blocks[0]!;
     expect(main.type === 'lift' && main.slots.filter((s) => s.honesty).map((s) => s.exerciseId)).toEqual(['chest-press']);
     await db.sessions.update(a.id, { status: 'done' });
-    const b = await createSession({ dayId: 'B', date: '2026-12-22', week: 4, startDate: '2026-11-29' });
+    const b = await createSession({ dayId: 'B', date: '2026-12-22', week: 4 });
     const mainB = b.blocks[0]!;
     expect(mainB.type === 'lift' && mainB.slots.some((s) => s.honesty)).toBe(false);
   });
 
   it('returns the existing active session instead of creating a second one', async () => {
-    const a = await createSession({ dayId: 'A', date: '2026-12-06', week: 2, startDate: '2026-11-29' });
-    const b = await createSession({ dayId: 'B', date: '2026-12-08', week: 2, startDate: '2026-11-29' });
+    const a = await createSession({ dayId: 'A', date: '2026-12-06', week: 2 });
+    const b = await createSession({ dayId: 'B', date: '2026-12-08', week: 2 });
     expect(b.id).toBe(a.id);
   });
 
   it('light toggle reduces sets by one and hides honesty; toggling back restores', async () => {
-    const s = await createSession({ dayId: 'A', date: '2026-12-20', week: 4, startDate: '2026-11-29' });
+    const s = await createSession({ dayId: 'A', date: '2026-12-20', week: 4 });
     const l = applyLight(s, true);
     const b = l.blocks[0]!;
     expect(b.type === 'lift' && b.slots.map((x) => x.sets)).toEqual([2, 2, 1, 1, 1]);
@@ -58,7 +58,7 @@ describe('repo', () => {
   });
 
   it('logs sets, builds history, suggests an increase, flags PRs', async () => {
-    const s1 = await createSession({ dayId: 'A', date: '2026-12-27', week: 5, startDate: '2026-11-29' });
+    const s1 = await createSession({ dayId: 'A', date: '2026-12-27', week: 5 });
     for (let i = 0; i < 3; i++)
       await logSet({
         session: s1,
@@ -80,7 +80,7 @@ describe('repo', () => {
     const sug = await suggestionFor('lat-pulldown', [10, 12]);
     expect(sug).toMatchObject({ kind: 'increase', weight: 17.5 });
 
-    const s2 = await createSession({ dayId: 'C', date: '2026-12-31', week: 5, startDate: '2026-11-29' });
+    const s2 = await createSession({ dayId: 'C', date: '2026-12-31', week: 5 });
     const pr = await logSet({
       session: s2,
       blockIndex: 0,
@@ -97,7 +97,7 @@ describe('repo', () => {
   });
 
   it('light-day sessions are excluded from progression', async () => {
-    const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5, light: true, startDate: '2026-11-29' });
+    const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5, light: true });
     for (let i = 0; i < 2; i++)
       await logSet({
         session: s,
@@ -121,7 +121,7 @@ describe('cycle-aware sessions', () => {
     await ensureSettings('2026-11-27');
     await updateSettings({ cycleTracking: true });
     await startPeriod('2026-12-26');
-    const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5, startDate: '2026-11-29' });
+    const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5 });
     expect(s.period).toBe(true);
     for (let i = 0; i < 3; i++)
       await logSet({ session: s, blockIndex: 0, slotIndex: 2, setIndex: i, exerciseId: 'lat-pulldown', slotExerciseId: 'lat-pulldown', weight: 15, reps: 12, isAlternative: false, kind: 'work' });
@@ -130,14 +130,14 @@ describe('cycle-aware sessions', () => {
   it('without opt-in the cycle is ignored', async () => {
     await ensureSettings('2026-11-27');
     await startPeriod('2026-12-26');
-    const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5, startDate: '2026-11-29' });
+    const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5 });
     expect(s.period).toBeUndefined();
   });
 });
 
 describe('delete session', () => {
   it('removes the session and its sets, and undo restores them', async () => {
-    const s = await createSession({ dayId: 'A', date: '2026-11-29', week: 1, startDate: '2026-11-29' });
+    const s = await createSession({ dayId: 'A', date: '2026-11-29', week: 1 });
     await logSet({ session: s, blockIndex: 0, slotIndex: 0, setIndex: 0, exerciseId: 'hip-thrust', slotExerciseId: 'hip-thrust', weight: 10, reps: 12, isAlternative: false, kind: 'work' });
     const snap = await deleteSession(s.id);
     expect(await db.sessions.count()).toBe(0);

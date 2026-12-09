@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
-import { DAYS, WEEKDAYS_AR, dayIdForWeekday } from '../data/days';
+import { DAYS } from '../data/days';
 import { PHASES, PROGRAM_WEEKS } from '../data/program';
 import type { Achievement } from '../logic/achievements';
-import { addDays, weekdayOf } from '../logic/dates';
 import { colors } from '../styles/tokens';
 import { Icon, type IconName } from './Icon';
 import { Num, cx } from './ui';
@@ -185,63 +184,32 @@ export function AchievementTile({
   );
 }
 
-/** This week at a glance (Sun → Sat). Done days get a check; no "missed" marks. */
-export function WeekStrip({
-  weekStart,
-  today,
-  doneDates,
-  pickable,
-  onPick,
-}: {
-  weekStart: string;
-  today: string;
-  doneDates: ReadonlySet<string>;
-  /** Past days she can tap to put (or remove) a ✓ by hand. */
-  pickable?: ReadonlySet<string>;
-  onPick?: (date: string) => void;
-}) {
+/**
+ * This program week as four sessions in order (first … fourth), not weekdays:
+ * whatever day she trains counts as the next one. Done = check, next = highlighted.
+ */
+export function SessionStrip({ doneInWeek }: { doneInWeek: number }) {
+  const ids = ['A', 'B', 'C', 'D'] as const;
   return (
-    <ol className="grid grid-cols-7 gap-1" aria-label="أيام الأسبوع">
-      {Array.from({ length: 7 }, (_, i) => {
-        const date = addDays(weekStart, i);
-        const wd = weekdayOf(date);
-        const id = dayIdForWeekday(wd);
-        const done = doneDates.has(date);
-        const isToday = date === today;
-        const label = `${WEEKDAYS_AR[wd]}: ${id ? DAYS[id].nameAr : 'راحة'}${done ? '، تم' : ''}${isToday ? '، اليوم' : ''}`;
-        const canPick = !!onPick && !!pickable?.has(date);
-        const Wrap = canPick ? 'button' : 'div';
+    <ol className="grid grid-cols-4 gap-2" aria-label="تمارين الأسبوع">
+      {ids.map((id, i) => {
+        const done = i < doneInWeek;
+        const isNext = i === doneInWeek;
+        const ord = DAYS[id].ordinalAr.replace('يوم التمرين ', '');
         return (
-          <li key={date} aria-label={canPick ? undefined : label}>
-            <Wrap
-              {...(canPick
-                ? {
-                    type: 'button' as const,
-                    onClick: () => onPick(date),
-                    'aria-label': `${label}، ${done ? 'اضغطي لتعديل العلامة' : 'اضغطي لو رحتي النادي هذا اليوم'}`,
-                  }
-                : {})}
-              className={cx('flex w-full flex-col items-center gap-1', canPick && 'pressable -my-1 rounded-lg py-1')}
+          <li key={id} aria-label={`${DAYS[id].ordinalAr}${done ? '، تم' : isNext ? '، الجاي' : ''}`} className="flex flex-col items-center gap-1">
+            <span className={cx('text-caption font-semibold', isNext ? 'text-pink-ink' : 'text-muted')} aria-hidden="true">
+              {ord}
+            </span>
+            <span
+              aria-hidden="true"
+              className={cx(
+                'inline-flex h-10 w-10 items-center justify-center rounded-full text-body font-bold transition-colors duration-base',
+                done ? 'bg-leaf text-white' : isNext ? 'bg-rose text-white ring-4 ring-pink-100' : 'bg-blue-100 text-blue-ink',
+              )}
             >
-              <span className={cx('text-caption font-semibold', isToday ? 'text-pink-ink' : 'text-muted')} aria-hidden="true">
-                {WEEKDAYS_AR[wd]!.replace('ال', '').slice(0, 3)}
-              </span>
-              <span
-                aria-hidden="true"
-                className={cx(
-                  'inline-flex h-10 w-10 items-center justify-center rounded-full text-body font-bold transition-colors duration-base',
-                  done
-                    ? 'bg-leaf text-white'
-                    : isToday
-                      ? 'bg-rose text-white ring-4 ring-pink-100'
-                      : id
-                        ? 'bg-blue-100 text-blue-ink'
-                        : 'bg-surface text-muted shadow-soft',
-                )}
-              >
-                {done ? <Icon name="check" size={20} /> : (id ?? <Icon name="moon" size={18} />)}
-              </span>
-            </Wrap>
+              {done ? <Icon name="check" size={20} /> : i + 1}
+            </span>
           </li>
         );
       })}
