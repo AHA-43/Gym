@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { DAYS, WEEKDAYS_AR, dayIdForWeekday } from '../data/days';
 import { PHASES, PROGRAM_WEEKS } from '../data/program';
 import type { Achievement } from '../logic/achievements';
-import { addDays } from '../logic/dates';
+import { addDays, weekdayOf } from '../logic/dates';
 import { colors } from '../styles/tokens';
 import { Icon, type IconName } from './Icon';
 import { Num, cx } from './ui';
@@ -204,10 +204,11 @@ export function WeekStrip({
     <ol className="grid grid-cols-7 gap-1" aria-label="أيام الأسبوع">
       {Array.from({ length: 7 }, (_, i) => {
         const date = addDays(weekStart, i);
-        const id = dayIdForWeekday(i);
+        const wd = weekdayOf(date);
+        const id = dayIdForWeekday(wd);
         const done = doneDates.has(date);
         const isToday = date === today;
-        const label = `${WEEKDAYS_AR[i]}: ${id ? DAYS[id].nameAr : 'راحة'}${done ? '، تم' : ''}${isToday ? '، اليوم' : ''}`;
+        const label = `${WEEKDAYS_AR[wd]}: ${id ? DAYS[id].nameAr : 'راحة'}${done ? '، تم' : ''}${isToday ? '، اليوم' : ''}`;
         const canPick = !!onPick && !!pickable?.has(date);
         const Wrap = canPick ? 'button' : 'div';
         return (
@@ -223,7 +224,7 @@ export function WeekStrip({
               className={cx('flex w-full flex-col items-center gap-1', canPick && 'pressable -my-1 rounded-lg py-1')}
             >
               <span className={cx('text-caption font-semibold', isToday ? 'text-pink-ink' : 'text-muted')} aria-hidden="true">
-                {WEEKDAYS_AR[i]!.replace('ال', '').slice(0, 3)}
+                {WEEKDAYS_AR[wd]!.replace('ال', '').slice(0, 3)}
               </span>
               <span
                 aria-hidden="true"

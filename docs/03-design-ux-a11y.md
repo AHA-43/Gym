@@ -175,3 +175,7 @@ Chosen only where it fits a calm, feminine, touch-first fitness companion; each 
 ## v12d — gift message
 
 - A really strong session shows «عندك هدية مني 🎁» on the summary and on the Today «done» card: a new record 20%+ above the previous best of that exercise, or new records on 3+ different exercises (`logic/gift.ts`). Saved on the session once seen. «تستاهلين» and «هنيئًا لك» were removed from the praise list.
+
+## v12e — الأسبوع يبدأ من الاثنين
+- العرض فقط: الجدول، شريط الأسبوع، العادات، التقدم والملخص تبدأ من الاثنين وتنتهي الأحد (`weekStartMonday`، `WEEK_ORDER`).
+- أيام التمرين (أحد/ثلاثاء/خميس/سبت) وأسابيع البرنامج لم تتغير.

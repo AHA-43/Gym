@@ -22,7 +22,7 @@ import { bestByDate, percentChange, strengthMessages, type LoggedSet } from '../
 import { AchievementTile } from '../components/motivation';
 import { ProgressPhotos } from '../components/Photos';
 import { WeeklyRecap } from '../components/WeeklyRecap';
-import { weekStartSunday } from '../logic/dates';
+import { weekStartMonday } from '../logic/dates';
 import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings } from '../hooks/useApp';
 
@@ -86,7 +86,7 @@ function Strength() {
   return (
     <>
       <div className="mb-3">
-        <WeeklyRecap weekStart={weekStartSunday(today)} title="هالأسبوع" />
+        <WeeklyRecap weekStart={weekStartMonday(today)} title="هالأسبوع" />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Card className="text-center">

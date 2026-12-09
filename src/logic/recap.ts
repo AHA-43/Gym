@@ -2,7 +2,7 @@
 import { addDays, type ISODate } from './dates';
 
 export interface RecapInput {
-  weekStart: ISODate; // Sunday
+  weekStart: ISODate; // Monday
   doneSessions: readonly { date: string; dayId: string; cardioMinutes: number }[];
   workSets: readonly { date: string; weight: number; reps: number; isPR?: boolean }[];
   habits: readonly { date: string; perfect: boolean; waterOk: boolean; steps: number }[];

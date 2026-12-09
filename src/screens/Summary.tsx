@@ -11,7 +11,7 @@ import { comparisonText, pickComparison, rungById } from '../logic/compare';
 import { journeyProgress } from '../logic/journey';
 import { isBigRecord } from '../logic/gift';
 import { CLOSERS, PRAISE, PRAISE_PR, pickFresh } from '../logic/praise';
-import { addDays } from '../logic/dates';
+import { addDays, weekStartMonday } from '../logic/dates';
 import { useNavigate, useParams } from 'react-router-dom';
 import { playFanfare } from '../hooks/feedback';
 import { DuoIcon, type DuoName, type DuoTone } from '../components/DuoIcon';
@@ -67,7 +67,8 @@ export default function Summary() {
       prevBest[e] = earlier.length ? Math.max(...earlier.map((x) => x.weight)) : 0;
     }
     const gift = isBigRecord(sets, prevBest);
-    const progress = { done: doneAll.length, doneThisWeek: doneAll.filter((x) => x.week === s.week).length };
+    const ws = weekStartMonday(s.date);
+    const progress = { done: doneAll.length, doneThisWeek: doneAll.filter((x) => x.date >= ws && x.date < addDays(ws, 7)).length };
     return { s, sets, firstTimes, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), gift, progress };
   }, [id]);
 

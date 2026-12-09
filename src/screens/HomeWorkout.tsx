@@ -18,7 +18,7 @@ import { db, uid, type HomeSession } from '../db/schema';
 import { playCheer, playFanfare, playTimerEnd, unlockAudio } from '../hooks/feedback';
 import { useNow, useProgram, useSettings, useToday } from '../hooks/useApp';
 import { cycleStatus } from '../logic/cycle';
-import { weekStartSunday } from '../logic/dates';
+import { weekStartMonday } from '../logic/dates';
 import { homeHint, homeMinutes, homePrescription, homeTotals, prefillReps, suggestedHomeWorkout, type HomeSetLog } from '../logic/home';
 import { dayIdForDate } from '../logic/program';
 import { colors } from '../styles/tokens';
@@ -155,7 +155,7 @@ function HomeFlow({ today, week, sound, lowDay, history }: { today: string; week
     );
   }
 
-  const thisWeek = history.filter((h) => h.date >= weekStartSunday(today)).length;
+  const thisWeek = history.filter((h) => h.date >= weekStartMonday(today)).length;
   return (
     <Screen>
       <div className="mt-2 flex items-center gap-2">

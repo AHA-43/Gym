@@ -42,6 +42,11 @@ export function nextSunday(from: ISODate): ISODate {
   return wd === 0 ? from : addDays(from, 7 - wd);
 }
 
+/** Monday that starts the calendar week containing `s` (shown week = Mon..Sun). */
+export function weekStartMonday(s: ISODate): ISODate {
+  return addDays(s, -((weekdayOf(s) + 6) % 7));
+}
+
 /** Sunday that starts the calendar week containing `s` (week = Sun..Sat). */
 export function weekStartSunday(s: ISODate): ISODate {
   return addDays(s, -weekdayOf(s));

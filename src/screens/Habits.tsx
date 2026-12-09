@@ -11,7 +11,7 @@ import { WEEKDAYS_AR } from '../data/days';
 import { saveHabit } from '../db/repo';
 import { db, type HabitLog } from '../db/schema';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
-import { addDays, weekStartSunday } from '../logic/dates';
+import { addDays, weekStartMonday, weekdayOf } from '../logic/dates';
 import { stepsGoal } from '../logic/program';
 
 const HABIT_ICON: Record<HabitKey, [DuoName, DuoTone]> = {
@@ -28,7 +28,7 @@ export default function Habits() {
   const today = useToday();
   const settings = useSettings();
   const prog = useProgram(settings, today);
-  const weekStart = weekStartSunday(today);
+  const weekStart = weekStartMonday(today);
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const data = useLiveQuery(async () => {
     const logs = await db.habits.where('date').between(days[0]!, days[6]!, true, true).toArray();
@@ -129,9 +129,9 @@ export default function Habits() {
               <th scope="col" className="text-start text-caption font-semibold text-muted">
                 العادة
               </th>
-              {days.map((d, i) => (
+              {days.map((d) => (
                 <th key={d} scope="col" className={cx('text-caption font-semibold', d === today ? 'text-pink-ink' : 'text-muted')}>
-                  {WEEKDAYS_AR[i]!.replace('ال', '').slice(0, 3)}
+                  {WEEKDAYS_AR[weekdayOf(d)]!.replace('ال', '').slice(0, 3)}
                 </th>
               ))}
             </tr>

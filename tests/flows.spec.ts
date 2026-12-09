@@ -491,3 +491,17 @@ test('a small record (+10%) has no gift', async ({ page }) => {
   await expect(page.getByTestId('done-title')).toBeVisible();
   await expect(page.getByTestId('gift')).toHaveCount(0);
 });
+
+test('the week starts on Monday: schedule page and the week strip', async ({ page }) => {
+  await setup(page, '2026-12-09');
+  const strip = page.getByRole('list', { name: 'أيام الأسبوع' });
+  const items = strip.getByRole('listitem');
+  await expect(items).toHaveCount(7);
+  await expect(items.first()).toContainText('اثن');
+  await expect(items.last()).toContainText('أحد');
+  await page.goto('/more/info/week?date=2026-12-09');
+  const days = page.locator('main ul.space-y-2 > li');
+  await expect(days).toHaveCount(7);
+  await expect(days.first()).toContainText('الاثنين');
+  await expect(days.last()).toContainText('الأحد');
+});

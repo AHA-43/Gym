@@ -22,7 +22,7 @@ import { PHASE_INFO, cycleStatus, type Period } from '../logic/cycle';
 import { useAchievements } from '../hooks/useAchievements';
 import { useProgram, useSettings, useToday } from '../hooks/useApp';
 import { DAILY_LINES, greeting, pick } from '../logic/achievements';
-import { addDays, daysBetween, formatDayMonthAr, weekStartSunday, weekdayOf } from '../logic/dates';
+import { addDays, daysBetween, formatDayMonthAr, weekStartMonday, weekdayOf } from '../logic/dates';
 import { dayIdForDate, programWeek, saturdayCardio, stepsGoal, weekLabelAr } from '../logic/program';
 import { colors } from '../styles/tokens';
 import { Ring } from '../components/Ring';
@@ -94,16 +94,15 @@ function TodayView({
   const wd = weekdayOf(today);
   const dateLine = `${WEEKDAYS_AR[wd]} ${formatDayMonthAr(today)}`;
 
-  // Weekly consistency: sessions done in this program week out of 4 planned (A, B, C, D).
-  const weekStart = addDays(settings.startDate, (Math.max(1, week) - 1) * 7);
+  // Weekly consistency: sessions done in this calendar week (Mon–Sun) out of 4 planned (A, B, C, D).
+  const calStart = weekStartMonday(today);
   const doneThisWeek = new Set(
-    data.recent.filter((s) => s.status === 'done' && s.date >= weekStart && daysBetween(weekStart, s.date) < 7).map((s) => s.dayId),
+    data.recent.filter((s) => s.status === 'done' && s.date >= calStart && daysBetween(calStart, s.date) < 7).map((s) => s.dayId),
   ).size;
   const nextInBody = INBODY_WEEKS.find((w) => w >= Math.max(1, week));
   const ach = useAchievements(week);
   const latest = ach?.list.filter((x) => x.unlocked).at(-1);
   const nextGoal = ach?.list.filter((x) => !x.unlocked).sort((a, b) => b.current / b.target - a.current / a.target)[0];
-  const calStart = weekStartSunday(today);
   const doneDates = new Set(data.recent.filter((s) => s.status === 'done').map((s) => s.date));
   // Past days (since the program started) she can tick by hand; a hand-made ✓ can be removed.
   const manualByDate = new Map(data.recent.filter((s) => s.manual && s.status === 'done').map((s) => [s.date, s]));

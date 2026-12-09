@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAYS } from '../data/days';
-import { addDays, daysBetween, nextSunday, weekStartSunday } from './dates';
+import { addDays, daysBetween, nextSunday, weekStartMonday, weekStartSunday } from './dates';
 import {
   dayIdForDate,
   phaseForWeek,
@@ -26,6 +26,12 @@ describe('dates', () => {
     expect(nextSunday('2026-11-29')).toBe('2026-11-29');
     expect(nextSunday('2026-11-27')).toBe('2026-11-29'); // Friday
     expect(nextSunday('2026-11-30')).toBe('2026-12-06'); // Monday
+  });
+  it('weekStartMonday: Monday starts the week, Sunday ends it', () => {
+    expect(weekStartMonday('2026-12-07')).toBe('2026-12-07'); // Monday
+    expect(weekStartMonday('2026-12-09')).toBe('2026-12-07'); // Wednesday
+    expect(weekStartMonday('2026-12-13')).toBe('2026-12-07'); // Sunday
+    expect(weekStartMonday('2026-12-14')).toBe('2026-12-14'); // next Monday
   });
   it('weekStartSunday', () => {
     expect(weekStartSunday('2026-12-03')).toBe('2026-11-29');

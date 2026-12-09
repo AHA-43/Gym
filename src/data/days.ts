@@ -89,6 +89,9 @@ export const SATURDAY_ARMS_FROM_WEEK = 9;
 
 export const WEEKDAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] as const;
 
+/** Weekdays in display order: the week starts on Monday (Mon…Sun). */
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
+
 /** Weekday (0=Sun) → day id, or null for rest days (Mon/Wed/Fri: «راحة + مشي»). */
 export function dayIdForWeekday(weekday: number): DayId | null {
   switch (weekday) {
