@@ -36,10 +36,10 @@ export function weekdayOf(s: ISODate): number {
   return parseISODate(s).getDay();
 }
 
-/** Next Sunday strictly after `from` unless `from` is itself Sunday → returns from. */
-export function nextSunday(from: ISODate): ISODate {
+/** The coming Monday, or `from` itself when it is a Monday. */
+export function nextMonday(from: ISODate): ISODate {
   const wd = weekdayOf(from);
-  return wd === 0 ? from : addDays(from, 7 - wd);
+  return wd === 1 ? from : addDays(from, (8 - wd) % 7 || 7);
 }
 
 /** Monday that starts the calendar week containing `s` (shown week = Mon..Sun). */

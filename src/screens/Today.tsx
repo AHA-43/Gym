@@ -448,7 +448,7 @@ function CardioHero({ week, arms, onStart }: { week: number; arms: boolean; onSt
           >
             <span className="flex-1">
               <span className="block font-semibold">ذراع قبل الكارديو (اختياري)</span>
-              <span className="block text-caption text-muted">لو حسيتي عضلك تعبان بكرة الأحد، خففي أو اكتفي بالكارديو.</span>
+              <span className="block text-caption text-muted">لو حسيتي عضلك تعبان يوم الاثنين، خففي أو اكتفي بالكارديو.</span>
             </span>
             <Badge tone={arms ? 'success' : 'neutral'} icon={arms ? 'check' : undefined}>
               {arms ? 'مضاف' : 'مو مضاف'}

@@ -40,7 +40,7 @@ export function localNow(now: Date, tz: string): LocalNow {
 }
 
 export function dayKind(weekday: number): DayKind {
-  return (['A', 'rest', 'B', 'rest', 'C', 'rest', 'D'] as const)[weekday] ?? 'rest';
+  return (['rest', 'A', 'rest', 'B', 'rest', 'C', 'D'] as const)[weekday] ?? 'rest';
 }
 
 /** Send once per local day, in the chosen hour (or up to 2 h late if a run was missed). */

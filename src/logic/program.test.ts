@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAYS } from '../data/days';
-import { addDays, daysBetween, nextSunday, weekStartMonday, weekStartSunday } from './dates';
+import { addDays, daysBetween, nextMonday, weekStartMonday, weekStartSunday } from './dates';
 import {
   dayIdForDate,
   phaseForWeek,
@@ -15,17 +15,18 @@ import {
   weekLabelAr,
 } from './program';
 
-const START = '2026-11-29'; // Sunday
+const START = '2026-11-30'; // Monday
 
 describe('dates', () => {
   it('daysBetween is DST-safe and signed', () => {
     expect(daysBetween('2026-03-01', '2026-04-01')).toBe(31);
     expect(daysBetween('2026-11-30', '2026-11-29')).toBe(-1);
   });
-  it('nextSunday returns same day on Sunday, otherwise the coming Sunday', () => {
-    expect(nextSunday('2026-11-29')).toBe('2026-11-29');
-    expect(nextSunday('2026-11-27')).toBe('2026-11-29'); // Friday
-    expect(nextSunday('2026-11-30')).toBe('2026-12-06'); // Monday
+  it('nextMonday returns same day on Monday, otherwise the coming Monday', () => {
+    expect(nextMonday('2026-11-30')).toBe('2026-11-30');
+    expect(nextMonday('2026-11-27')).toBe('2026-11-30'); // Friday
+    expect(nextMonday('2026-11-29')).toBe('2026-11-30'); // Sunday
+    expect(nextMonday('2026-12-01')).toBe('2026-12-07'); // Tuesday
   });
   it('weekStartMonday: Monday starts the week, Sunday ends it', () => {
     expect(weekStartMonday('2026-12-07')).toBe('2026-12-07'); // Monday
@@ -40,8 +41,8 @@ describe('dates', () => {
 
 describe('program week & phase', () => {
   it('is 0 before the start date', () => {
-    expect(programWeek(START, '2026-11-28')).toBe(0);
-    expect(programStatus(START, '2026-11-27')).toEqual({ kind: 'not-started', daysUntil: 2 });
+    expect(programWeek(START, '2026-11-29')).toBe(0);
+    expect(programStatus(START, '2026-11-28')).toEqual({ kind: 'not-started', daysUntil: 2 });
   });
   it('day 0–6 is week 1, day 7 is week 2', () => {
     expect(programWeek(START, START)).toBe(1);
@@ -65,11 +66,12 @@ describe('program week & phase', () => {
     expect(weekLabelAr({ kind: 'not-started', daysUntil: 1 })).toBe('البرنامج يبدأ بكرة');
   });
   it('detects the day from the weekday', () => {
-    expect(dayIdForDate('2026-11-29')).toBe('A'); // Sun
-    expect(dayIdForDate('2026-11-30')).toBeNull(); // Mon
-    expect(dayIdForDate('2026-12-01')).toBe('B'); // Tue
-    expect(dayIdForDate('2026-12-03')).toBe('C'); // Thu
+    expect(dayIdForDate('2026-11-30')).toBe('A'); // Mon
+    expect(dayIdForDate('2026-12-01')).toBeNull(); // Tue
+    expect(dayIdForDate('2026-12-02')).toBe('B'); // Wed
+    expect(dayIdForDate('2026-12-04')).toBe('C'); // Fri
     expect(dayIdForDate('2026-12-05')).toBe('D'); // Sat
+    expect(dayIdForDate('2026-12-06')).toBeNull(); // Sun: rest
   });
 });
 

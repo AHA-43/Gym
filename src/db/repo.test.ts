@@ -22,9 +22,9 @@ beforeEach(async () => {
 });
 
 describe('repo', () => {
-  it('first run: settings default to next Sunday and InBody baseline is seeded as approximate', async () => {
+  it('first run: settings default to next Monday and InBody baseline is seeded as approximate', async () => {
     const s = await ensureSettings('2026-11-27');
-    expect(s.startDate).toBe('2026-11-29');
+    expect(s.startDate).toBe('2026-11-30');
     const scans = await db.inbody.toArray();
     expect(scans).toHaveLength(1);
     expect(scans[0]).toMatchObject({ fatPct: 40.5, approximate: true });

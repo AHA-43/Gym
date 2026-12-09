@@ -5,7 +5,7 @@
 import { getExercise } from '../data/exercises';
 import { INBODY_BASELINE } from '../data/inbody';
 import type { DayId, RepRange } from '../data/types';
-import { nextSunday, toISODate } from '../logic/dates';
+import { addDays, nextMonday, toISODate, weekdayOf } from '../logic/dates';
 import { isHonestySlot } from '../logic/honesty';
 import { planSession } from '../logic/program';
 import { cycleStatus, type Period } from '../logic/cycle';
@@ -36,8 +36,16 @@ export async function getSettings(): Promise<Settings | undefined> {
 
 export async function ensureSettings(today = toISODate(new Date())): Promise<Settings> {
   const s = await db.settings.get('app');
-  if (s) return s;
-  const fresh: Settings = { ...DEFAULT_SETTINGS, startDate: nextSunday(today) };
+  if (s) {
+    // The week now starts on Monday (A = Mon). A start date saved on a Sunday moves to the next day.
+    if (weekdayOf(s.startDate) === 0) {
+      const startDate = addDays(s.startDate, 1);
+      await db.settings.update('app', { startDate });
+      return { ...s, startDate };
+    }
+    return s;
+  }
+  const fresh: Settings = { ...DEFAULT_SETTINGS, startDate: nextMonday(today) };
   await db.settings.put(fresh);
   await seedBaseline();
   return fresh;

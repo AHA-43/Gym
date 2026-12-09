@@ -62,7 +62,7 @@ test('quick values: the ⋯ button shows chips that set the number', async ({ pa
 });
 
 test('just-in-time hint appears once, then stays dismissed', async ({ page }) => {
-  await page.goto('/?date=2026-11-29');
+  await page.goto('/?date=2026-11-30');
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByRole('button', { name: 'تخطي' }).click();
   await skipTour(page);
@@ -104,7 +104,7 @@ test('body measurement with a suspicious jump asks for a second tap', async ({ p
 });
 
 test('a11y: hints, plan editor and goal card have no serious violations', async ({ page }) => {
-  await page.goto('/?date=2026-11-29');
+  await page.goto('/?date=2026-11-30');
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByRole('button', { name: 'تخطي' }).click();
   await skipTour(page);

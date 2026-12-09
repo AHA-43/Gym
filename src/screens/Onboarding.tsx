@@ -5,7 +5,7 @@ import { Illustration } from '../components/Illustration';
 import { Button } from '../components/ui';
 import { updateSettings } from '../db/repo';
 import { useIsStandalone, useSettings, useToday } from '../hooks/useApp';
-import { formatDayMonthAr, nextSunday, weekdayOf } from '../logic/dates';
+import { formatDayMonthAr, nextMonday, weekdayOf } from '../logic/dates';
 import { WEEKDAYS_AR } from '../data/days';
 
 /** First run: ≤ 4 short, skippable screens. */
@@ -16,7 +16,7 @@ export default function Onboarding() {
   const standalone = useIsStandalone();
   const steps = (['welcome', 'date', ...(standalone ? [] : ['install']), 'privacy'] as const).slice();
   const [i, setI] = useState(0);
-  const [date, setDate] = useState<string>(() => settings?.startDate ?? nextSunday(today));
+  const [date, setDate] = useState<string>(() => settings?.startDate ?? nextMonday(today));
   const [name, setName] = useState('اسما');
   const step = steps[i]!;
   const last = i === steps.length - 1;
@@ -74,7 +74,7 @@ export default function Onboarding() {
         {step === 'date' && (
           <>
             <h1 className="text-title">متى تبدين البرنامج؟</h1>
-            <p className="text-muted">الأفضل يوم أحد، عشان أول يوم يكون يوم الأرداف والظهر.</p>
+            <p className="text-muted">الأفضل يوم اثنين، عشان أول يوم يكون يوم الأرداف والظهر.</p>
             <label className="block font-semibold">
               تاريخ البداية
               <input

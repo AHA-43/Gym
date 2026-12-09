@@ -113,7 +113,7 @@ export default function SettingsScreen() {
           />
         </label>
         <p className="mt-1 text-caption text-muted">
-          {WEEKDAYS_AR[weekdayOf(s.startDate)]} {formatDayMonthAr(s.startDate)} — الأفضل يكون يوم أحد.
+          {WEEKDAYS_AR[weekdayOf(s.startDate)]} {formatDayMonthAr(s.startDate)} — الأفضل يكون يوم اثنين.
         </p>
         <div className="mt-3">
           <Stepper

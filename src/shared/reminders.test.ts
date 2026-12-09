@@ -20,7 +20,7 @@ describe('reminders', () => {
     expect(localNow(new Date('2026-12-12T22:30:00Z'), 'Asia/Riyadh')).toMatchObject({ date: '2026-12-13', hour: 1, weekday: 0 });
   });
   it('day kinds follow the plan', () => {
-    expect([0, 1, 2, 3, 4, 5, 6].map(dayKind)).toEqual(['A', 'rest', 'B', 'rest', 'C', 'rest', 'D']);
+    expect([0, 1, 2, 3, 4, 5, 6].map(dayKind)).toEqual(['rest', 'A', 'rest', 'B', 'rest', 'C', 'D']);
   });
   it('due in the chosen hour, once a day, up to 2 h late', () => {
     const now = { date: '2026-12-13', hour: 17, weekday: 0 };
@@ -34,8 +34,8 @@ describe('reminders', () => {
     expect(isDue(rec({ doneDate: '2026-12-13' }), { date: '2026-12-13', hour: 17, weekday: 0 })).toBe(false);
   });
   it('"training days only" skips rest days', () => {
-    expect(isDue(rec({ days: 'training' }), { date: '2026-12-14', hour: 17, weekday: 1 })).toBe(false);
-    expect(isDue(rec({ days: 'training' }), { date: '2026-12-19', hour: 17, weekday: 6 })).toBe(true);
+    expect(isDue(rec({ days: 'training' }), { date: '2026-12-15', hour: 17, weekday: 2 })).toBe(false);
+    expect(isDue(rec({ days: 'training' }), { date: '2026-12-16', hour: 17, weekday: 3 })).toBe(true);
   });
   it('messages use her name and the day, rotate daily', () => {
     const m = reminderMessage('اسما', 'A', 3);

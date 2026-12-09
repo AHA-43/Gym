@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Fresh install with program start Sunday 29 Nov 2026; "today" = `date`
+ * Fresh install with program start Monday 30 Nov 2026; "today" = `date`
  * (default: the start day, program week 1). Onboarding is skipped after the date step.
  */
-export async function setup(page: Page, date = '2026-11-29', startDate = '2026-11-29') {
+export async function setup(page: Page, date = '2026-11-30', startDate = '2026-11-30') {
   await page.goto(`/?date=${date}&hints=0`);
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByLabel('تاريخ البداية').fill(startDate);

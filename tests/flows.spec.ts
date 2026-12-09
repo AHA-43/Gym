@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 import { logSet, passLearn, setup, skipRest, skipTour, startWorkout } from './helpers';
 
 test('first run: onboarding in ≤ 4 screens, RTL Arabic, privacy sentence', async ({ page }) => {
-  await page.goto('/?date=2026-11-27');
+  await page.goto('/?date=2026-11-28');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
-  await expect(page.getByLabel('تاريخ البداية')).toHaveValue('2026-11-29'); // next Sunday
+  await expect(page.getByLabel('تاريخ البداية')).toHaveValue('2026-11-30'); // next Monday
   await page.getByRole('button', { name: 'التالي' }).click();
   await expect(page.getByText('حطيه على الشاشة الرئيسية')).toBeVisible();
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -22,9 +22,9 @@ test('first run: onboarding in ≤ 4 screens, RTL Arabic, privacy sentence', asy
 });
 
 test('today detects day, week and phase; starting the workout takes 1 tap', async ({ page }) => {
-  await setup(page, '2026-12-13'); // Sunday of week 3
+  await setup(page, '2026-12-14'); // Monday of week 3
   await expect(page.getByText('الأسبوع 3 من 12 — التأسيس')).toBeVisible();
-  await expect(page.getByLabel(/الأحد: يوم الأرداف والظهر، اليوم/)).toBeVisible();
+  await expect(page.getByLabel(/الاثنين: يوم الأرداف والظهر، اليوم/)).toBeVisible();
   await expect(page.getByText('رحلتك')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'يوم الأرداف والظهر' })).toBeVisible();
   await page.getByRole('button', { name: 'ابدئي التمرين' }).click(); // tap 1
@@ -87,7 +87,7 @@ test('pain: stops the exercise, shows stop-signs, skip moves on', async ({ page 
 });
 
 test('light day removes one set per exercise', async ({ page }) => {
-  await setup(page, '2027-01-03'); // week 6: 3 sets
+  await setup(page, '2027-01-04'); // week 6: 3 sets
   await startWorkout(page);
   await expect(page.getByRole('img', { name: /من 3/ })).toBeVisible();
   await page.getByRole('button', { name: 'المزيد' }).click();
@@ -130,9 +130,9 @@ test('full cardio path after the last exercise', async ({ page }) => {
 });
 
 test('rest day shows steps goal; Saturday shows the cardio plan', async ({ page }) => {
-  await setup(page, '2026-11-30');
+  await setup(page, '2026-12-01');
   await expect(page.getByText('يوم راحة + مشي')).toBeVisible();
-  await expect(page.getByText('فاتك تمرين الأحد؟')).toBeVisible();
+  await expect(page.getByText('فاتك تمرين الاثنين؟')).toBeVisible();
   await page.goto('/?date=2026-12-05');
   await expect(page.getByRole('button', { name: 'ابدئي الكارديو' })).toBeVisible();
 });
@@ -203,7 +203,7 @@ test('backup export produces a valid file', async ({ page }) => {
 });
 
 test('motivation: personal greeting, summary celebration and first achievement', async ({ page }) => {
-  await page.goto('/?date=2026-11-29');
+  await page.goto('/?date=2026-11-30');
   await page.getByLabel(/وش نسميك/).fill('أسماء');
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByRole('button', { name: 'تخطي' }).click();
@@ -317,19 +317,19 @@ test('InBody trend appears after a second scan', async ({ page }) => {
 });
 
 test('vacation mode: pauses the program, then resumes in the same week', async ({ page }) => {
-  await setup(page, '2026-12-10', '2026-11-29');
-  await page.goto('/more/settings?date=2026-12-10');
+  await setup(page, '2026-12-11', '2026-11-30');
+  await page.goto('/more/settings?date=2026-12-11');
   await page.getByRole('switch', { name: /وضع الإجازة/ }).click();
   await expect(page.getByRole('switch', { name: /وضع الإجازة/ })).toHaveAttribute('aria-checked', 'true');
-  await page.goto('/?date=2026-12-10');
+  await page.goto('/?date=2026-12-11');
   await expect(page.getByRole('heading', { name: 'وضع الإجازة' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'ابدئي التمرين' })).toHaveCount(0);
   // Back a week later: the start date moved by 7 days, so the week stays the same.
-  await page.goto('/?date=2026-12-17');
+  await page.goto('/?date=2026-12-18');
   await page.getByRole('button', { name: 'رجعت، يلا نكمل' }).click();
   await expect(page.getByRole('heading', { name: 'وضع الإجازة' })).toHaveCount(0);
-  await page.goto('/more/settings?date=2026-12-17');
-  await expect(page.getByLabel('تاريخ بداية البرنامج')).toHaveValue('2026-12-06');
+  await page.goto('/more/settings?date=2026-12-18');
+  await expect(page.getByLabel('تاريخ بداية البرنامج')).toHaveValue('2026-12-07');
 });
 
 test('home workout: pick, log sets with rest, finish, habit is ticked', async ({ page }) => {
@@ -358,7 +358,7 @@ test('home workout: pick, log sets with rest, finish, habit is ticked', async ({
 
 test('home workout: hold timer, resume after leaving, light day', async ({ page }) => {
   await setup(page);
-  await page.goto('/home-workout?date=2026-11-29');
+  await page.goto('/home-workout?date=2026-11-30');
   await page.getByRole('switch', { name: /يوم خفيف/ }).click();
   await page.getByRole('button', { name: /^ابدئي علوي وبطن/ }).click();
   await expect(page.getByRole('heading', { name: 'ضغط مائل على الكرسي' })).toBeVisible();
@@ -368,7 +368,7 @@ test('home workout: hold timer, resume after leaving, light day', async ({ page 
   await page.getByRole('button', { name: 'يلا', exact: true }).click();
   // Leave, then come back: we resume on the second exercise.
   await page.getByRole('button', { name: /خروج/ }).click();
-  await page.goto('/home-workout?date=2026-11-29');
+  await page.goto('/home-workout?date=2026-11-30');
   await expect(page.getByRole('heading', { name: 'الطائر والكلب' })).toBeVisible();
   for (const name of ['الطائر والكلب', 'الحشرة الميتة', 'سوبرمان']) {
     await expect(page.getByRole('heading', { name })).toBeVisible();
@@ -382,7 +382,7 @@ test('home workout: hold timer, resume after leaving, light day', async ({ page 
 });
 
 test('swap: any exercise offers 2+ alternatives, from the header chip or the bottom bar', async ({ page }) => {
-  await setup(page, '2026-12-01');
+  await setup(page, '2026-12-02');
   await startWorkout(page);
   await page.getByRole('button', { name: 'ترتيب التمارين' }).click();
   await page.getByRole('dialog').getByRole('button', { name: /^جهاز الرفرفة الجانبي/ }).click();
@@ -402,22 +402,22 @@ test('swap: any exercise offers 2+ alternatives, from the header chip or the bot
 });
 
 test('tick a past day by hand («رحتي النادي»), count it in the journey, undo it', async ({ page }) => {
-  await setup(page, '2026-12-01');
+  await setup(page, '2026-12-02');
   const week = page.getByRole('list', { name: 'أيام الأسبوع' });
-  // Monday (yesterday, a rest day) → tick it.
-  await week.getByRole('button', { name: /الاثنين/ }).click();
+  // Tuesday (yesterday, a rest day) → tick it.
+  await week.getByRole('button', { name: /الثلاثاء/ }).click();
   const sheet = page.getByRole('dialog', { name: /رحتي النادي/ });
   await expect(sheet).toBeVisible();
   await sheet.getByRole('button', { name: 'إي، سجّليه' }).click();
-  await expect(week.getByRole('listitem').filter({ hasText: 'اثن' }).locator('svg').first()).toBeVisible();
-  await expect(week.getByRole('button', { name: /الاثنين.*تم/ })).toBeVisible();
+  await expect(week.getByRole('listitem').filter({ hasText: 'ثلا' }).locator('svg').first()).toBeVisible();
+  await expect(week.getByRole('button', { name: /الثلاثاء.*تم/ })).toBeVisible();
   // Remove it again from the same sheet.
-  await week.getByRole('button', { name: /الاثنين.*تم/ }).click();
+  await week.getByRole('button', { name: /الثلاثاء.*تم/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'شيلي العلامة' }).click();
-  await expect(week.getByRole('button', { name: /الاثنين.*اضغطي لو رحتي/ })).toBeVisible();
+  await expect(week.getByRole('button', { name: /الثلاثاء.*اضغطي لو رحتي/ })).toBeVisible();
   // Today and future days are not tappable.
-  await expect(week.getByRole('button', { name: /الثلاثاء/ })).toHaveCount(0);
-  await expect(week.getByRole('button', { name: /الخميس/ })).toHaveCount(0);
+  await expect(week.getByRole('button', { name: /الأربعاء/ })).toHaveCount(0);
+  await expect(week.getByRole('button', { name: /الجمعة/ })).toHaveCount(0);
 });
 
 test('a really strong record shows «عندك هدية مني»; a normal one does not', async ({ page }) => {
@@ -430,11 +430,11 @@ test('a really strong record shows «عندك هدية مني»; a normal one do
       });
       const tx = idb.transaction(['sessions', 'sets'], 'readwrite');
       tx.objectStore('sessions').put({
-        id: 'old', date: '2026-11-29', dayId: 'A', week: 1, startedAt: 1000, finishedAt: 2000, status: 'done',
+        id: 'old', date: '2026-11-30', dayId: 'A', week: 1, startedAt: 1000, finishedAt: 2000, status: 'done',
         light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true,
       });
       tx.objectStore('sets').put({
-        id: 'old-set', sessionId: 'old', date: '2026-11-29', exerciseId: 'seated-cable-row', slotExerciseId: 'seated-cable-row',
+        id: 'old-set', sessionId: 'old', date: '2026-11-30', exerciseId: 'seated-cable-row', slotExerciseId: 'seated-cable-row',
         blockIndex: 0, slotIndex: 0, setIndex: 0, weight: w, reps: 10, isAlternative: false, kind: 'work', timestamp: 1500,
       });
       await new Promise((res) => (tx.oncomplete = res));
@@ -451,7 +451,7 @@ test('a really strong record shows «عندك هدية مني»; a normal one do
     await expect(page.getByTestId('done-title')).toBeVisible();
   }
   // Previous best 10 kg → 12.5 kg is a +25% record → gift.
-  await setup(page, '2026-12-01');
+  await setup(page, '2026-12-02');
   await seedEarlier(10);
   await page.reload();
   await finishWithWeight('12.5');
@@ -462,7 +462,7 @@ test('a really strong record shows «عندك هدية مني»; a normal one do
 });
 
 test('a small record (+10%) has no gift', async ({ page }) => {
-  await setup(page, '2026-12-01');
+  await setup(page, '2026-12-02');
   await page.evaluate(async () => {
     const open = indexedDB.open('khotati');
     const idb: IDBDatabase = await new Promise((res, rej) => {
@@ -471,11 +471,11 @@ test('a small record (+10%) has no gift', async ({ page }) => {
     });
     const tx = idb.transaction(['sessions', 'sets'], 'readwrite');
     tx.objectStore('sessions').put({
-      id: 'old', date: '2026-11-29', dayId: 'A', week: 1, startedAt: 1000, finishedAt: 2000, status: 'done',
+      id: 'old', date: '2026-11-30', dayId: 'A', week: 1, startedAt: 1000, finishedAt: 2000, status: 'done',
       light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true,
     });
     tx.objectStore('sets').put({
-      id: 'old-set', sessionId: 'old', date: '2026-11-29', exerciseId: 'seated-cable-row', slotExerciseId: 'seated-cable-row',
+      id: 'old-set', sessionId: 'old', date: '2026-11-30', exerciseId: 'seated-cable-row', slotExerciseId: 'seated-cable-row',
       blockIndex: 0, slotIndex: 0, setIndex: 0, weight: 20, reps: 10, isAlternative: false, kind: 'work', timestamp: 1500,
     });
     await new Promise((res) => (tx.oncomplete = res));
@@ -493,13 +493,13 @@ test('a small record (+10%) has no gift', async ({ page }) => {
 });
 
 test('the week starts on Monday: schedule page and the week strip', async ({ page }) => {
-  await setup(page, '2026-12-09');
+  await setup(page, '2026-12-10');
   const strip = page.getByRole('list', { name: 'أيام الأسبوع' });
   const items = strip.getByRole('listitem');
   await expect(items).toHaveCount(7);
   await expect(items.first()).toContainText('اثن');
   await expect(items.last()).toContainText('أحد');
-  await page.goto('/more/info/week?date=2026-12-09');
+  await page.goto('/more/info/week?date=2026-12-10');
   const days = page.locator('main ul.space-y-2 > li');
   await expect(days).toHaveCount(7);
   await expect(days.first()).toContainText('الاثنين');
