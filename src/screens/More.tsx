@@ -56,7 +56,7 @@ export default function More() {
         <RowLink duo="gear" title="الإعدادات" subtitle="تاريخ البداية، الأصوات، النسخة الاحتياطية" onClick={() => nav('/more/settings')} />
       </Card>
       <p className="mt-6 text-center text-caption text-muted">{DISCLAIMER}</p>
-      <p className="mt-1 text-center text-caption text-muted">بياناتك كلها في جوالك — بدون حسابات وبدون تتبع.</p>
+      <p className="mt-1 text-center text-caption text-muted">بياناتك في جوالك، وتنحفظ في حسابك لو سوّيتيه. بدون تتبع.</p>
     </Screen>
   );
 }

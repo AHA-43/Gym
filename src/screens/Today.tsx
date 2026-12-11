@@ -381,14 +381,18 @@ function TodayView({
         </div>
       )}
 
-      {prog.done >= 1 && (!settings.lastBackupAt || (backupAgeDays(settings.lastBackupAt) ?? 0) >= 7) && (settings.backupNudgeUntil ?? '') <= today && (
+      {prog.done >= 1 && !settings.account && (!settings.lastBackupAt || (backupAgeDays(settings.lastBackupAt) ?? 0) >= 7) && (settings.backupNudgeUntil ?? '') <= today && (
         <Callout tone="pink" className="mt-3" role="note" data-testid="backup-nudge">
-          <p className="font-bold text-pink-ink">خذي نسخة احتياطية 💾</p>
+          <p className="font-bold text-pink-ink">احفظي بياناتك 💾</p>
           <p className="mt-1 text-navy">
             تمارينك محفوظة في جوالك بس. لو انحذف التطبيق أو تغيّر الجوال تضيع. نسخة وحدة بضغطة تحميك.
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
+            <Button icon="lock" onClick={() => onNav('/more/settings')}>
+              سوّي حساب (الأفضل)
+            </Button>
             <Button
+              variant="secondary"
               icon="download"
               onClick={() =>
                 void exportAll().then(async (f) => {

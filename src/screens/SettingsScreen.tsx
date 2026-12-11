@@ -10,6 +10,7 @@ import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
 import { Button, Callout, Card, IconButton, Num, RowLink, SectionTitle, SegmentedControl, Skeleton, SwitchRow } from '../components/ui';
 import { DISCLAIMER } from '../data/guide';
+import { AccountCard } from '../components/AccountCard';
 import { downloadCloud, generateRecoveryCode, normalizeCode, removeCloud, uploadCloud } from '../lib/cloudBackup';
 import { clearAll, exportAll, importAll, shareOrDownload, validateBackup, type BackupFile } from '../db/backup';
 import { decryptBackup, encryptBackup, isEncryptedBackup, type EncryptedBackup } from '../db/backupCrypto';
@@ -323,7 +324,10 @@ export default function SettingsScreen() {
       </Card>
 
       <SectionTitle duo="lock" tone="blue">بياناتك</SectionTitle>
-      {!cloud && (s.lastBackupAt === undefined || (backupAgeDays(s.lastBackupAt) ?? 0) >= 7) && (
+      <div className="mb-3" data-testid="account-card">
+        <AccountCard settings={s} />
+      </div>
+      {!cloud && !s.account && (s.lastBackupAt === undefined || (backupAgeDays(s.lastBackupAt) ?? 0) >= 7) && (
         <Callout tone="pink" outlined className="mb-3" role="note" data-testid="delete-warning">
           <p className="font-bold text-pink-ink">قبل أي حذف للتطبيق ⚠️</p>
           <p className="mt-1 text-navy">حذف التطبيق من الشاشة الرئيسية يمسح كل تمارينك وأوزانك. ما عندك نسخة حديثة، فخذي نسخة الحين، أو فعّلي النسخة السحابية المشفّرة.</p>
@@ -369,7 +373,7 @@ export default function SettingsScreen() {
       </Card>
 
       <p className="mt-6 text-center text-caption text-muted">{DISCLAIMER}</p>
-      <p className="mt-1 text-center text-caption text-muted">كل بياناتك في جوالك بس — بدون حسابات وبدون تتبع.</p>
+      <p className="mt-1 text-center text-caption text-muted">بياناتك في جوالك، وتنحفظ في حسابك لو سوّيتيه. بدون تتبع.</p>
       <p className="mt-1 text-center text-caption text-muted">
         <button type="button" className="min-h-tap underline" onClick={() => nav('/styleguide')}>
           دليل التصميم

@@ -17,7 +17,7 @@ test('backup center: storage note, encrypted export asks for a password and down
   await page.goto('/more/settings?date=2026-12-14');
   await expect(page.getByTestId('storage-health')).toBeVisible();
   await page.getByRole('button', { name: /نسخة مشفّرة بكلمة سر/ }).click();
-  const pw = page.getByLabel('كلمة السر');
+  const pw = page.getByLabel('كلمة السر', { exact: true });
   await pw.fill('123');
   await page.getByRole('button', { name: 'نزّلي الملف المشفّر' }).click();
   await expect(page.getByRole('alert').filter({ hasText: '6 أحرف' })).toBeVisible();

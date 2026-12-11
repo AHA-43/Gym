@@ -6,6 +6,10 @@ import { Tour } from './components/Tour';
 import { enableReminders } from './lib/push';
 import { updateSettings } from './db/repo';
 import { cloudDue, uploadCloud } from './lib/cloudBackup';
+import { useCloudSync } from './hooks/useCloudSync';
+import { SyncContext } from './hooks/SyncContext';
+import { BottomSheet } from './components/BottomSheet';
+import { Button } from './components/ui';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { navDirection } from './logic/motion';
 import { Ambient } from './components/Ambient';
@@ -54,6 +58,7 @@ function alreadyWelcomed(): boolean {
 
 export function App() {
   const settings = useSettings();
+  const sync = useCloudSync(settings?.account);
 
   // One-time move of an existing daily reminder to the early-morning 6:30 slot.
   const reminder = settings?.reminder;
@@ -151,7 +156,7 @@ export function App() {
   const showWelcome = welcome && !alreadyWelcomed() && settings.onboarded && !free && !loc.pathname.startsWith('/workout') && !loc.pathname.startsWith('/cardio') && !loc.pathname.startsWith('/home-workout');
   const showTour = settings.onboarded && !settings.tourSeen && !showWelcome && !free && !inSession;
   return (
-    <>
+    <SyncContext.Provider value={{ status: sync.status, run: sync.run, signOut: sync.signOut }}>
       {quota && (
         <div role="alert" className="fixed inset-x-4 top-4 z-50 rounded-xl bg-danger-bg p-3 text-danger shadow-lg">
           مساحة التخزين في جوالك امتلت وما قدرنا نحفظ آخر تغيير. فضّي مساحة ثم جرّبي، وخذي نسخة احتياطية من الإعدادات.
@@ -190,6 +195,25 @@ export function App() {
       {!hideTabs && <TabBar />}
       {showWelcome && <WelcomeSplash settings={settings} onClose={closeWelcome} />}
       {showTour && <Tour name={settings.name?.trim() || 'اسما'} onDone={() => void updateSettings({ tourSeen: true })} />}
-    </>
+      <BottomSheet
+        open={!!sync.conflict}
+        onClose={() => {}}
+        title="لقينا بيانات في حسابك"
+        footer={
+          <div className="flex w-full flex-col gap-2">
+            <Button size="lg" className="w-full" onClick={() => void sync.useCloud()}>
+              ارجعي بيانات حسابي
+            </Button>
+            <Button variant="secondary" className="w-full" onClick={() => void sync.keepPhone()}>
+              خلّي اللي في هالجوال (يحفظ نسخة قديمة في السيرفر)
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-muted" data-testid="sync-conflict">
+          حسابك فيه بيانات محفوظة، وهالجوال فيه بيانات مختلفة. ما نبدّل شي بدون اختيارك. أي اختيار ما يضيّع شي: النسخة اللي ما اخترتيها تنحفظ في السيرفر كنسخة قديمة.
+        </p>
+      </BottomSheet>
+    </SyncContext.Provider>
   );
 }

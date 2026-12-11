@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
 import { Illustration } from '../components/Illustration';
+import { AccountCard } from '../components/AccountCard';
+import { BottomSheet } from '../components/BottomSheet';
 import { Button } from '../components/ui';
 import { updateSettings } from '../db/repo';
 import { useIsStandalone, useSettings } from '../hooks/useApp';
@@ -14,6 +16,7 @@ export default function Onboarding() {
   const steps = (['welcome', 'how', ...(standalone ? [] : ['install']), 'privacy'] as const).slice();
   const [i, setI] = useState(0);
   const [name, setName] = useState('اسما');
+  const [loginOpen, setLoginOpen] = useState(false);
   const step = steps[i]!;
   const last = i === steps.length - 1;
 
@@ -100,13 +103,23 @@ export default function Onboarding() {
             </span>
             <h1 className="text-center text-title">بياناتك لك بس</h1>
             <p className="text-center text-heading font-normal">
-              كل اللي تسجلينه يبقى في جوالك — بدون حسابات وبدون تتبع.
+              كل اللي تسجلينه يبقى في جوالك، وتقدرين تسوين حساب اختياري يحفظه لك. بدون تتبع.
             </p>
-            <p className="text-center text-caption text-muted">تقدرين تاخذين نسخة احتياطية من «المزيد ← الإعدادات».</p>
+            <p className="text-center text-caption text-muted">من «المزيد ← الإعدادات» تسوين حساب أو تاخذين نسخة احتياطية.</p>
           </>
         )}
       </section>
 
+      {i === 0 && (
+        <p className="pb-2 text-center">
+          <button type="button" className="min-h-tap font-semibold text-blue-ink underline" onClick={() => setLoginOpen(true)}>
+            عندي حساب — رجّعي بياناتي
+          </button>
+        </p>
+      )}
+      <BottomSheet open={loginOpen} onClose={() => setLoginOpen(false)} title="دخول لحسابك">
+        {settings ? <AccountCard settings={settings} initialMode="in" /> : null}
+      </BottomSheet>
       <div className="safe-bottom flex gap-3">
         {i > 0 && (
           <Button variant="secondary" size="lg" onClick={() => setI(i - 1)} icon="back" aria-label="رجوع">

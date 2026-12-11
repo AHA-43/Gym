@@ -57,6 +57,8 @@ export interface Settings {
   lastBackupAt?: string;
   /** Opt-in encrypted cloud backup (off unless she turns it on). `code` never leaves the phone. */
   cloudBackup?: { code: string; lastAt?: string };
+  /** Cloud account (optional): data syncs to the database so deleting the app never loses it. Password is never stored. */
+  account?: CloudAccount;
   /** Today's backup nudge is hidden until this date (YYYY-MM-DD). */
   backupNudgeUntil?: string;
   /** Gym Focus: hide explanations/hints during a session. */
@@ -82,6 +84,20 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
   cycleTracking: false,
   seenBadges: [],
 };
+
+export interface CloudAccount {
+  userId: string;
+  email: string;
+  accessToken: string;
+  refreshToken: string;
+  /** Unix seconds. */
+  expiresAt: number;
+  /** `updated_at` of the cloud copy we last pushed/pulled. */
+  lastCloudAt?: string;
+  /** Fingerprint of local data at the last sync (detects local changes). */
+  lastFingerprint?: string;
+  lastSyncAt?: string;
+}
 
 export interface SlotState {
   /** Main exercise of the slot (template). */
