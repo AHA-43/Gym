@@ -7,3 +7,7 @@ playwright-report
 .DS_Store
 coverage
 .vercel
+
+# compiled output from "tsc -p api" must never be committed (Vercel builds the .ts)
+api/**/*.js
+api/*.js
