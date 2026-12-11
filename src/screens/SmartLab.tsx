@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnalyticsView } from '../components/Analytics';
 import { SmartRecs } from '../components/SmartRecs';
@@ -8,6 +8,7 @@ import { computeRecs } from '../db/engine';
 import { livePivot } from '../logic/predictiveCoachEngine';
 import { SCENARIOS, runScenario } from '../data/scenarios';
 import { seed6Weeks } from '../data/seed6w';
+import { seedLongRun } from '../data/seedLong';
 
 const SEED = seed6Weeks();
 
@@ -56,12 +57,48 @@ function SixWeeks() {
   );
 }
 
+const LONG_OPTIONS = [
+  { value: '1', label: 'أسبوع' },
+  { value: '13', label: '١٣ أسبوع' },
+  { value: '26', label: '٦ شهور' },
+  { value: '52', label: 'سنة' },
+] as const;
+
+/** Long histories (1 week … 1 year): checks the engines stay fast and sensible as data piles up. */
+function LongRun() {
+  const [weeks, setWeeks] = useState<'1' | '13' | '26' | '52'>('13');
+  const { seed, recs, ms } = useMemo(() => {
+    const sd = seedLongRun(Number(weeks));
+    const t0 = performance.now();
+    const rs = computeRecs(sd.data, { today: sd.today, nowMs: Date.parse(`${sd.today}T09:00:00`), week: sd.week, nextDayId: 'A' }, { includeHidden: true });
+    return { seed: sd, recs: rs, ms: Math.round(performance.now() - t0) };
+  }, [weeks]);
+  return (
+    <>
+      <Card>
+        <p className="font-bold">تاريخ طويل تجريبي</p>
+        <p className="text-muted">
+          حصص منتظمة وبيانات يومية لمدة تختارينها. الهدف نتأكد إن الذكاء يبقى سريع ومنطقي مع تراكم البيانات.
+        </p>
+        <div className="mt-2" data-testid="long-picker">
+          <SegmentedControl<'1' | '13' | '26' | '52'> label="المدة" value={weeks} onChange={setWeeks} options={[...LONG_OPTIONS]} />
+        </div>
+        <p className="mt-2 text-caption text-muted" data-testid="long-stats">
+          {seed.data.sessions.length} حصة · {seed.data.sets.length} جولة · حساب التوصيات أخذ {ms} ملّي ثانية · {recs.length} توصية
+        </p>
+      </Card>
+      <SmartRecs recs={recs} demo max={3} onApply={() => undefined} onSnooze={() => undefined} onIgnore={() => undefined} />
+      <AnalyticsView data={seed.data} today={seed.today} week={seed.week} demo />
+    </>
+  );
+}
+
 /** Simulation lab: runs the engine on fake in-memory data. Nothing here is written to the database. */
 export default function SmartLab() {
   const nav = useNavigate();
   const [id, setId] = useState(SCENARIOS[0]!.id);
   const [log, setLog] = useState('');
-  const [mode, setMode] = useState<'scenarios' | 'six'>('scenarios');
+  const [mode, setMode] = useState<'scenarios' | 'six' | 'long'>('scenarios');
   const sc = SCENARIOS.find((s) => s.id === id)!;
   const recs = runScenario(sc);
   const ok = recs.some((r) => r.id.startsWith(sc.expects));
@@ -74,17 +111,20 @@ export default function SmartLab() {
         </Button>
       </Card>
       <div className="mt-2" data-lab-mode={mode}>
-        <SegmentedControl<'scenarios' | 'six'>
+        <SegmentedControl<'scenarios' | 'six' | 'long'>
           label="نوع التجربة"
           value={mode}
           onChange={setMode}
           options={[
             { value: 'scenarios', label: 'سيناريوهات' },
             { value: 'six', label: '٦ أسابيع كاملة' },
+            { value: 'long', label: 'تاريخ طويل' },
           ]}
         />
       </div>
-      {mode === 'six' ? (
+      {mode === 'long' ? (
+        <LongRun />
+      ) : mode === 'six' ? (
         <SixWeeks />
       ) : (
         <>

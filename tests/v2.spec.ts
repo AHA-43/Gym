@@ -61,3 +61,19 @@ test('today: collapsed section shows a small summary', async ({ page }) => {
   await setup(page, '2026-12-14');
   await expect(page.getByRole('button', { name: /أهدافك وإنجازاتك والمزيد/ })).toBeVisible();
 });
+
+test('smart lab: long history modes stay fast and show stats', async ({ page }) => {
+  await setup(page, '2026-12-14');
+  await page.goto('/more/smart-lab?date=2026-12-14');
+  await page.getByRole('radio', { name: 'تاريخ طويل' }).or(page.getByRole('button', { name: 'تاريخ طويل' })).first().click();
+  await page.getByTestId('long-picker').getByText('سنة').click();
+  await expect(page.getByTestId('long-stats')).toContainText('208 حصة');
+  await expect(page.getByTestId('month-card')).toBeVisible();
+  await expectNoOverflow(page);
+});
+
+test('analytics shows the month card with the flexible consistency line', async ({ page }) => {
+  await setup(page, '2026-12-14');
+  await page.goto('/more/analytics?date=2026-12-14');
+  await expect(page.getByTestId('adherence-line')).toBeVisible();
+});

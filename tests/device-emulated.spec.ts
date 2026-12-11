@@ -65,3 +65,17 @@ test('storage: persistence API is queried and the settings page never crashes wi
   await page.goto('/more/settings');
   await expect(page.getByTestId('storage-health')).toContainText('ممكن يمسح');
 });
+
+test('storage full: a failed write shows a clear banner instead of failing silently', async ({ page }) => {
+  await setup(page);
+  await page.evaluate(() => {
+    const orig = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...a: Parameters<typeof orig>) {
+      if ((window as unknown as { __full?: boolean }).__full) throw new DOMException('full', 'QuotaExceededError');
+      return orig.apply(this, a);
+    };
+    (window as unknown as { __full?: boolean }).__full = true;
+  });
+  await page.getByText('عادي', { exact: true }).first().click();
+  await expect(page.getByRole('alert').filter({ hasText: 'مساحة التخزين' })).toBeVisible({ timeout: 6000 });
+});

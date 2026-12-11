@@ -17,12 +17,22 @@ for (let run = 0; run < 3; run++) {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.interactionId) window.__m.inp = Math.max(window.__m.inp, e.duration); }).observe({ type: 'event', durationThreshold: 16, buffered: true });
   });
   await page.goto(URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1500);
-  // a few taps to exercise interactions
-  for (const name of ['التقدم', 'اليوم']) {
-    const t = page.getByRole('link', { name }).first();
-    if (await t.count()) { await t.click(); await page.waitForTimeout(400); }
+  await page.waitForTimeout(1200);
+  // get past onboarding so real screens are interacted with
+  for (const name of ['يلا نبدأ', 'تخطي']) {
+    const b = page.getByRole('button', { name }).first();
+    if (await b.count()) { await b.click(); await page.waitForTimeout(500); }
   }
+  const skip = page.getByRole('button', { name: /تخطي/ });
+  if (await skip.count()) await skip.first().click().catch(() => {});
+  await page.waitForTimeout(600);
+  // taps: tabs, energy check-in, start/leave a workout, open a sheet
+  for (const name of ['التقدم', 'صحتي', 'التمرين', 'اليوم', 'المزيد', 'اليوم']) {
+    const t = page.getByRole('link', { name }).first();
+    if (await t.count()) { await t.click(); await page.waitForTimeout(450); }
+  }
+  const energy = page.getByText('عادي', { exact: true }).first();
+  if (await energy.count()) { await energy.click(); await page.waitForTimeout(300); }
   out.push(await page.evaluate(() => window.__m));
   await ctx.close();
 }

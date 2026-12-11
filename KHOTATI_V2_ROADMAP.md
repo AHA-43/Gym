@@ -19,6 +19,7 @@ eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، Playwri
 | شرح التوصية + ثقة وصفية | Implemented + Verified |
 | تطبيق idempotent | Implemented |
 | سجل القرارات (تطبيق/تأجيل/تجاهل) | Implemented |
+| امتلاء المساحة: شريط تنبيه | Verified بمحاكاة QuotaExceededError في e2e |
 | Wake Lock، مؤقت بالـtimestamp، استئناف الحصة | موجودة قبل 2.0؛ Verified في Chromium بمحاكاة (`tests/device-emulated.spec.ts`)؛ iPhone الحقيقي: Requires Real Device Testing |
 | مراجعة Web Push | Requires Real Device Testing |
 
@@ -38,7 +39,9 @@ eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، Playwri
 | Smart Readiness (مستوى + أسباب، بدون رقم) | Implemented + Verified (وحدة) |
 | اختبار التبديل (permutation) + تصحيح Benjamini–Hochberg للأنماط | Implemented + Verified |
 | RIR كمدى، المفقود محايد | Implemented سابقًا (معادلة التعيين) + موثّق |
-| تقارير/مرونة الالتزام/الدورة | موجودة جزئيًا (ملخص أسبوعي، تتبع الدورة)؛ تحسينات: Deferred |
+| تقرير «شهرك» + مرونة الالتزام (أسبوع فايت ما يمسح اللي قبله) في /more/analytics | Implemented + Verified (وحدة + e2e) |
+| تتبع الدورة: تحسينات إضافية | Deferred (الأساس موجود) |
+| إعادة تسمية SFR | Implemented في الواجهة («كفاءة التمرين»)؛ الاسم الداخلي في الكود باقٍ |
 
 ### P3 — التغذية والمدى البعيد
 | البند | الحالة |
@@ -46,7 +49,8 @@ eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، Playwri
 | بحث وفلاتر مكتبة التمارين | Implemented + Verified (e2e) |
 | وجبات متكررة (مفضلة تلقائية) | Implemented + Verified (وحدة) |
 | بطاقة نهاية البرنامج | Partially Implemented (خيارات: رحلتك/نسخة؛ بدء دورة جديدة Requires User Approval لأنه يغيّر ترتيب البرنامج) |
-| تثبيت ومحاكاة 1 أسبوع…سنة | Implemented + Verified (وحدة، 52 أسبوعًا أقل من ثانية) — بدون واجهة في المختبر |
+| محاكاة 1 أسبوع…سنة | Implemented + Verified: وحدة + واجهة في مختبر الذكاء («تاريخ طويل») |
+| قاعدة الأطعمة | Implemented: من ~45 إلى ~80 صنفًا مع اختبار اتساق الماكروز |
 | Nutrition 2.0 الكامل، باركود، مدرّب محادثة | Deferred |
 | E2E على WebKit | Deferred (متصفح WebKit غير مثبّت في البيئة) |
 | LCP/INP/CLS | Partially Implemented (LCP/CLS مقاسة مخبريًا؛ INP لم تُسجَّل تفاعلات كافية؛ جهاز حقيقي: Requires Real Device Testing) |
@@ -59,7 +63,7 @@ eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، Playwri
 |---|---|---|
 | LCP | 432 ms | 420 ms |
 | CLS | 0 | 0 |
-| INP | غير مقاس | غير مقاس |
+| INP | غير مقاس | 56 ms (بعد إضافة نقرات حقيقية للسكربت) |
 | JS (غير مضغوط) | 731.6 KB | 740.4 KB |
 السكربت: `scripts/measure-perf.mjs`. هذه أرقام مخبرية وليست iPhone حقيقي.
 

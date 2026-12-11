@@ -14,6 +14,7 @@ import {
   weeksToWeight,
   type SfrEntry,
 } from '../logic/predictiveCoachEngine';
+import { adherence, monthlyReport } from '../logic/periodReport';
 import { summarizeWeek } from '../logic/weeklyBrief';
 import { weeklyBrief } from '../services/aiAssistantService';
 import { LineChart } from './Chart';
@@ -46,6 +47,7 @@ export function AnalyticsView({ data, today, week, demo }: AnalyticsProps) {
   return (
     <>
       <BriefCard data={data} today={today} week={week} demo={demo} />
+      <MonthCard data={data} today={today} />
 
       <SectionTitle duo="sparkle" tone="sun">
         اكتشافات من بياناتك
@@ -332,5 +334,64 @@ function Simulator({ data, today }: { data: EngineData; today: string }) {
         </Card>
       </div>
     </>
+  );
+}
+
+/** «شهرك» + flexible consistency: no fixed weekdays, a missed week never erases earlier ones. */
+export function MonthCard({ data, today }: { data: EngineData; today: string }) {
+  const r = useMemo(() => monthlyReport(data, today), [data, today]);
+  const a = useMemo(
+    () =>
+      adherence(
+        data.sessions.filter((s) => !s.manual).map((s) => s.date),
+        today,
+      ),
+    [data.sessions, today],
+  );
+  return (
+    <div data-testid="month-card">
+      <Card className="mt-3" aria-label="شهرك">
+        <h2 className="flex items-center gap-2 text-heading">
+          <DuoIcon name="calendar" tone="blue" size={26} className="text-navy" />
+          شهرك
+        </h2>
+        <p className="mt-1 font-semibold">{r.headlineAr}</p>
+        <ul className="mt-2 grid grid-cols-3 gap-2 text-center">
+          <li className="rounded-lg bg-bg p-2">
+            <Num className="text-title font-bold">{r.sessions}</Num>
+            <p className="text-caption text-muted">حصة</p>
+          </li>
+          <li className="rounded-lg bg-bg p-2">
+            <Num className="text-title font-bold">{r.volumeKg.toLocaleString('en')}</Num>
+            <p className="text-caption text-muted">كجم رفعتيها</p>
+          </li>
+          <li className="rounded-lg bg-bg p-2">
+            <Num className="text-title font-bold">{r.prs}</Num>
+            <p className="text-caption text-muted">رقم جديد</p>
+          </li>
+        </ul>
+        {(r.avgKcal || r.weightChangeKg !== undefined) && (
+          <p className="mt-2 text-caption text-muted">
+            {r.avgKcal ? `متوسط سعراتك ${r.avgKcal}${r.avgProteinG ? ` وبروتينك ${r.avgProteinG} غ` : ''}. ` : ''}
+            {r.weightChangeKg !== undefined ? `اتجاه وزنك ${r.weightChangeKg > 0 ? '+' : ''}${r.weightChangeKg} كجم (متوسط متحرك).` : ''}
+          </p>
+        )}
+        <p className="mt-2 text-pink-ink" data-testid="adherence-line">
+          {a.lineAr}
+        </p>
+        <ul className="mt-2 flex gap-1" aria-label="آخر 8 أسابيع">
+          {a.weeks.map((w) => (
+            <li
+              key={w.weekStart}
+              title={`${w.sessions} حصص`}
+              className={`h-6 flex-1 rounded ${w.sessions >= 3 ? 'bg-pink-ink' : w.sessions >= 1 ? 'bg-pink-400' : 'bg-blue-100'}`}
+            />
+          ))}
+        </ul>
+        <p className="mt-1 text-caption text-muted">
+          كل مربع أسبوع: غامق = أسبوع كامل، متوسط = رجعتي، فاتح = راحة. الأسبوع الفايت ما يمسح اللي قبله.
+        </p>
+      </Card>
+    </div>
   );
 }
