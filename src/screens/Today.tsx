@@ -36,6 +36,7 @@ import { useToast } from '../components/Toast';
 import { PRAISE, pickFresh } from '../logic/praise';
 import { pickInsight, type Insight } from '../logic/insights';
 import type { Rec } from '../logic/adaptiveEngine';
+import { readiness, type Readiness } from '../logic/readinessEngine';
 import { applyRec, computeRecs, hideRec, loadEngineData, type EngineData } from '../db/engine';
 import { BriefCard } from '../components/Analytics';
 import { EmergencySheet } from '../components/EmergencySheet';
@@ -51,6 +52,7 @@ interface TodayData {
   insight: Insight | null;
   recs: Rec[];
   engine: EngineData | null;
+  ready: Readiness | null;
 }
 
 export function Today() {
@@ -78,7 +80,15 @@ export function Today() {
     });
     const engine = await loadEngineData();
     const recs = engine && prog ? computeRecs(engine, { today, nowMs: Date.now(), week: prog.week, nextDayId: prog.next.dayId }) : [];
-    return { active, recent, habit, yesterday, periods, homeToday, insight, recs, engine };
+    const ready = engine
+      ? readiness({
+          today,
+          habits: engine.habits,
+          sessionDates: done.filter((x) => !x.manual).map((x) => x.date),
+          pain7: (engine.painEvents ?? []).filter((e) => Date.now() - e.timestamp <= 7 * 86_400_000).length,
+        })
+      : null;
+    return { active, recent, habit, yesterday, periods, homeToday, insight, recs, engine, ready };
   }, [settings, today, prog?.week, prog?.next.dayId, prog?.done]);
 
   if (!settings || !prog || !data) {
@@ -222,7 +232,14 @@ function TodayView({
           </Button>
         </Card>
       ) : dayId !== 'D' ? (
-        <TrainingHero dayId={dayId} week={week} suggestLight={lowDay} onStart={(l) => void start(dayId, l)} />
+        <>
+          {data.ready?.level === 'low' && !lowDay && (
+            <p className="mb-2 rounded-xl bg-blue-100 p-3 text-caption text-blue-ink" data-testid="readiness-note">
+              {data.ready.reasons.join('، ')}. {data.ready.suggestionAr}
+            </p>
+          )}
+          <TrainingHero dayId={dayId} week={week} suggestLight={lowDay || data.ready?.level === 'low'} onStart={(l) => void start(dayId, l)} />
+        </>
       ) : (
         <CardioHero week={week} arms={settings.saturdayArms} onStart={() => void start('D')} />
       )}

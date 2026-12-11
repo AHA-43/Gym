@@ -42,7 +42,7 @@ function RecCard({ r, onApply, onSnooze, onIgnore }: { r: Rec } & Pick<SmartRecs
             ليش اقترحتي لي كذا؟
           </button>
           {why && (
-            <p className="rounded-lg bg-card p-2 text-caption text-muted" data-why>
+            <p className="rounded-lg bg-surface p-2 text-caption text-muted" data-why>
               {r.why}
               {r.confidence && ` (${CONF_AR[r.confidence]})`} هذا تقدير من بياناتك مو نصيحة طبية، وأنتِ اللي تقررين.
             </p>

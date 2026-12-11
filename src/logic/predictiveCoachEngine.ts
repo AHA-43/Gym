@@ -23,6 +23,7 @@ import { fmtKg, roundDown, type Effort } from './progression';
 export const RIR_OF: Record<Effort, number> = { '3+': 3, '1-2': 1.5, '0': 0 };
 export const e1rm = (weight: number, reps: number, rir = 2) => weight * (1 + (reps + rir) / 30);
 
+import { benjaminiHochberg, permutationP } from './stats';
 const mean = (a: readonly number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 function sd(a: readonly number[]) {
   if (a.length < 2) return 0;
@@ -254,6 +255,8 @@ export interface Finding {
   n: number;
   t: number;
   confidence: 'initial' | 'good';
+  /** Permutation p-value of the whole search (split included), corrected across all tests (BH). */
+  p: number;
   textAr: string;
   to: string;
 }
@@ -345,6 +348,16 @@ export function crossDomain(data: PredictiveData): Finding[] {
       const diff = mean(lowG) - mean(highG);
       const t = welch(lowG, highG);
       if (Math.abs(diff) < MIN_EFFECT_PCT || Math.abs(t) < MIN_T) continue;
+      const pv = permutationP(
+        pts.map((x) => x.score),
+        (sc) => {
+          const b = bestSplit(pts.map((x, i) => ({ v: x.v, score: sc[i]! })), !!f.binary);
+          return b ? Math.abs(welch(b.lowG, b.highG)) : 0;
+        },
+        Math.abs(t),
+        300,
+        11 + found.length,
+      );
       const worseWhen = diff < 0 ? 'low' : 'high';
       const effectPct = Math.round(Math.abs(diff));
       const who = group === 'legs' ? 'أيام الأرجل' : 'أيام التمرين';
@@ -358,14 +371,20 @@ export function crossDomain(data: PredictiveData): Finding[] {
         n: pts.length,
         t: Math.round(t * 10) / 10,
         confidence: pts.length >= 12 && Math.abs(t) >= GOOD_T ? 'good' : 'initial',
+        p: Math.round(pv * 1000) / 1000,
         textAr: `أداؤك في ${who} ينخفض ${effectPct}% تقريبًا عندما ${conditionAr(f, thr, worseWhen)}.`,
         to: f.to,
       });
     }
   }
+  // Multiple comparisons: 6 factors × 2 groups were tested → Benjamini–Hochberg on the permutation p-values.
+  const TESTS = FACTORS.length * 2;
+  const padded = [...found.map((x) => x.p), ...new Array<number>(Math.max(0, TESTS - found.length)).fill(1)];
+  const keep = benjaminiHochberg(padded, 0.05);
+  const survivors = found.filter((_, i) => keep[i]);
   // One finding per factor: prefer the stronger one (legs usually).
   const best = new Map<FactorId, Finding>();
-  for (const x of found) {
+  for (const x of survivors) {
     const cur = best.get(x.factor);
     if (!cur || x.effectPct * Math.abs(x.t) > cur.effectPct * Math.abs(cur.t)) best.set(x.factor, x);
   }

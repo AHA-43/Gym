@@ -60,3 +60,45 @@ export function strengthMessages(sets: readonly LoggedSet[]): { labelAr: string;
   }
   return out.sort((a, b) => b.pct - a.pct);
 }
+
+/** Tiny seeded PRNG (mulberry32) so permutation tests are reproducible. */
+export function seededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Permutation p-value for a statistic that may include a SEARCH (e.g. best split):
+ * `stat(scores)` is recomputed on shuffled scores; p = (1 + #{perm ≥ observed}) / (1 + perms).
+ */
+export function permutationP(scores: readonly number[], stat: (scores: readonly number[]) => number, observed: number, perms = 400, seed = 7): number {
+  const rnd = seededRng(seed);
+  const arr = [...scores];
+  let ge = 0;
+  for (let k = 0; k < perms; k++) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [arr[i], arr[j]] = [arr[j]!, arr[i]!];
+    }
+    if (stat(arr) >= observed - 1e-12) ge++;
+  }
+  return (1 + ge) / (1 + perms);
+}
+
+/** Benjamini–Hochberg: which of the p-values stay significant at false-discovery rate q. */
+export function benjaminiHochberg(ps: readonly number[], q = 0.05): boolean[] {
+  const idx = ps.map((p, i) => ({ p, i })).sort((a, b) => a.p - b.p);
+  let cut = -1;
+  idx.forEach((x, k) => {
+    if (x.p <= ((k + 1) / ps.length) * q) cut = k;
+  });
+  const keep = new Array<boolean>(ps.length).fill(false);
+  for (let k = 0; k <= cut; k++) keep[idx[k]!.i] = true;
+  return keep;
+}

@@ -323,7 +323,7 @@ export default function SettingsScreen() {
           aria-label="كلمة السر"
           value={pw}
           onChange={(e) => setPw(e.target.value)}
-          className="min-h-tap w-full rounded-lg border border-border bg-card px-3"
+          className="min-h-tap w-full rounded-lg border border-line bg-surface px-3"
         />
         {pwErr && <p role="alert" className="mt-2 text-danger">{pwErr}</p>}
       </BottomSheet>
