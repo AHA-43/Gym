@@ -5,7 +5,6 @@ import { App } from './App';
 import { ToastProvider } from './components/Toast';
 import './styles/index.css';
 import { setupAutoUpdate } from './lib/autoUpdate';
-import { runLaunch } from './lib/launch';
 
 setupAutoUpdate();
 
@@ -63,4 +62,3 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-runLaunch();

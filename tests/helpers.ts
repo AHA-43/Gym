@@ -5,6 +5,7 @@ import { expect, type Page } from '@playwright/test';
  * install always starts at the first session of week 1. Onboarding is skipped after the date step.
  */
 export async function setup(page: Page, date = '2026-11-30', _startDate?: string) {
+  await page.addInitScript(() => sessionStorage.setItem('khotati-boot', '1'));
   await page.goto(`/?date=${date}&hints=0`);
   await page.getByRole('button', { name: 'يلا نبدأ' }).click();
   await page.getByRole('button', { name: 'تخطي' }).click();

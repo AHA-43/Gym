@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { SplashIntro } from './components/SplashIntro';
 import { WelcomeSplash } from './components/WelcomeSplash';
 import { ensureSettings, requestPersistence } from './db/repo';
 import { isQuotaError } from './db/storageHealth';
@@ -193,6 +194,7 @@ export function App() {
       </Suspense>
       {!hideTabs && <Ambient />}
       {!hideTabs && <TabBar />}
+      <SplashIntro />
       {showWelcome && <WelcomeSplash settings={settings} onClose={closeWelcome} />}
       {showTour && <Tour name={settings.name?.trim() || 'اسما'} onDone={() => void updateSettings({ tourSeen: true })} />}
       <BottomSheet
