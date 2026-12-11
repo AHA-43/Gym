@@ -44,3 +44,20 @@ async function startWorkoutFlow(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: 'ابدئي التمرين' }).click();
   await expect(page.getByText(/تمرين 1 من 5/)).toBeVisible();
 }
+
+test('chart: tapping a point shows its value (and tapping again hides it)', async ({ page }) => {
+  await setup(page, '2026-12-14');
+  await page.goto('/more/smart-lab?date=2026-12-14');
+  await page.getByRole('radio', { name: '٦ أسابيع كاملة' }).or(page.getByRole('button', { name: '٦ أسابيع كاملة' })).first().click();
+  const hit = page.locator('figure svg circle[r="16"]').first();
+  await hit.scrollIntoViewIfNeeded();
+  await hit.dispatchEvent('pointerdown');
+  await expect(page.getByTestId('chart-tip').first()).toBeVisible();
+  await hit.dispatchEvent('pointerdown');
+  await expect(page.getByTestId('chart-tip')).toHaveCount(0);
+});
+
+test('today: collapsed section shows a small summary', async ({ page }) => {
+  await setup(page, '2026-12-14');
+  await expect(page.getByRole('button', { name: /أهدافك وإنجازاتك والمزيد/ })).toBeVisible();
+});

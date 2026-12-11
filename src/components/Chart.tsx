@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { colors } from '../styles/tokens';
 import { fmt } from './Stepper';
 
@@ -23,6 +24,7 @@ export function LineChart({
   height?: number;
   title: string;
 }) {
+  const [sel, setSel] = useState<number | null>(null);
   const W = 320;
   const H = height;
   const pad = { t: 16, b: 28, x: 34 };
@@ -63,6 +65,17 @@ export function LineChart({
         {points.map((p, i) => (
           <circle key={i} className="chart-dot" style={{ ['--i' as string]: i, fill: i === n - 1 ? 'rgb(var(--c-pink-ink))' : 'rgb(var(--c-surface))', stroke: 'rgb(var(--c-pink-ink))' }} cx={x(i)} cy={y(p.value)} r={i === n - 1 ? 5.5 : 3.5} strokeWidth="2" />
         ))}
+        {points.map((_, i) => (
+          <circle key={`hit-${i}`} cx={x(i)} cy={y(points[i]!.value)} r="16" fill="transparent" style={{ cursor: 'pointer' }} onPointerDown={() => setSel((c) => (c === i ? null : i))} />
+        ))}
+        {sel !== null && (
+          <g data-testid="chart-tip" pointerEvents="none">
+            <rect x={Math.min(Math.max(x(sel) - 38, 2), W - 78)} y={Math.max(y(points[sel]!.value) - 40, 2)} width="76" height="26" rx="8" style={{ fill: 'rgb(var(--c-navy))' }} />
+            <text x={Math.min(Math.max(x(sel), 40), W - 40)} y={Math.max(y(points[sel]!.value) - 22, 20)} textAnchor="middle" fontSize="12" fontWeight="700" style={{ fill: 'rgb(var(--c-surface))' }} direction="ltr">
+              {fmt(points[sel]!.value)} {unit}
+            </text>
+          </g>
+        )}
         <text x={x(n - 1)} y={y(last.value) - 10} textAnchor="middle" fontSize="13" fontWeight="700" style={{ fill: 'rgb(var(--c-navy))' }} direction="ltr">
           {fmt(last.value)}
         </text>

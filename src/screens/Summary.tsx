@@ -68,7 +68,9 @@ export default function Summary() {
     const gift = isBigRecord(sets, prevBest);
     // Sessions are counted in order: 1st … 4th of the week, whatever days she trained on.
     const progress = { done: doneAll.length, doneThisWeek: doneAll.length === 0 ? 0 : ((doneAll.length - 1) % 4) + 1 };
-    return { s, sets, firstTimes, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), gift, progress };
+    const prev = all.filter((x) => x.id !== id && x.status === 'done' && x.dayId === s.dayId && !x.light && x.startedAt < s.startedAt).sort((a, b) => b.startedAt - a.startedAt)[0];
+    const prevVolume = prev ? totalVolume((await db.sets.where('sessionId').equals(prev.id).toArray()).filter((x) => x.kind === 'work')) : 0;
+    return { s, sets, firstTimes, prevVolume, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), gift, progress };
   }, [id]);
 
   if (data === undefined) return <Skeleton className="m-4 h-64" />;
@@ -90,6 +92,7 @@ function SummaryView({
     s: import('../db/schema').Session;
     sets: import('../db/schema').SetLog[];
     firstTimes: string[];
+    prevVolume: number;
     recent: string[];
     recentPraise: string[];
     recentCloser: string[];
@@ -98,7 +101,7 @@ function SummaryView({
   };
   onNav: (to: string) => void;
 }) {
-  const { s, sets, firstTimes, recent, recentPraise, recentCloser, gift: giftNow, progress } = data;
+  const { s, sets, firstTimes, prevVolume, recent, recentPraise, recentCloser, gift: giftNow, progress } = data;
   const toast = useToast();
   const [newBadges, setNewBadges] = useState<{ a: Achievement; current: number; target: number }[]>([]);
   const [party, setParty] = useState(false);
@@ -245,6 +248,15 @@ function SummaryView({
             <Num className="text-display"><CountUp value={volume} group duration={1100} /></Num> <span className="text-heading">كجم</span>
           </p>
           {compare && <p className="font-semibold text-pink-ink">يعني {compare}</p>}
+          {prevVolume > 0 && !s.light && (
+            <p className="mt-1 text-caption text-muted" data-testid="vs-last">
+              {volume >= prevVolume * 1.02
+                ? `↑ ${Math.round((volume / prevVolume - 1) * 100)}% عن آخر مرة سويتي فيها هالتمرين`
+                : volume >= prevVolume * 0.95
+                  ? 'نفس مستواك المرة الماضية تقريبًا — ثبات حلو'
+                  : 'أخف شوي من المرة الماضية — عادي، الجسم يتذبذب'}
+            </p>
+          )}
         </Card>
       )}
 

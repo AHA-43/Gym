@@ -352,7 +352,7 @@ function TodayView({
       </Card>
 
       <div className="mt-3">
-        <Disclosure title="أهدافك وإنجازاتك والمزيد" icon="trophy" defaultOpen={prog.done === 0}>
+        <Disclosure title="أهدافك وإنجازاتك والمزيد" icon="trophy" defaultOpen={prog.done === 0} hint={`إنجازاتك ${ach?.unlocked.length ?? 0} من ${ach?.list.length ?? 0} · الحصة ${prog.done} من 52`}>
       {ach && <GoalGradient list={ach.list} onOpen={() => onNav('/progress?tab=badges')} />}
       {<PlanCard settings={settings} />}
 
@@ -424,7 +424,7 @@ function TrainingHero({ dayId, week, onStart, suggestLight }: { dayId: DayId; we
   const day = DAYS[dayId];
   return (
     <Card className="p-0">
-      <div className="hero-glow rounded-t-xl p-4">
+      <div className="hero-glow rounded-t-xl border-b border-line p-4">
         <DayHeader dayId={dayId} />
         <div className="mt-2">
           <Duration dayId={dayId} week={week} />
@@ -469,7 +469,7 @@ function CardioHero({ week, arms, onStart }: { week: number; arms: boolean; onSt
   const armsAvailable = week >= SATURDAY_ARMS_FROM_WEEK && week <= 12;
   return (
     <Card className="p-0">
-      <div className="hero-glow rounded-t-xl p-4">
+      <div className="hero-glow rounded-t-xl border-b border-line p-4">
         <DayHeader dayId="D" />
         <p className="mt-2 text-muted">
           <T>{CARDIO_DAY.why}</T>

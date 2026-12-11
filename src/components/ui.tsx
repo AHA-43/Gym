@@ -191,7 +191,7 @@ export function Chip({
 }
 
 export function Card({ children, className, as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li' }) {
-  return <As className={cx('rounded-xl bg-surface p-4 shadow-soft', className)}>{children}</As>;
+  return <As className={cx('rounded-xl bg-surface shadow-soft', !/(^|\s)p-0(\s|$)/.test(className ?? '') && 'p-4', className)}>{children}</As>;
 }
 
 export function Badge({
@@ -308,11 +308,14 @@ export function Disclosure({
   defaultOpen,
   children,
   icon,
+  hint,
 }: {
   title: string;
   defaultOpen?: boolean;
   children: ReactNode;
   icon?: IconName;
+  /** Small summary shown while collapsed. */
+  hint?: string;
 }) {
   const [open, setOpen] = useState(!!defaultOpen);
   const id = useId();
@@ -326,7 +329,10 @@ export function Disclosure({
         className="pressable flex min-h-tap w-full items-center gap-2 rounded-xl px-4 text-start font-semibold"
       >
         {icon && <Icon name={icon} size={20} className="text-blue-ink" />}
-        <span className="flex-1">{title}</span>
+        <span className="flex-1">
+          {title}
+          {hint && !open && <span className="block text-caption font-normal text-muted">{hint}</span>}
+        </span>
         <Icon name="down" size={20} className={cx('chevron text-muted', open && 'is-open')} />
       </button>
       <div id={id} className={cx('collapse', open && 'is-open')}>
