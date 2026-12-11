@@ -177,6 +177,19 @@ test('cycle (opt-in, private): log a period → Today suggests a light day', asy
   await expect(page.getByText('يوم خفيف').first()).toBeVisible();
 });
 
+test('cycle: log a past start date, see an honest range, and a neutral late note', async ({ page }) => {
+  await setup(page);
+  await page.getByRole('link', { name: 'صحتي' }).click();
+  await page.getByRole('button', { name: 'فعّلي متابعة الدورة' }).click();
+  await page.getByText('نسيتي تسجلين؟').click();
+  await page.getByLabel('تاريخ أول يوم من الدورة').fill('2026-10-29') // setup() pins today to 2026-11-30 → 32 days ago;
+  await page.getByRole('button', { name: 'سجّلي', exact: true }).click();
+  await expect(page.getByText(/الجاية تقريبًا بين/)).toBeVisible();
+  const late = page.getByTestId('cycle-late');
+  await expect(late).toBeVisible();
+  await expect(late).not.toContainText(/تأخرتي|غلط|مشكلة/);
+});
+
 test('welcome splash types her name on app open and starts the workout in one tap', async ({ page }) => {
   await setup(page);
   await page.evaluate(() => sessionStorage.removeItem('khotati-welcomed'));

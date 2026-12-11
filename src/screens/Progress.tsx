@@ -9,7 +9,7 @@ import { Stepper, fmt } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
 import { DuoIcon } from '../components/DuoIcon';
-import { Badge, Button, Card, CheckRow, EmptyState, KgReps, Num, RowLink, SectionTitle, SegmentedControl, Skeleton, T } from '../components/ui';
+import { Badge, Button, Callout, Card, CheckRow, EmptyState, KgReps, Num, RowLink, SectionTitle, SegmentedControl, Skeleton, T } from '../components/ui';
 import { getExercise } from '../data/exercises';
 import { INBODY_CONDITIONS, INBODY_SCAN } from '../data/inbody';
 import { deleteInBody, deleteMeasurement, saveInBody, saveMeasurement } from '../db/repo';
@@ -469,9 +469,9 @@ function InBodySheet({ open, onClose, last, today }: { open: boolean; onClose: (
       }
     >
       {onPeriod && (
-        <p className="mb-3 rounded-lg bg-pink-100 p-3 font-semibold text-pink-ink">
+        <Callout as="p" tone="pink" className="mb-3 font-semibold text-pink-ink">
           🌸 انتي في أيام الدورة — الأفضل تأجلين الفحص لين تخلص (من شروط الفحص)، عشان الأرقام تكون دقيقة.
-        </p>
+        </Callout>
       )}
       {warn.length > 0 && (
         <div role="alert" className="mb-3 rounded-xl bg-warning-bg p-3 text-warning">

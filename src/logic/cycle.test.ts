@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { avgCycleLength, avgPeriodLength, cycleStatus, type Period } from './cycle';
+import { daysBetween } from './dates';
 
 const P = (start: string, end?: string, id = start): Period => ({ id, start, end });
 
@@ -40,5 +41,26 @@ describe('cycle', () => {
   });
   it('ignores future-dated periods', () => {
     expect(cycleStatus([P('2027-01-01')], '2026-12-01').day).toBeNull();
+  });
+});
+
+describe('cycle: honest ranges and lateness', () => {
+  const mk = (starts: string[]): Period[] => starts.map((start, i) => ({ id: String(i), start }));
+  it('regular cycles give a narrow window, irregular ones a wider one', () => {
+    const regular = cycleStatus(mk(['2026-01-01', '2026-01-29', '2026-02-26']), '2026-03-05');
+    const irregular = cycleStatus(mk(['2026-01-01', '2026-01-25', '2026-02-28']), '2026-03-05');
+    const w = (r: [string, string] | null) => daysBetween(r![0], r![1]);
+    expect(w(regular.nextRange)).toBe(2);
+    expect(w(irregular.nextRange)).toBeGreaterThan(w(regular.nextRange));
+    expect(w(irregular.nextRange)).toBeLessThanOrEqual(8);
+  });
+  it('reports days late without a verdict, and 0 when on time or on period', () => {
+    const ps = mk(['2026-01-01', '2026-01-29']);
+    expect(cycleStatus(ps, '2026-02-20').daysLate).toBe(0);
+    expect(cycleStatus(ps, '2026-03-03').daysLate).toBe(5);
+    expect(cycleStatus(ps, '2026-01-30').daysLate).toBe(0);
+  });
+  it('has no range without data', () => {
+    expect(cycleStatus([], '2026-03-05').nextRange).toBeNull();
   });
 });

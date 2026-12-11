@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { deletePeriod, endPeriod, putPeriod, saveHabit, startPeriod, updateSettings } from '../db/repo';
 import { db, type HabitLog } from '../db/schema';
 import { CYCLE_DISCLAIMER, PHASE_INFO, SYMPTOMS, cycleStatus } from '../logic/cycle';
@@ -101,6 +102,7 @@ export function WaterCups({ log }: { log: HabitLog }) {
 
 export function CycleCard({ today, enabled }: { today: string; enabled: boolean }) {
   const toast = useToast();
+  const [pastDate, setPastDate] = useState('');
   const data = useLiveQuery(async () => ({ periods: await db.periods.toArray(), log: (await db.habits.get(today)) ?? { date: today } }), [today]);
   if (!enabled) {
     return (
@@ -152,7 +154,12 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
           {info ? <p className="font-semibold text-pink-ink">{info.name}</p> : <p className="text-muted">سجلي أول يوم من دورتك عشان نحسب.</p>}
           {st.nextStart && !st.onPeriod && st.daysUntilNext !== null && (
             <p className="text-caption text-muted">
-              الجاية تقريبًا {formatDayMonthAr(st.nextStart)} (بعد <Num>{st.daysUntilNext}</Num> {st.daysUntilNext === 1 ? 'يوم' : 'أيام'})
+              الجاية تقريبًا بين {formatDayMonthAr(st.nextRange![0])} و{formatDayMonthAr(st.nextRange![1])} (بعد <Num>{st.daysUntilNext}</Num> {st.daysUntilNext === 1 ? 'يوم' : 'أيام'})
+            </p>
+          )}
+          {st.daysLate > 0 && (
+            <p className="text-caption text-muted" data-testid="cycle-late">
+              عدّى الموعد المتوقع بـ <Num>{st.daysLate}</Num> {st.daysLate === 1 ? 'يوم' : 'أيام'}. هذا يصير كثير (النوم والتوتر والسفر يأثرون). إذا بدأت سجليها، وإذا تكرر أو قلقتي راجعي الطبيبة.
             </p>
           )}
         </div>
@@ -185,6 +192,35 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
           </Button>
         )}
       </div>
+
+      {!st.openPeriod && (
+        <details className="mt-2">
+          <summary className="min-h-tap cursor-pointer py-2 text-caption font-semibold text-blue-ink">نسيتي تسجلين؟ سجليها بتاريخ سابق</summary>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="past-period">تاريخ أول يوم من الدورة</label>
+            <input
+              id="past-period"
+              type="date"
+              max={today}
+              value={pastDate}
+              onChange={(e) => setPastDate(e.target.value)}
+              className="min-h-tap rounded-lg border-2 border-line bg-surface px-3"
+            />
+            <Button
+              variant="secondary"
+              disabled={!pastDate || pastDate > today}
+              onClick={() => {
+                void startPeriod(pastDate).then((p) => {
+                  setPastDate('');
+                  toast({ message: 'سجلناها بالتاريخ اللي اخترتيه 🌷', actionLabel: 'تراجعي', onAction: () => void deletePeriod(p.id) });
+                });
+              }}
+            >
+              سجّلي
+            </Button>
+          </div>
+        </details>
+      )}
 
       {info && (
         <div className="mt-3 space-y-2">

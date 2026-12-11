@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } fr
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Caution, HowTo, SetupGuideView } from '../components/HowTo';
 import { Icon } from '../components/Icon';
-import { Illustration } from '../components/Illustration';
 import { Stepper } from '../components/Stepper';
 import { Hint } from '../components/Hint';
 import { SwipeAction } from '../components/SwipeAction';
@@ -13,13 +12,12 @@ import { checkReps, checkWeight } from '../logic/plausibility';
 import { quickReps, quickWeights } from '../logic/quick';
 import { halfwayReached } from '../logic/peak';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Disclosure, EmptyState, IconButton, KgReps, Num, ProgressDots, Skeleton, T, cx } from '../components/ui';
+import { Callout, Disclosure, EmptyState, Skeleton } from '../components/ui';
 import { MachineSettingsSheet } from '../components/workout/MachineSettingsSheet';
 import { RestOverlay } from '../components/workout/RestOverlay';
 import { BusySheet, ConfirmJumpSheet, MoreSheet, OrderSheet, PainSheet, type InputIssue } from '../components/workout/Sheets';
 import { activeExercise, alternativesOf, getExercise, videoUrl } from '../data/exercises';
 import { youtubeId } from '../lib/youtube';
-import { WARMUP } from '../data/program';
 import {
   applyLight,
   deleteSession,
@@ -43,8 +41,9 @@ import type { Session, SetLog, Settings } from '../db/schema';
 import { playCheer, playPR, unlockAudio } from '../hooks/feedback';
 import { useSettings, useWakeLock } from '../hooks/useApp';
 import { LearnCard, NavButton, InfoSheets, ThumbBar, type SheetName } from '../components/workout/Parts';
+import { ExerciseHead, LiftHeader, MachineChip, PivotCard, PlanLine, SetHistory, SmartCard, SuggestionCard, WarmupCard } from '../components/workout/LiftPanels';
 import { HONESTY_INTRO, evaluateHonesty } from '../logic/honesty';
-import { EFFORT_HINT_AR, restSeconds, warmupSets } from '../logic/program';
+import { restSeconds } from '../logic/program';
 import { livePivot } from '../logic/predictiveCoachEngine';
 import { fmtKg } from '../logic/progression';
 import { REST_LINES, SET_CHEERS, pick } from '../logic/achievements';
@@ -406,219 +405,58 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
 
   return (
     <div className="min-h-dvh bg-bg">
-      {/* Header: status (exercise n/5 + set dots) */}
-      <header className="scroll-shadow safe-top sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex max-w-xl items-center gap-2 px-2 py-1">
-          <IconButton
-            icon="close"
-            label="اطلعي — التمرين ينحفظ"
-            onClick={() => {
-              nav('/');
-              toast({ message: 'التمرين محفوظ، تكملين متى ما بغيتي', icon: 'check' });
-            }}
-          />
-          <div className="flex min-w-0 flex-1 flex-col items-center">
-            <p className="font-semibold" aria-live="polite">
-              {position}
-              {leftExercises > 0 && <span className="font-normal text-muted"> · {leftExercises === 1 ? 'باقي تمرين وحد' : leftExercises === 2 ? 'باقي تمرينين' : `باقي ${leftExercises} تمارين`}</span>}
-            </p>
-            <ProgressDots
-              total={slot.sets}
-              done={Math.min(done.length, slot.sets)}
-              label={`الجولة ${Math.min(done.length + 1, slot.sets)} من ${slot.sets}، خلصتي ${done.length}`}
-            />
-          </div>
-          <IconButton icon="list" label="ترتيب التمارين" onClick={() => setSheet('order')} />
-        </div>
-        {/* Exercise progress: one segment per exercise (filled = done, partial = in progress) */}
-        <div className="mx-auto flex max-w-xl gap-1 px-4 pb-2" aria-hidden="true">
-          {block.order.map((oi, c) => {
-            const sl = block.slots[oi]!;
-            const n = workSetsFor(sets, bi, oi).length;
-            const frac = slotComplete(sl, n) ? 1 : Math.min(1, n / sl.sets);
-            return (
-              <span key={oi} className={cx('h-1.5 flex-1 overflow-hidden rounded-full bg-[#DCE3EE]', c === cursor && 'ring-2 ring-pink-100')}>
-                <span className="journey-fill block h-full rounded-full transition-all duration-slow" style={{ width: `${frac * 100}%` }} />
-              </span>
-            );
-          })}
-        </div>
-        {session.light && (
-          <p className="pb-1 text-center">
-            <Badge tone="pink" icon="feather">
-              يوم خفيف
-            </Badge>
-          </p>
-        )}
-      </header>
+      <LiftHeader
+        position={position}
+        leftExercises={leftExercises}
+        slot={slot}
+        doneCount={done.length}
+        block={block}
+        blockIndex={bi}
+        sets={sets}
+        cursor={cursor}
+        light={session.light}
+        onClose={() => {
+          nav('/');
+          toast({ message: 'التمرين محفوظ، تكملين متى ما بغيتي', icon: 'check' });
+        }}
+        onOrder={() => setSheet('order')}
+      />
 
       <main id="main" className="anim-step mx-auto max-w-xl px-4 pb-48 pt-3" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} key={`${si}-${ex.id}`}>
-        <div className="flex items-start gap-3">
-          <button
-            type="button"
-            onClick={() => setSheet('zoom')}
-            aria-label={`كبّري رسمة ${ex.nameAr} وشوفي ضبط الجهاز`}
-            className="pressable relative w-[38%] max-w-[144px] shrink-0 rounded-lg"
-          >
-            <Illustration name={ex.illustration} className="wipe-in h-auto w-full rounded-lg" animate={firstTime} />
-            <span className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-blue-ink shadow-soft" aria-hidden="true">
-              <Icon name="plus" size={14} />
-            </span>
-          </button>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-title">{ex.nameAr}</h1>
-            {settings.showEnglish && (
-              <p className="text-caption text-muted" lang="en" dir="ltr" style={{ textAlign: 'right' }}>
-                {ex.nameEn}
-              </p>
-            )}
-            <p className="text-caption text-muted">{ex.muscles}</p>
-            <div className="mt-1 flex flex-wrap gap-1">
-              {slot.useAlt && <Badge tone="warning" icon="swap">البديل</Badge>}
-              {slot.later && <Badge tone="neutral">من «بعدين»</Badge>}
-              {slot.heavy && <Badge tone="pink">أثقل · 8–10</Badge>}
-            </div>
-            {alts.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setSheet('busy')}
-                className="pressable mt-2 inline-flex min-h-tap items-center gap-1.5 rounded-full border-2 border-blue-300 px-3 text-caption font-semibold text-blue-ink"
-              >
-                <Icon name="swap" size={16} />
-                بدّلي التمرين
-              </button>
-            )}
-          </div>
-        </div>
+        <ExerciseHead ex={ex} slot={slot} hasAlts={alts.length > 0} firstTime={firstTime} showEnglish={settings.showEnglish} onZoom={() => setSheet('zoom')} onBusy={() => setSheet('busy')} />
 
-        {/* Machine settings chip — recognition over recall */}
-        <button
-          type="button"
-          onClick={() => setSheet('machine')}
-          className={cx(
-            'pressable mt-3 flex min-h-tap w-full items-center gap-2 rounded-lg px-3 text-start',
-            msText ? 'bg-blue-100 text-blue-ink' : 'border-2 border-dashed border-blue-300 text-blue-ink',
-          )}
-        >
-          <Icon name="settings" size={20} />
-          <span className="min-w-0 flex-1 truncate font-semibold">{msText ? `إعدادات الجهاز: ${msText}` : 'أضيفي إعدادات الجهاز'}</span>
-          {ms?.photo && <Icon name="camera" size={18} />}
-          <Icon name="next" size={18} />
-        </button>
+        <MachineChip text={msText} photo={!!ms?.photo} onOpen={() => setSheet('machine')} />
 
-        {/* Plan + last time */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="font-semibold">
-            <Num>
-              {slot.sets} × {slot.reps[0] === slot.reps[1] ? slot.reps[0] : `${slot.reps[0]}–${slot.reps[1]}`}
-            </Num>{' '}
-            {ex.repsNote ?? ''}
-          </p>
-          {data?.last ? (
-            <p className="text-muted">
-              المرة اللي فاتت: <KgReps className="font-semibold text-navy" kg={fmtKg(data.last.weight)} reps={data.last.reps} />
-            </p>
-          ) : (
-            data && <p className="text-muted">أول مرة على هالجهاز</p>
-          )}
-        </div>
-        <p className="text-caption text-muted">{EFFORT_HINT_AR[slot.effort]}</p>
+        <PlanLine ex={ex} slot={slot} last={data?.last} loaded={!!data} />
 
-        {showWarmup && (
-          <div className="mt-3 rounded-xl bg-surface p-3 shadow-soft">
-            <p className="flex items-center gap-2 font-semibold">
-              <Icon name="clock" size={20} className="text-blue-ink" /> الإحماء أول
-            </p>
-            <p className="mt-1">
-              <T>{WARMUP.warmup.headline}</T>
-            </p>
-            {!firstTime && weight > 2.5 && (
-              <p className="mt-1 text-muted">
-                بعدها:{' '}
-                {warmupSets(weight).map((w, i) => (
-                  <span key={i}>
-                    {i > 0 && '، '}
-                    جولة <KgReps kg={fmtKg(w.weight)} reps={w.reps} />
-                  </span>
-                ))}
-              </p>
-            )}
-            <Button variant="ghost" className="mt-1 -ms-3" icon="check" onClick={() => void save({ ...session, warmupDone: true })}>
-              خلصت الإحماء
-            </Button>
-          </div>
-        )}
+        {showWarmup && <WarmupCard showWeights={!firstTime} weight={weight} onDone={() => void save({ ...session, warmupDone: true })} />}
 
         {pivot && (
-          <div className="mt-3 rounded-xl border-2 border-blue-400 bg-blue-100 p-3 text-navy" role="note" data-pivot>
-            <p className="flex items-center gap-2 font-bold text-blue-ink">
-              <Icon name="star" size={20} /> تكييف الحصة
-            </p>
-            <p className="mt-1">{pivot.messageAr}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button
-                icon="check"
-                onClick={() => {
-                  setPivotDone(pivotKey);
-                  setWeight(pivot.newWeight);
-                  if (pivot.trimSet) void save(updateSlot(session, bi, si, { sets: Math.max(done.length + 1, slot.sets - 1) }));
-                  toast({ message: `عدّلنا الباقي على ${fmtKg(pivot.newWeight)} كجم`, icon: 'check' });
-                }}
-              >
-                تكييف الحصة الآن
-              </Button>
-              <Button variant="ghost" onClick={() => setPivotDone(pivotKey)}>
-                لا، كمّلي كما هي
-              </Button>
-            </div>
-          </div>
+          <PivotCard
+            pivot={pivot}
+            onApply={() => {
+              setPivotDone(pivotKey);
+              setWeight(pivot.newWeight);
+              if (pivot.trimSet) void save(updateSlot(session, bi, si, { sets: Math.max(done.length + 1, slot.sets - 1) }));
+              toast({ message: `عدّلنا الباقي على ${fmtKg(pivot.newWeight)} كجم`, icon: 'check' });
+            }}
+            onDismiss={() => setPivotDone(pivotKey)}
+          />
         )}
 
         {smart && done.length === 0 && !firstTime && !accepted && (
-          <div className="mt-3 rounded-xl border-2 border-pink-400 bg-pink-100 p-3 text-navy" role="note" data-smart={smart.kind}>
-            <p className="flex items-center gap-2 font-bold text-pink-ink">
-              <Icon name="star" size={20} /> {smart.title}
-            </p>
-            <p className="mt-1">
-              <T>{smart.body}</T>
-            </p>
-            {smart.action.type === 'weight' ? (
-              <Button
-                className="mt-2"
-                icon="check"
-                onClick={() => {
-                  const a = smart.action as Extract<typeof smart.action, { type: 'weight' }>;
-                  setWeight(a.weight);
-                  setReps(a.reps);
-                  toast({ message: `${fmtKg(a.weight)} كجم × ${a.reps} جاهز`, icon: 'check' });
-                }}
-              >
-                {smart.kind === 'progress' ? 'تطبيق الوزن المقترح' : smart.actionLabel}
-              </Button>
-            ) : (
-              <Button
-                className="mt-2"
-                variant="secondary"
-                onClick={() => void applyRec(smart, session.date).then((r) => toast({ message: r.message, icon: 'check' }))}
-              >
-                {smart.actionLabel}
-              </Button>
-            )}
-          </div>
+          <SmartCard
+            smart={smart}
+            onApplyWeight={(w, r) => {
+              setWeight(w);
+              setReps(r);
+              toast({ message: `${fmtKg(w)} كجم × ${r} جاهز`, icon: 'check' });
+            }}
+            onApplyOther={() => void applyRec(smart, session.date).then((r) => toast({ message: r.message, icon: 'check' }))}
+          />
         )}
 
-        {showSug && sug && (
-          <div className="mt-3 rounded-xl bg-blue-100 p-3 text-navy" role="note">
-            <p className="flex items-start gap-2">
-              <Icon name={sug.kind === 'increase' || sug.kind === 'honesty-up' ? 'star' : 'info'} size={20} className="mt-0.5 shrink-0 text-blue-ink" />
-              <span>
-                <T>{sug.messageAr}</T>
-              </span>
-            </p>
-            {sug.plateauNote && <p className="mt-2 text-muted">{sug.plateauNote}</p>}
-            <p className="mt-1 text-caption text-muted">اقتراح بس — تقدرين تغيّرين الوزن.</p>
-          </div>
-        )}
+        {showSug && sug && <SuggestionCard sug={sug} />}
 
         {!complete && !firstTime && setIndex === slot.sets - 1 && slot.sets > 1 && !isHonestySet && (
           <p className="mt-3 flex items-center justify-center gap-2 rounded-full bg-pink-100 px-3 py-1.5 font-semibold text-pink-ink anim-cheer">
@@ -627,12 +465,12 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         )}
 
         {isHonestySet && (
-          <div className="mt-3 rounded-xl border-2 border-pink-400 bg-pink-100 p-3">
+          <Callout tone="pink" outlined className="mt-3">
             <p className="flex items-center gap-2 font-bold text-pink-ink">
               <Icon name="star" size={20} /> اختبار كل أسبوعين
             </p>
             <p className="mt-1">{HONESTY_INTRO}</p>
-          </div>
+          </Callout>
         )}
 
         {firstTime ? (
@@ -687,32 +525,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
 
         {done.length > 0 && (
           <>
-            <ol className="mt-3 space-y-2" aria-label="جولاتك اليوم">
-              {done.map((d, i) => {
-                const last = i === done.length - 1;
-                const row = (
-                  <div className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-caption font-semibold shadow-soft">
-                    <Icon name="check" size={16} className="text-success" />
-                    <span className="flex-1">
-                      جولة {i + 1}: <Num>{fmtKg(d.weight)} × {d.reps}</Num>
-                    </span>
-                    {d.isPR && <Icon name="trophy" size={16} className="text-pink-ink" aria-label="رقم جديد" />}
-                    {last && <IconButton icon="trash" label={`احذفي جولة ${i + 1}`} onClick={() => void removeLastSet(d)} />}
-                  </div>
-                );
-                return (
-                  <li key={d.id}>
-                    {last ? (
-                      <SwipeAction label="احذفي" tone="pink" icon={<Icon name="trash" size={24} />} onCommit={() => void removeLastSet(d)}>
-                        {row}
-                      </SwipeAction>
-                    ) : (
-                      row
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+            <SetHistory done={done} onRemoveLast={(d) => void removeLastSet(d)} />
             <Hint id="workout-undo-set" icon="sparkle" className="mt-2">
               غلطتي في جولة؟ اسحبي آخر جولة لليسار أو اضغطي سلة المهملات، وتقدرين تتراجعين.
             </Hint>

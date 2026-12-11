@@ -40,6 +40,15 @@ export function avgPeriodLength(ps: readonly Period[]): number {
   return lens.length ? Math.round(clamp(avg(lens), 2, 8)) : DEFAULT_PERIOD;
 }
 
+/** Spread (max − min) of the last 6 plausible cycle gaps; 0 with fewer than 2 gaps. */
+export function cycleSpread(ps: readonly Period[]): number {
+  const s = sortPeriods(ps);
+  const gaps: number[] = [];
+  for (let i = 1; i < s.length; i++) gaps.push(daysBetween(s[i - 1]!.start, s[i]!.start));
+  const ok = gaps.filter((g) => g >= 15 && g <= 60).slice(-6);
+  return ok.length >= 2 ? Math.max(...ok) - Math.min(...ok) : 0;
+}
+
 export interface CycleStatus {
   /** Day of the current cycle (1 = first period day), null if no data. */
   day: number | null;
@@ -51,6 +60,10 @@ export interface CycleStatus {
   daysUntilNext: number | null;
   cycleLength: number;
   periodLength: number;
+  /** Honest window around nextStart (more regular cycles → narrower, always ±1…±4 days). */
+  nextRange: [ISODate, ISODate] | null;
+  /** Days past the expected start with no new period logged (0 when on time). Neutral info only. */
+  daysLate: number;
 }
 
 export function cycleStatus(ps: readonly Period[], today: ISODate): CycleStatus {
@@ -59,7 +72,7 @@ export function cycleStatus(ps: readonly Period[], today: ISODate): CycleStatus 
   const periodLength = avgPeriodLength(ps);
   const last = s.at(-1);
   if (!last) {
-    return { day: null, phase: null, onPeriod: false, openPeriod: null, nextStart: null, daysUntilNext: null, cycleLength, periodLength };
+    return { day: null, phase: null, onPeriod: false, openPeriod: null, nextStart: null, daysUntilNext: null, cycleLength, periodLength, nextRange: null, daysLate: 0 };
   }
   const day = daysBetween(last.start, today) + 1;
   const open = !last.end && day <= 10 ? last : null;
@@ -74,6 +87,9 @@ export function cycleStatus(ps: readonly Period[], today: ISODate): CycleStatus 
       : day <= ovulationDay + 1
         ? 'ovulation'
         : 'luteal';
+  const half = clamp(Math.round(cycleSpread(ps) / 2), 1, 4);
+  const expected = addDays(last.start, cycleLength);
+  const daysLate = !onPeriod && today > expected ? daysBetween(expected, today) : 0;
   return {
     day,
     phase,
@@ -83,6 +99,8 @@ export function cycleStatus(ps: readonly Period[], today: ISODate): CycleStatus 
     daysUntilNext: daysBetween(today, nextStart),
     cycleLength,
     periodLength,
+    nextRange: [addDays(nextStart, -half), addDays(nextStart, half)],
+    daysLate,
   };
 }
 

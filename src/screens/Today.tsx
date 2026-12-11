@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 import { DuoIcon, DuoTile } from '../components/DuoIcon';
 import { AchievementTile, Journey, SessionStrip } from '../components/motivation';
 import { Screen } from '../components/TabBar';
-import { Badge, Button, Card, Disclosure, Num, Skeleton, T } from '../components/ui';
+import { Badge, Button, Callout, Card, Disclosure, Num, Skeleton, T } from '../components/ui';
 import { DAYS, SATURDAY_ARMS_FROM_WEEK, WEEKDAYS_AR } from '../data/days';
 import { INBODY_WEEKS } from '../data/inbody';
 import { CARDIO_DAY } from '../data/program';
@@ -250,9 +250,9 @@ function TodayView({
       ) : dayId !== 'D' ? (
         <>
           {data.ready?.level === 'low' && !lowDay && (
-            <p className="mb-2 rounded-xl bg-blue-100 p-3 text-caption text-blue-ink" data-testid="readiness-note">
+            <Callout as="p" className="mb-2 text-caption text-blue-ink" data-testid="readiness-note">
               {data.ready.reasons.join('، ')}. {data.ready.suggestionAr}
-            </p>
+            </Callout>
           )}
           <TrainingHero dayId={dayId} week={week} suggestLight={lowDay || data.ready?.level === 'low'} onStart={(l) => void start(dayId, l)} />
         </>

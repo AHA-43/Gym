@@ -1,4 +1,4 @@
-import { forwardRef, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useId, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
 import { DuoIcon, DuoTile, type DuoName, type DuoTone } from './DuoIcon';
 
@@ -192,6 +192,32 @@ export function Chip({
 
 export function Card({ children, className, as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li' }) {
   return <As className={cx('rounded-xl bg-surface shadow-soft', !/(^|\s)p-0(\s|$)/.test(className ?? '') && 'p-4', className)}>{children}</As>;
+}
+
+/** Tinted note box (one place for the repeated «rounded + soft tint + p-3» pattern). Callers set text color. */
+export function Callout({
+  tone = 'blue',
+  outlined,
+  as: As = 'div',
+  className,
+  children,
+  ...rest
+}: {
+  tone?: 'blue' | 'pink';
+  outlined?: boolean;
+  as?: 'div' | 'p';
+  className?: string;
+  children: ReactNode;
+} & Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> &
+  Record<`data-${string}`, string | boolean | undefined>) {
+  return (
+    <As
+      className={cx('rounded-xl p-3', tone === 'pink' ? 'bg-pink-100' : 'bg-blue-100', outlined && (tone === 'pink' ? 'border-2 border-pink-400' : 'border-2 border-blue-400'), className)}
+      {...rest}
+    >
+      {children}
+    </As>
+  );
 }
 
 export function Badge({

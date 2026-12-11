@@ -6,7 +6,7 @@ import { Illustration } from '../components/Illustration';
 import { Ring } from '../components/Ring';
 import { Stepper } from '../components/Stepper';
 import { useToast } from '../components/Toast';
-import { Button, IconButton, Num, SegmentedControl, Skeleton, T } from '../components/ui';
+import { Button, Callout, IconButton, Num, SegmentedControl, Skeleton, T } from '../components/ui';
 import { DAYS } from '../data/days';
 import { CARDIO_DAY, INTERVALS, STRETCH_GROUPS, WARMUP } from '../data/program';
 import { finishSession, getActiveSession, saveSession, setsForSession } from '../db/repo';
@@ -184,9 +184,9 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
       </div>
 
       {zone2 && (
-        <p className="mt-3 rounded-xl bg-blue-100 p-3 text-navy" role="note">
+        <Callout as="p" className="mt-3 text-navy" role="note">
           اليوم كارديو خفيف (Zone 2): مشي أو دراجة بسرعة تقدرين تتكلمين فيها. هذا يحمي مفاصلك ويخلي عضلك يتعافى.
-        </p>
+        </Callout>
       )}
 
       {isMain && plan.intervalsAllowed && sec === 0 && !running && (
