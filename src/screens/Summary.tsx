@@ -20,6 +20,7 @@ import { DAYS } from '../data/days';
 import { getExercise } from '../data/exercises';
 import { db } from '../db/schema';
 import { fmtKg } from '../logic/progression';
+import { suggestionFor } from '../db/repo';
 import { pickPeak } from '../logic/peak';
 import { RevealText } from '../components/RevealText';
 import { nextSession } from '../logic/program';
@@ -70,7 +71,19 @@ export default function Summary() {
     const progress = { done: doneAll.length, doneThisWeek: doneAll.length === 0 ? 0 : ((doneAll.length - 1) % 4) + 1 };
     const prev = all.filter((x) => x.id !== id && x.status === 'done' && x.dayId === s.dayId && !x.light && x.startedAt < s.startedAt).sort((a, b) => b.startedAt - a.startedAt)[0];
     const prevVolume = prev ? totalVolume((await db.sets.where('sessionId').equals(prev.id).toArray()).filter((x) => x.kind === 'work')) : 0;
-    return { s, sets, firstTimes, prevVolume, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), gift, progress };
+    // «جاهزة ترفعين؟»: next-time suggestion per exercise, only those ready for more weight.
+    const ready: { id: string; weight: number }[] = [];
+    if (s.status === 'done' && !s.light && !s.period) {
+      for (const e of exIds) {
+        const first = sets.find((x) => x.exerciseId === e)!;
+        const blk = s.blocks[first.blockIndex];
+        const slot = blk?.type === 'lift' ? blk.slots[first.slotIndex] : undefined;
+        if (slot?.painStopped || slot?.painFlag) continue;
+        const sug = await suggestionFor(e, slot?.reps ?? [10, 12]);
+        if ((sug.kind === 'increase' || sug.kind === 'honesty-up') && sug.weight > 0) ready.push({ id: e, weight: sug.weight });
+      }
+    }
+    return { s, sets, firstTimes, ready, prevVolume, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), gift, progress };
   }, [id]);
 
   if (data === undefined) return <Skeleton className="m-4 h-64" />;
@@ -92,6 +105,7 @@ function SummaryView({
     s: import('../db/schema').Session;
     sets: import('../db/schema').SetLog[];
     firstTimes: string[];
+    ready: { id: string; weight: number }[];
     prevVolume: number;
     recent: string[];
     recentPraise: string[];
@@ -101,7 +115,7 @@ function SummaryView({
   };
   onNav: (to: string) => void;
 }) {
-  const { s, sets, firstTimes, prevVolume, recent, recentPraise, recentCloser, gift: giftNow, progress } = data;
+  const { s, sets, firstTimes, ready, prevVolume, recent, recentPraise, recentCloser, gift: giftNow, progress } = data;
   const toast = useToast();
   const [newBadges, setNewBadges] = useState<{ a: Achievement; current: number; target: number }[]>([]);
   const [party, setParty] = useState(false);
@@ -293,6 +307,25 @@ function SummaryView({
             ))}
           </ul>
         </Card>
+      )}
+
+      {ready.length > 0 && (
+        <div data-testid="ready-to-raise">
+          <Card className="mt-4">
+            <h2 className="mb-2 flex items-center gap-2 text-heading">
+              <DuoIcon name="sparkle" tone="pink" size={28} className="text-navy" /> جاهزة ترفعين الوزن
+            </h2>
+            <ul className="space-y-2">
+              {ready.map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-pink-100 px-3 py-2 text-caption font-semibold">
+                  <span>{getExercise(r.id).nameAr}</span>
+                  <Num>{fmtKg(r.weight)} كجم</Num>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-caption text-muted">أداءك كان قوي. جرّبي هالوزن المرة الجاية، واقتراح بس: تقدرين تغيّرينه.</p>
+          </Card>
+        </div>
       )}
 
       {firstTimes.length > 0 && (
