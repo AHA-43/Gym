@@ -15,8 +15,9 @@ import {
   type Rec,
 } from '../logic/adaptiveEngine';
 import { addDays, daysBetween } from '../logic/dates';
+import { predictiveAnalysis } from '../logic/predictiveCoachEngine';
 import type { SessionPerf } from '../logic/progression';
-import { db, type Session, type SetLog, type Settings } from './schema';
+import { db, type HabitLog, type Session, type SetLog, type Settings } from './schema';
 import { updateSettings } from './repo';
 
 /** Raw material the engine works on. Everything stays on the phone. */
@@ -24,7 +25,7 @@ export interface EngineData {
   settings: Settings;
   sessions: Session[];
   sets: SetLog[];
-  habits: { date: string; energy?: 'low' | 'ok' | 'high'; weightKg?: number; kcal?: number }[];
+  habits: HabitLog[];
   painTimestamps: number[];
   machineJumps: Record<string, number | undefined>;
 }
@@ -171,6 +172,9 @@ export function computeRecs(data: EngineData, ctx: EngineContext, opts: { includ
     }),
   );
 
+  // 7–10: the predictive coach (SFR fingerprint, cross-domain patterns, early stall/fatigue forecast)
+  recs.push(...predictiveAnalysis(data, { week: ctx.week, lastDeloadWeek: settings.lastDeloadWeek, activeDeloadWeek: settings.deloadWeek }).recs);
+
   return opts.includeHidden ? recs.sort((a, b) => b.priority - a.priority) : visibleRecs(recs, settings.recState ?? {}, ctx.today);
 }
 
@@ -205,6 +209,10 @@ export async function applyRec(rec: Rec, today: string): Promise<{ message: stri
       await updateSettings({ extraSets: [...new Set([...(s.extraSets ?? []), a.exerciseId])] });
       await hideRec(rec.id, today, 14);
       return { message: 'أضفنا جولة للتمرين الجاي' };
+    case 'trim-set':
+      await updateSettings({ trimSets: [...new Set([...(s.trimSets ?? []), a.exerciseId])] });
+      await hideRec(rec.id, today, 14);
+      return { message: 'خففنا جولة من التمرين بالحصة الجاية' };
     case 'swap':
       await updateSettings({ preferAlt: [...new Set([...(s.preferAlt ?? []), a.exerciseId])] });
       await hideRec(rec.id, today, 14);

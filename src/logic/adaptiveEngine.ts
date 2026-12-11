@@ -9,12 +9,13 @@ import type { RepRange } from '../data/types';
 import { daysBetween, type ISODate } from './dates';
 import { fmtKg, hitTop, roundDown, topWeight, type SessionPerf } from './progression';
 
-export type RecKind = 'progress' | 'plateau' | 'calories' | 'deload' | 'recovery' | 'volume' | 'mobility';
+export type RecKind = 'progress' | 'plateau' | 'calories' | 'deload' | 'recovery' | 'volume' | 'mobility' | 'forecast' | 'pattern' | 'sfr';
 
 /** What «تطبيق» does. Applying never changes history, only what happens next. */
 export type RecAction =
   | { type: 'weight'; exerciseId: string; weight: number; reps: number }
   | { type: 'extra-set'; exerciseId: string }
+  | { type: 'trim-set'; exerciseId: string }
   | { type: 'swap'; exerciseId: string }
   | { type: 'kcal'; delta: number }
   | { type: 'deload'; week: number }

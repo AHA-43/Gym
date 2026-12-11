@@ -7,7 +7,7 @@ import { BottomSheet } from '../BottomSheet';
 import { useToast } from '../Toast';
 import { Button, SegmentedControl } from '../ui';
 import { SetupGuideView } from '../HowTo';
-import { findExercise } from '../../data/exercises';
+import { alternativesOf, findExercise } from '../../data/exercises';
 
 /** «إعدادات الجهاز»: seat height, pad position, note, optional photo — shown every time after. */
 export function MachineSettingsSheet({
@@ -31,6 +31,7 @@ export function MachineSettingsSheet({
   const [jump, setJump] = useState<'auto' | '2.5' | '5'>('auto');
   const [photo, setPhoto] = useState<Blob | undefined>();
   const [video, setVideo] = useState('');
+  const [prefAlt, setPrefAlt] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -40,6 +41,7 @@ export function MachineSettingsSheet({
     setJump(current?.minJumpKg === 5 ? '5' : current?.minJumpKg === 2.5 ? '2.5' : 'auto');
     setPhoto(current?.photo);
     setVideo(current?.videoUrl ?? '');
+    setPrefAlt(current?.preferredAltId ?? '');
   }, [open, current]);
 
   const photoUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : undefined), [photo]);
@@ -54,6 +56,7 @@ export function MachineSettingsSheet({
       pad: pad.trim() || undefined,
       note: note.trim() || undefined,
       minJumpKg: jump === 'auto' ? undefined : Number(jump),
+      preferredAltId: prefAlt || undefined,
       photo,
       videoUrl: youtubeId(video) ? video.trim() : undefined,
     });
@@ -119,6 +122,19 @@ export function MachineSettingsSheet({
           ]}
         />
       </div>
+      {ex && alternativesOf(ex).length > 0 && (
+        <label className="mt-3 block font-semibold">
+          بديلي المفضل لو الجهاز مشغول
+          <select className={field} value={prefAlt} onChange={(e) => setPrefAlt(e.target.value)}>
+            <option value="">أول بديل في القائمة</option>
+            {alternativesOf(ex).map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.nameAr}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="mt-3 block font-semibold">
         فيديوي المفضل (رابط يوتيوب، اختياري)
         <input

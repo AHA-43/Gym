@@ -181,3 +181,30 @@ describe('backup', () => {
     expect(await getActiveSession()).toBeUndefined();
   });
 });
+
+describe('accepted predictive decisions reach the next session', () => {
+  it('trim-set removes one work set once, then is consumed', async () => {
+    await ensureSettings('2026-12-14');
+    await updateSettings({ trimSets: ['chest-press'] });
+    const a = await createSession({ dayId: 'A', date: '2026-12-14', week: 6 });
+    const slot = (a.blocks[0] as Extract<(typeof a.blocks)[number], { type: 'lift' }>).slots.find((s) => s.exerciseId === 'chest-press')!;
+    expect(slot.sets).toBe(2);
+    expect((await db.settings.get('app'))?.trimSets).toEqual([]);
+    await db.sessions.update(a.id, { status: 'done' });
+    const b = await createSession({ dayId: 'A', date: '2026-12-16', week: 6 });
+    expect((b.blocks[0] as Extract<(typeof b.blocks)[number], { type: 'lift' }>).slots.find((s) => s.exerciseId === 'chest-press')!.sets).toBe(3);
+  });
+
+  it("swap uses the alternative she prefers on that machine, not just the first", async () => {
+    await ensureSettings('2026-12-14');
+    const { alternativesOf, getExercise } = await import('../data/exercises');
+    const alts = alternativesOf(getExercise('leg-press'));
+    expect(alts.length).toBeGreaterThan(1);
+    const pick = alts[alts.length - 1]!;
+    await db.machineSettings.put({ exerciseId: 'leg-press', preferredAltId: pick.id, updatedAt: 1 });
+    await updateSettings({ preferAlt: ['leg-press'] });
+    const c = await createSession({ dayId: 'C', date: '2026-12-18', week: 3 });
+    const slot = (c.blocks[0] as Extract<(typeof c.blocks)[number], { type: 'lift' }>).slots.find((s) => s.exerciseId === 'leg-press')!;
+    expect(slot).toMatchObject({ useAlt: true, altId: pick.id });
+  });
+});

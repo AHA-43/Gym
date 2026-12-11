@@ -45,6 +45,7 @@ import { playCheer, playPR, unlockAudio } from '../hooks/feedback';
 import { useSettings, useWakeLock } from '../hooks/useApp';
 import { HONESTY_INTRO, evaluateHonesty } from '../logic/honesty';
 import { EFFORT_HINT_AR, restSeconds, warmupSets } from '../logic/program';
+import { livePivot } from '../logic/predictiveCoachEngine';
 import { fmtKg } from '../logic/progression';
 import { REST_LINES, SET_CHEERS, pick } from '../logic/achievements';
 import {
@@ -115,12 +116,12 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const slot = block.slots[si]!;
   const main = getExercise(slot.exerciseId);
   const alts = alternativesOf(main);
-  const alt = alts[0];
   const ex = activeExercise(slot);
   const done = workSetsFor(sets, bi, si);
   const setIndex = done.length;
   const complete = slotComplete(slot, done.length);
   const [sheet, setSheet] = useState<SheetName>('none');
+  const [pivotDone, setPivotDone] = useState('');
   const [issue, setIssue] = useState<InputIssue | null>(null);
   const [repsErr, setRepsErr] = useState('');
   const [honestyMsg, setHonestyMsg] = useState<string | undefined>();
@@ -137,6 +138,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     ]);
     return { sug, last, ms, count, smart };
   }, [ex.id, session.id, slot.reps[0], slot.reps[1]]);
+  const alt = (data?.ms?.preferredAltId ? alts.find((a) => a.id === data.ms!.preferredAltId) : undefined) ?? alts[0];
 
   // ── Form state, pre-filled (recognition over recall) ──
   const [weightIn, setWeight] = useState(0);
@@ -396,6 +398,13 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const msText = ms && (ms.seat || ms.pad || ms.note) ? [ms.seat && `المقعد ${ms.seat}`, ms.pad && `الوسادة ${ms.pad}`].filter(Boolean).join(' · ') || ms.note : null;
   const sug = data?.sug;
   const smart = data?.smart;
+  // Live pivot: the first set came out well below expectation at high effort → offer to recalibrate the rest.
+  const first = done[0];
+  const pivotKey = `${session.id}-${bi}-${si}`;
+  const pivot =
+    first && done.length === 1 && first.effort && pivotDone !== pivotKey
+      ? livePivot({ exerciseId: ex.id, weight: first.weight, reps: first.reps, effort: first.effort, rangeMin: slot.reps[0], remainingSets: slot.sets - done.length, stepKg: ex.stepKg })
+      : null;
   const showSug =
     !!sug &&
     done.length === 0 &&
@@ -546,6 +555,31 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             <Button variant="ghost" className="mt-1 -ms-3" icon="check" onClick={() => void save({ ...session, warmupDone: true })}>
               خلصت الإحماء
             </Button>
+          </div>
+        )}
+
+        {pivot && (
+          <div className="mt-3 rounded-xl border-2 border-blue-400 bg-blue-100 p-3 text-navy" role="note" data-pivot>
+            <p className="flex items-center gap-2 font-bold text-blue-ink">
+              <Icon name="star" size={20} /> تكييف الحصة
+            </p>
+            <p className="mt-1">{pivot.messageAr}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button
+                icon="check"
+                onClick={() => {
+                  setPivotDone(pivotKey);
+                  setWeight(pivot.newWeight);
+                  if (pivot.trimSet) void save(updateSlot(session, bi, si, { sets: Math.max(done.length + 1, slot.sets - 1) }));
+                  toast({ message: `عدّلنا الباقي على ${fmtKg(pivot.newWeight)} كجم`, icon: 'check' });
+                }}
+              >
+                تكييف الحصة الآن
+              </Button>
+              <Button variant="ghost" onClick={() => setPivotDone(pivotKey)}>
+                لا، كمّلي كما هي
+              </Button>
+            </div>
           </div>
         )}
 

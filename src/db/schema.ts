@@ -6,6 +6,7 @@ import type { Effort } from '../logic/progression';
 import type { Period } from '../logic/cycle';
 import type { Pause } from '../logic/pause';
 import type { Goal } from '../logic/adaptiveEngine';
+import type { Brief } from '../../api/_lib/aiSchemas';
 import type { HomeSetLog } from '../logic/home';
 
 export interface Settings {
@@ -49,6 +50,12 @@ export interface Settings {
   /** Smart engine: exercises that get one extra work set / the alternative in their next session. */
   extraSets?: string[];
   preferAlt?: string[];
+  /** Smart engine: exercises that lose one work set in their next session (early fatigue forecast). */
+  trimSets?: string[];
+  /** Opt-in: send a meal text/photo or a weekly summary (numbers only) to the AI service. */
+  aiEnabled?: boolean;
+  /** Last weekly brief (cached per calendar week so it is written once). */
+  brief?: { key: string; brief: Brief; source: 'ai' | 'local' };
   /** Smart engine: today's cardio is kept easy (Zone 2). */
   zone2Date?: string;
 }
@@ -161,6 +168,8 @@ export interface MachineSetting {
   pad?: string;
   note?: string;
   minJumpKg?: number;
+  /** Alternative she prefers when this machine is busy. */
+  preferredAltId?: string;
   /** Her favourite YouTube video for this exercise (plays in-app). */
   videoUrl?: string;
   photo?: Blob;
@@ -200,6 +209,11 @@ export interface HabitLog {
   /** Body weight (kg) and calories eaten, for the adaptive calorie advice. */
   weightKg?: number;
   kcal?: number;
+  proteinG?: number;
+  carbsG?: number;
+  fatG?: number;
+  /** Meals confirmed from text or photo (totals above include them). */
+  meals?: { text: string; kcal: number; proteinG: number; carbsG: number; fatG: number; approx: boolean }[];
 }
 
 /** Private progress photo (stays on the phone). */

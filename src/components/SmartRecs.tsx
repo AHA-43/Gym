@@ -22,6 +22,9 @@ const KIND_AR: Record<Rec['kind'], string> = {
   recovery: 'تعافي',
   volume: 'حجم العضلات',
   mobility: 'مرونة',
+  forecast: 'توقّع مبكر',
+  pattern: 'اكتشاف من بياناتك',
+  sfr: 'كفاءة التمرين',
 };
 
 function RecCard({ r, onApply, onSnooze, onIgnore }: { r: Rec } & Pick<SmartRecsProps, 'onApply' | 'onSnooze' | 'onIgnore'>) {

@@ -36,7 +36,9 @@ import { useToast } from '../components/Toast';
 import { PRAISE, pickFresh } from '../logic/praise';
 import { pickInsight, type Insight } from '../logic/insights';
 import type { Rec } from '../logic/adaptiveEngine';
-import { applyRec, computeRecs, hideRec, loadEngineData } from '../db/engine';
+import { applyRec, computeRecs, hideRec, loadEngineData, type EngineData } from '../db/engine';
+import { BriefCard } from '../components/Analytics';
+import { EmergencySheet } from '../components/EmergencySheet';
 import { SmartRecs } from '../components/SmartRecs';
 
 interface TodayData {
@@ -48,6 +50,7 @@ interface TodayData {
   homeToday: boolean;
   insight: Insight | null;
   recs: Rec[];
+  engine: EngineData | null;
 }
 
 export function Today() {
@@ -75,7 +78,7 @@ export function Today() {
     });
     const engine = await loadEngineData();
     const recs = engine && prog ? computeRecs(engine, { today, nowMs: Date.now(), week: prog.week, nextDayId: prog.next.dayId }) : [];
-    return { active, recent, habit, yesterday, periods, homeToday, insight, recs };
+    return { active, recent, habit, yesterday, periods, homeToday, insight, recs, engine };
   }, [settings, today, prog?.week, prog?.next.dayId, prog?.done]);
 
   if (!settings || !prog || !data) {
@@ -105,6 +108,7 @@ function TodayView({
   const start = useStartWorkout(settings, today, prog.week);
   const toast = useToast();
   const [markOpen, setMarkOpen] = useState(false);
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
   const { status, week } = prog;
   const dayId = prog.next.dayId;
   const doneToday = data.recent.find((s) => s.date === today && s.status === 'done');
@@ -271,6 +275,16 @@ function TodayView({
           onIgnore={(r) => void hideRec(r.id, today, 14).then(() => toast({ message: 'تمام، ما نعرضها 14 يوم' }))}
         />
       )}
+
+      {!data.active && !doneToday && (
+        <div className="mt-2">
+          <Button variant="ghost" icon="clock" onClick={() => setEmergencyOpen(true)}>
+            ظرف طارئ؟ (سفر، وقت ضيق…)
+          </Button>
+        </div>
+      )}
+      <EmergencySheet open={emergencyOpen} onClose={() => setEmergencyOpen(false)} week={week} nextDayId={dayId} aiEnabled={!!settings.aiEnabled} />
+      {data.engine && !data.active && prog.done >= 1 && <BriefCard data={data.engine} today={today} week={week} />}
 
       {data.insight && !data.active && !doneToday && (
         <Card className="mt-3">

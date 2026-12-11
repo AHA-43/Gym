@@ -106,7 +106,9 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
   const deload = st0?.deloadWeek === i.week;
   const extra = new Set(st0?.extraSets ?? []);
   const preferAlt = new Set(st0?.preferAlt ?? []);
-  const used = { extra: [] as string[], alt: [] as string[] };
+  const trim = new Set(st0?.trimSets ?? []);
+  const machines = new Map((await db.machineSettings.toArray()).map((m) => [m.exerciseId, m.preferredAltId]));
+  const used = { extra: [] as string[], alt: [] as string[], trim: [] as string[] };
   const blocks: SessionBlock[] = plan.map((b, bi) => {
     if (b.type === 'cardio') return { type: 'cardio', label: b.label, done: false };
     const base = basePlan[bi];
@@ -120,13 +122,15 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
       // Accepted smart decisions: one extra set, the alternative machine, or a 40% lighter deload week.
       const addSet = !deload && b.label === 'main' && extra.has(sl.exerciseId);
       if (addSet) used.extra.push(sl.exerciseId);
-      const altId = !deload && preferAlt.has(sl.exerciseId) ? alternativesOf(getExercise(sl.exerciseId))[0]?.id : undefined;
+      const altId = !deload && preferAlt.has(sl.exerciseId) ? (alternativesOf(getExercise(sl.exerciseId)).find((a) => a.id === machines.get(sl.exerciseId)) ?? alternativesOf(getExercise(sl.exerciseId))[0])?.id : undefined;
       if (altId) used.alt.push(sl.exerciseId);
-      const sets0 = sl.prescription.sets + (addSet ? 1 : 0);
+      const trimIt = !deload && !addSet && b.label === 'main' && trim.has(sl.exerciseId) && sl.prescription.sets > 2;
+      if (trimIt) used.trim.push(sl.exerciseId);
+      const sets0 = sl.prescription.sets + (addSet ? 1 : 0) - (trimIt ? 1 : 0);
       return {
         exerciseId: sl.exerciseId,
         position: sl.position,
-        baseSets: addSet ? baseSets + 1 : baseSets,
+        baseSets: addSet ? baseSets + 1 : trimIt ? Math.max(1, baseSets - 1) : baseSets,
         sets: deload ? deloadSets(sets0) : sets0,
         ...(altId ? { altId } : {}),
         reps: sl.prescription.reps,
@@ -160,10 +164,11 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
     warmupDone: false,
   };
   await db.sessions.put(s);
-  if (used.extra.length || used.alt.length) {
+  if (used.extra.length || used.alt.length || used.trim.length) {
     await updateSettings({
       extraSets: (st0?.extraSets ?? []).filter((x) => !used.extra.includes(x)),
       preferAlt: (st0?.preferAlt ?? []).filter((x) => !used.alt.includes(x)),
+      trimSets: (st0?.trimSets ?? []).filter((x) => !used.trim.includes(x)),
     });
   }
   return s;

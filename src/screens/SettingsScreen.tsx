@@ -190,6 +190,14 @@ export default function SettingsScreen() {
           onChange={(v) => void updateSettings({ cycleTracking: v })}
         />
         <SwitchRow
+          duo="sparkle"
+          tone="sun"
+          label="الذكاء الاصطناعي النصي والبصري"
+          description="مطفي افتراضيًا. لو شغّلتيه: وصف الوجبة أو صورتها، وأرقام أسبوعك (بدون اسمك) تنرسل لخدمة ذكاء اصطناعي لتحليلها. بدونه كل شي يشتغل داخل جوالك."
+          checked={!!s.aiEnabled}
+          onChange={(v) => void updateSettings({ aiEnabled: v })}
+        />
+        <SwitchRow
           duo="book"
           label="أسماء الأجهزة بالإنجليزي"
           description="تحت الاسم العربي، تساعدك تعرفين الجهاز"
