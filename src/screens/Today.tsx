@@ -37,7 +37,7 @@ import { PRAISE, pickFresh } from '../logic/praise';
 import { pickInsight, type Insight } from '../logic/insights';
 import type { Rec } from '../logic/adaptiveEngine';
 import { readiness, type Readiness } from '../logic/readinessEngine';
-import { applyRec, computeRecs, hideRec, loadEngineData, type EngineData } from '../db/engine';
+import { applyRec, computeRecs, snoozeRec, ignoreRec, loadEngineData, type EngineData } from '../db/engine';
 import { BriefCard } from '../components/Analytics';
 import { EmergencySheet } from '../components/EmergencySheet';
 import { SmartRecs } from '../components/SmartRecs';
@@ -212,9 +212,15 @@ function TodayView({
       ) : status.kind === 'finished' ? (
         <Card>
           <h2 className="text-title">خلصتي البرنامج! 🎉</h2>
-          <p className="mt-1 text-muted">12 أسبوع وأسبوع خفيف. فخورين فيك. تقدرين تبدين دورة جديدة وسجلك يبقى.</p>
-          <Button size="lg" block className="mt-3" onClick={() => onNav('/more/settings')}>
-            ابدئي دورة جديدة
+          <p className="mt-1 text-muted">12 أسبوع وأسبوع خفيف. فخورين فيك. سجلك كله باقي عندك.</p>
+          <p className="mt-2 text-muted" data-testid="eop-options">
+            الخطوة الجاية لك: شوفي رحلتك من البداية، وخذي نسخة احتياطية تحفظ كل شي، وأي دورة جديدة نرتبها مع بعض لأنها تغيّر ترتيب البرنامج.
+          </p>
+          <Button size="lg" block className="mt-3" onClick={() => onNav('/progress')}>
+            شوفي رحلتك
+          </Button>
+          <Button size="lg" variant="secondary" block className="mt-2" onClick={() => onNav('/more/settings')}>
+            نسخة احتياطية وإعدادات
           </Button>
         </Card>
       ) : doneToday ? (
@@ -288,8 +294,8 @@ function TodayView({
               else toast({ message: res.message, icon: 'check' });
             })
           }
-          onSnooze={(r) => void hideRec(r.id, today, 3).then(() => toast({ message: 'نذكرك بعد 3 أيام' }))}
-          onIgnore={(r) => void hideRec(r.id, today, 14).then(() => toast({ message: 'تمام، ما نعرضها 14 يوم' }))}
+          onSnooze={(r) => void snoozeRec(r, today).then(() => toast({ message: 'نذكرك بعد 3 أيام' }))}
+          onIgnore={(r) => void ignoreRec(r, today).then(() => toast({ message: 'تمام، ما نعرضها 14 يوم' }))}
         />
       )}
 

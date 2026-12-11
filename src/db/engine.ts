@@ -219,6 +219,15 @@ export async function hideRec(id: string, today: string, days: number): Promise<
   await updateSettings({ recState: { ...(s?.recState ?? {}), [id]: { until: addDays(today, days) } } });
 }
 
+export async function snoozeRec(rec: Rec, today: string): Promise<void> {
+  await hideRec(rec.id, today, 3);
+  await logDecision(rec, 'snoozed', today);
+}
+export async function ignoreRec(rec: Rec, today: string): Promise<void> {
+  await hideRec(rec.id, today, 14);
+  await logDecision(rec, 'ignored', today);
+}
+
 /** What «تطبيق» does. Returns a short confirmation for the toast, or a route to open. */
 export async function applyRec(rec: Rec, today: string): Promise<{ message: string; goto?: string }> {
   const s = (await db.settings.get('app'))!;

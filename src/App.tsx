@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WelcomeSplash } from './components/WelcomeSplash';
 import { ensureSettings, requestPersistence } from './db/repo';
+import { isQuotaError } from './db/storageHealth';
 import { Tour } from './components/Tour';
 import { enableReminders } from './lib/push';
 import { updateSettings } from './db/repo';
@@ -106,9 +107,18 @@ export function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#16121C' : '#FFF7FA');
   }, [theme]);
 
+  const [quota, setQuota] = useState(false);
   useEffect(() => {
     void ensureSettings();
     void requestPersistence();
+    const onRej = (e: PromiseRejectionEvent) => {
+      if (isQuotaError(e.reason)) {
+        e.preventDefault();
+        setQuota(true);
+      }
+    };
+    window.addEventListener('unhandledrejection', onRej);
+    return () => window.removeEventListener('unhandledrejection', onRej);
   }, []);
 
   if (settings === undefined) return <Loading />;
@@ -123,6 +133,14 @@ export function App() {
   const showTour = settings.onboarded && !settings.tourSeen && !showWelcome && !free && !inSession;
   return (
     <>
+      {quota && (
+        <div role="alert" className="fixed inset-x-4 top-4 z-50 rounded-xl bg-danger-bg p-3 text-danger shadow-lg">
+          مساحة التخزين في جوالك امتلت وما قدرنا نحفظ آخر تغيير. فضّي مساحة ثم جرّبي، وخذي نسخة احتياطية من الإعدادات.
+          <button type="button" className="mr-2 min-h-tap underline" onClick={() => setQuota(false)}>
+            تمام
+          </button>
+        </div>
+      )}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-surface focus:p-3">
         تخطي إلى المحتوى
       </a>

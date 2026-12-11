@@ -1,9 +1,10 @@
+import { frequentMeals } from '../logic/favoriteMeals';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { applyRec, computeRecs, hideRec, loadEngineData } from '../db/engine';
+import { applyRec, computeRecs, snoozeRec, ignoreRec, loadEngineData } from '../db/engine';
 import { saveHabit, updateSettings } from '../db/repo';
-import type { HabitLog, Settings } from '../db/schema';
+import { db, type HabitLog, type Settings } from '../db/schema';
 import { GOAL_AR, weeklyTrend, type Goal } from '../logic/adaptiveEngine';
 import { SmartRecs } from './SmartRecs';
 import { DuoIcon } from './DuoIcon';
@@ -66,6 +67,7 @@ function MealLogger({ settings, log }: { settings: Settings; log: HabitLog }) {
   const [ans, setAns] = useState<MealAnswer | null>(null);
   const [vals, setVals] = useState({ kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
   const ai = !!settings.aiEnabled;
+  const favs = useLiveQuery(async () => frequentMeals(await db.habits.orderBy('date').reverse().limit(30).toArray()), []);
 
   const analyse = async (image?: string) => {
     if (!text.trim() && !image) return;
@@ -118,6 +120,15 @@ function MealLogger({ settings, log }: { settings: Settings; log: HabitLog }) {
         <DuoIcon name="protein" tone="pink" size={26} className="text-navy" />
         سجّلي وجبتك
       </h2>
+      {!ans && favs && favs.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2" data-testid="fav-meals">
+          {favs.map(({ meal }) => (
+            <button key={meal.text} type="button" className="min-h-tap rounded-full bg-pink-100 px-3 text-caption font-semibold text-pink-ink" onClick={() => setText(meal.text)}>
+              {meal.text}
+            </button>
+          ))}
+        </div>
+      )}
       {ans ? (
         <div data-testid="meal-result">
           {ans.value.items.length > 0 ? (
@@ -276,8 +287,8 @@ export function NutritionCard({
               else toast({ message: res.message, icon: 'check' });
             })
           }
-          onSnooze={(r) => void hideRec(r.id, today, 3)}
-          onIgnore={(r) => void hideRec(r.id, today, 14)}
+          onSnooze={(r) => void snoozeRec(r, today)}
+          onIgnore={(r) => void ignoreRec(r, today)}
         />
       )}
     </>
