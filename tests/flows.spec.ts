@@ -445,6 +445,7 @@ test('a really strong record shows «عندك هدية مني»; a normal one do
   }
   async function finishWithWeight(kg: string) {
     await startWorkout(page);
+    await expect(page.getByRole('textbox').first()).not.toHaveValue(''); // last time's weight is pre-filled first
     await page.getByRole('textbox').first().fill(kg);
     await logSet(page);
     await skipRest(page);
@@ -485,6 +486,7 @@ test('a small record (+10%) has no gift', async ({ page }) => {
   });
   await page.reload();
   await startWorkout(page);
+  await expect(page.getByRole('textbox').first()).not.toHaveValue(''); // last time's weight is pre-filled first
   await page.getByRole('textbox').first().fill('22');
   await logSet(page);
   await skipRest(page);
@@ -502,4 +504,14 @@ test('the schedule page lists the four sessions in order, no weekdays', async ({
   await expect(days.first()).toContainText('يوم التمرين الأول');
   await expect(days.last()).toContainText('يوم التمرين الرابع');
   await expect(page.locator('main')).not.toContainText(/الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت/);
+});
+
+test('smart hint: after a gap she is welcomed back (no blame) and can start a light day', async ({ page }) => {
+  await setup(page, '2026-12-01');
+  await expect(page.getByText('من متابعتي لك')).toHaveCount(0); // nothing to say yet
+  await seedDone(page, 1); // her only session was on 1 Nov
+  await expect(page.getByText('حمدلله على السلامة')).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(/فاتك|قصرتي|تأخرتي/);
+  await page.getByRole('button', { name: 'ابدئي يوم خفيف' }).click();
+  await expect(page.getByText(/تمرين 1 من 5/)).toBeVisible();
 });

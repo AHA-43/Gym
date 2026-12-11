@@ -34,6 +34,7 @@ import { PlanCard } from '../components/PlanCard';
 import { MarkDaySheet, type MarkWhen } from '../components/MarkDaySheet';
 import { useToast } from '../components/Toast';
 import { PRAISE, pickFresh } from '../logic/praise';
+import { pickInsight, type Insight } from '../logic/insights';
 
 interface TodayData {
   active: Session | undefined;
@@ -42,6 +43,7 @@ interface TodayData {
   yesterday: string;
   periods: Period[];
   homeToday: boolean;
+  insight: Insight | null;
 }
 
 export function Today() {
@@ -58,7 +60,16 @@ export function Today() {
     const habit = await db.habits.get(today);
     const periods = await db.periods.toArray();
     const homeToday = (await db.homeSessions.where('date').equals(today).count()) > 0;
-    return { active, recent, habit, yesterday, periods, homeToday };
+    const done = await db.sessions.where('status').equals('done').toArray();
+    const energies = (await db.habits.orderBy('date').reverse().limit(5).toArray()).flatMap((h) => (h.energy ? [h.energy] : []));
+    const insight = pickInsight({
+      today,
+      doneDates: done.map((x) => x.date),
+      trainedHours: done.filter((x) => !x.manual).map((x) => new Date(x.startedAt).getHours()),
+      energies,
+      reminderHour: settings.reminder?.enabled ? settings.reminder.hour : undefined,
+    });
+    return { active, recent, habit, yesterday, periods, homeToday, insight };
   }, [settings, today]);
 
   if (!settings || !prog || !data) {
@@ -230,6 +241,21 @@ function TodayView({
           </span>
           <Icon name="next" size={18} className="shrink-0 text-muted" />
         </button>
+      )}
+
+      {data.insight && !data.active && !doneToday && (
+        <Card className="mt-3">
+          <p className="flex items-center gap-2 text-caption font-semibold text-blue-ink">
+            <DuoIcon name="sparkle" tone="sun" size={22} className="text-navy" /> من متابعتي لك
+          </p>
+          <p className="mt-1 font-semibold">{data.insight.title}</p>
+          <p className="text-muted">{data.insight.body}</p>
+          {data.insight.action === 'light' && (
+            <Button variant="secondary" className="mt-2" icon="feather" onClick={() => void start(dayId, true)}>
+              ابدئي يوم خفيف
+            </Button>
+          )}
+        </Card>
       )}
 
       {!data.active && (
