@@ -105,3 +105,14 @@ test('cloud backup: opt-in shows consent + recovery code, uploads only ciphertex
   await expect.poll(() => removed).toBe(true);
   await expect(page.getByTestId('delete-warning')).toBeVisible();
 });
+
+test.describe('launch animation', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test('plays once, then hands off to the app', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#boot')).toBeVisible();
+    await expect(page.locator('#boot')).toHaveCount(0, { timeout: 5000 });
+    await page.reload();
+    await expect(page.locator('#boot')).toHaveCount(0);
+  });
+});
