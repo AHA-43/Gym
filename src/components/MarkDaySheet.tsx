@@ -19,10 +19,14 @@ export function MarkDaySheet({
   open: boolean;
   nextDay: DayId;
   onClose: () => void;
-  onMark: (when: MarkWhen) => void;
+  onMark: (when: MarkWhen, count: number) => void;
 }) {
   const [when, setWhen] = useState<MarkWhen>('yesterday');
-  useEffect(() => setWhen('yesterday'), [open]);
+  const [count, setCount] = useState(1);
+  useEffect(() => {
+    setWhen('yesterday');
+    setCount(1);
+  }, [open]);
   const opts: { id: MarkWhen; label: string }[] = [
     { id: 'today', label: 'اليوم' },
     { id: 'yesterday', label: 'أمس' },
@@ -52,8 +56,23 @@ export function MarkDaySheet({
           </button>
         ))}
       </div>
-      <Button size="lg" block icon="check" onClick={() => onMark(when)}>
-        إي، سجّليه
+      <p className="mb-2 font-semibold">كم تمرين رحتي؟</p>
+      <div className="mb-4 grid grid-cols-4 gap-2" role="radiogroup" aria-label="كم تمرين رحتي؟">
+        {[1, 2, 3, 4].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={count === n}
+            onClick={() => setCount(n)}
+            className={cx('pressable flex min-h-tap items-center justify-center rounded-xl border-2 p-2 font-semibold', count === n ? 'border-pink-ink bg-pink-100' : 'border-line bg-surface')}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      <Button size="lg" block icon="check" onClick={() => onMark(when, count)}>
+        {count > 1 ? `إي، سجّلي ${count} تمارين` : 'إي، سجّليه'}
       </Button>
     </BottomSheet>
   );

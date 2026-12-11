@@ -100,6 +100,26 @@ export async function clearAll(): Promise<void> {
   });
 }
 
+/**
+ * Save a backup file. On iPhone the share sheet lets her put it in Files/iCloud Drive or send it to
+ * herself (one tap, nothing leaves the phone unless she chooses). Falls back to a plain download.
+ * Returns false only if she cancelled the share sheet.
+ */
+export async function shareOrDownload(file: BackupFile): Promise<boolean> {
+  const name = `khotati-backup-${file.exportedAt.slice(0, 10)}.json`;
+  try {
+    const f = new File([JSON.stringify(file)], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [f] })) {
+      await navigator.share({ files: [f], title: 'نسخة خطتي الاحتياطية' });
+      return true;
+    }
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return false;
+  }
+  downloadJson(file);
+  return true;
+}
+
 export function downloadJson(file: BackupFile): void {
   const blob = new Blob([JSON.stringify(file)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

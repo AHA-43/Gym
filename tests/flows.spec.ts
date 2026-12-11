@@ -436,6 +436,20 @@ test('«رحتي النادي وما سجلتي؟» counts as the next session i
   await expect(strip.getByRole('listitem').first()).toHaveAccessibleName(/الأول، الجاي/);
 });
 
+test('catch-up: count 3 sessions at once after losing data, and a backup nudge appears', async ({ page }) => {
+  await setup(page, '2026-12-02');
+  await page.getByRole('button', { name: 'رحتي النادي وما سجلتي؟' }).click();
+  const sheet = page.getByRole('dialog', { name: /رحتي النادي/ });
+  await sheet.getByRole('radio', { name: '3' }).click();
+  await sheet.getByRole('button', { name: 'إي، سجّلي 3 تمارين' }).click();
+  const strip = page.getByRole('list', { name: 'تمارين الأسبوع' });
+  await expect(strip.getByRole('listitem').nth(2)).toHaveAccessibleName(/الثالث، تم/);
+  await expect(strip.getByRole('listitem').nth(3)).toHaveAccessibleName(/الرابع، الجاي/);
+  await expect(page.getByTestId('backup-nudge')).toBeVisible();
+  await page.getByRole('button', { name: 'ذكّريني بعد أسبوع' }).click();
+  await expect(page.getByTestId('backup-nudge')).toHaveCount(0);
+});
+
 test('a really strong record shows «عندك هدية مني»; a normal one does not', async ({ page }) => {
   async function seedEarlier(weight: number) {
     await page.evaluate(async (w) => {

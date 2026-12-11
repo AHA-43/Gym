@@ -12,6 +12,8 @@ import { INBODY_WEEKS } from '../data/inbody';
 import { CARDIO_DAY } from '../data/program';
 import type { DayId } from '../data/types';
 import { deleteSession, getActiveSession, markDayDone, updateSettings } from '../db/repo';
+import { exportAll, shareOrDownload } from '../db/backup';
+import { backupAgeDays } from '../db/storageHealth';
 import { db, type HabitLog, type Session } from '../db/schema';
 import { EnergyCheckin } from '../components/health';
 import { RemindersCard } from '../components/Reminders';
@@ -133,16 +135,23 @@ function TodayView({
   const latest = ach?.list.filter((x) => x.unlocked).at(-1);
   const nextGoal = ach?.list.filter((x) => !x.unlocked).sort((a, b) => b.current / b.target - a.current / a.target)[0];
   // «رحتي النادي وما سجلتي؟»: counts as her next session in order, on the day she picks.
-  const markDay = async (when: MarkWhen) => {
+  const markDay = async (when: MarkWhen, count = 1) => {
     setMarkOpen(false);
-    const date = addDays(today, when === 'today' ? 0 : when === 'yesterday' ? -1 : -2);
-    const n = nextSession(prog.done);
-    const s = await markDayDone({ date, dayId: n.dayId, week: n.week });
+    const last = addDays(today, when === 'today' ? 0 : when === 'yesterday' ? -1 : -2);
+    const made: string[] = [];
+    let first = nextSession(prog.done);
+    // Several sessions at once (e.g. after losing the data): oldest first, one day apart, in program order.
+    for (let k = 0; k < count; k++) {
+      const n = nextSession(prog.done + k);
+      if (k === 0) first = n;
+      const s = await markDayDone({ date: addDays(last, -(count - 1 - k)), dayId: n.dayId, week: n.week });
+      made.push(s.id);
+    }
     toast({
-      message: `حسبناه ${n.ordinalAr === 'الأول' ? 'يوم التمرين الأول' : `يوم التمرين ${n.ordinalAr}`} ✓`,
+      message: count > 1 ? `حسبنا ${count} تمارين ✓` : `حسبناه ${first.ordinalAr === 'الأول' ? 'يوم التمرين الأول' : `يوم التمرين ${first.ordinalAr}`} ✓`,
       icon: 'check',
       actionLabel: 'تراجعي',
-      onAction: () => void deleteSession(s.id),
+      onAction: () => void Promise.all(made.map((id) => deleteSession(id))),
     });
   };
   const dayNum = daysBetween('2026-01-01', today);
@@ -358,7 +367,7 @@ function TodayView({
             رحتي النادي وما سجلتي؟
           </button>
         )}
-        <MarkDaySheet open={markOpen} nextDay={prog.next.dayId} onClose={() => setMarkOpen(false)} onMark={(w) => void markDay(w)} />
+        <MarkDaySheet open={markOpen} nextDay={prog.next.dayId} onClose={() => setMarkOpen(false)} onMark={(w, c) => void markDay(w, c)} />
       </Card>
 
       <div className="mt-3">
@@ -370,6 +379,33 @@ function TodayView({
         <div className="mt-3">
           <ChallengeCard weekStart={calStart} />
         </div>
+      )}
+
+      {prog.done >= 1 && (!settings.lastBackupAt || (backupAgeDays(settings.lastBackupAt) ?? 0) >= 7) && (settings.backupNudgeUntil ?? '') <= today && (
+        <Callout tone="pink" className="mt-3" role="note" data-testid="backup-nudge">
+          <p className="font-bold text-pink-ink">خذي نسخة احتياطية 💾</p>
+          <p className="mt-1 text-navy">
+            تمارينك محفوظة في جوالك بس. لو انحذف التطبيق أو تغيّر الجوال تضيع. نسخة وحدة بضغطة تحميك.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button
+              icon="download"
+              onClick={() =>
+                void exportAll().then(async (f) => {
+                  if (await shareOrDownload(f)) {
+                    await updateSettings({ lastBackupAt: new Date().toISOString() });
+                    toast({ message: 'تمام! احفظيها في «ملفات» أو iCloud', icon: 'check' });
+                  }
+                })
+              }
+            >
+              خذي نسخة الحين
+            </Button>
+            <Button variant="ghost" onClick={() => void updateSettings({ backupNudgeUntil: addDays(today, 7) })}>
+              ذكّريني بعد أسبوع
+            </Button>
+          </div>
+        </Callout>
       )}
 
       {!settings.reminder?.enabled && !settings.reminderPromptDismissed && (

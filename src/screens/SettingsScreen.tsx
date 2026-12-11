@@ -10,7 +10,7 @@ import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
 import { Button, Card, IconButton, Num, RowLink, SectionTitle, SegmentedControl, Skeleton, SwitchRow } from '../components/ui';
 import { DISCLAIMER } from '../data/guide';
-import { clearAll, downloadJson, exportAll, importAll, validateBackup, type BackupFile } from '../db/backup';
+import { clearAll, exportAll, importAll, shareOrDownload, validateBackup, type BackupFile } from '../db/backup';
 import { decryptBackup, encryptBackup, isEncryptedBackup, type EncryptedBackup } from '../db/backupCrypto';
 import { backupAgeDays, formatBytes, getStorageHealth, type StorageHealth } from '../db/storageHealth';
 import { ensureSettings, updateSettings } from '../db/repo';
@@ -50,9 +50,10 @@ export default function SettingsScreen() {
 
   const markBackup = () => updateSettings({ lastBackupAt: new Date().toISOString() });
   const doPlainExport = async () => {
-    downloadJson(await exportAll());
-    await markBackup();
-    toast({ message: 'جهزنا الملف' });
+    if (await shareOrDownload(await exportAll())) {
+      await markBackup();
+      toast({ message: 'جهزنا الملف — احفظيه في «ملفات» أو iCloud' });
+    }
   };
   const doEncExport = async () => {
     try {
@@ -292,6 +293,7 @@ export default function SettingsScreen() {
             {health.persisted === true ? 'التخزين محمي من المسح التلقائي.' : health.persisted === false ? 'المتصفح ممكن يمسح البيانات لو ضاق المكان — خذي نسخة بين فترة وفترة.' : 'حالة حماية التخزين غير معروفة في هذا المتصفح.'}
             {health.usageBytes != null && health.quotaBytes != null && ` المستخدم ${formatBytes(health.usageBytes)} من ${formatBytes(health.quotaBytes)}.`}
             {' النسخة تنحفظ في ملفات جوالك ولا ترتفع لأي مكان تلقائيًا.'}
+            <strong className="block text-navy">انتبهي: حذف التطبيق من الشاشة الرئيسية يمسح كل بياناتك. خذي نسخة قبل أي حذف، وحدّثي بدون حذف.</strong>
           </p>
         )}
         <RowLink icon="upload" title="استرجاع من نسخة" subtitle="نشوف الملف قبل ما نبدّل شي" onClick={() => fileRef.current?.click()} />
