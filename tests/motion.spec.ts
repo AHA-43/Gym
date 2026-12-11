@@ -122,6 +122,8 @@ test.describe('delight and polish', () => {
     await expect(page.getByRole('navigation', { name: 'التنقل الرئيسي' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(1500);
     await page.evaluate(() => window.scrollTo(0, 1400));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo(0, 1300)); // it is offered while scrolling UP
     const top = page.getByRole('button', { name: 'ارجعي لفوق' });
     await expect(top).toBeVisible();
     await top.click();

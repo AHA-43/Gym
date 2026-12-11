@@ -165,17 +165,27 @@ function TodayView({
 
   return (
     <Screen>
-      <header className="mb-4 mt-4">
-        <p className="text-caption font-semibold text-muted">{dateLine}</p>
-        <h1 className="text-title">
-          <RevealText text={greeting(new Date().getHours(), settings.name?.trim() || undefined)} /> 👋
-        </h1>
-        <p className="mt-0.5 text-muted">{pick(DAILY_LINES, dayNum)}</p>
-        <p className="mt-2">
-          <Badge tone="blue" icon="star">
-            {weekLabelAr(status)}
-          </Badge>
-        </p>
+      <header className="mb-4 mt-4 flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-caption font-semibold text-muted">{dateLine}</p>
+          <h1 className="text-title">
+            <RevealText text={greeting(new Date().getHours(), settings.name?.trim() || undefined)} /> 👋
+          </h1>
+          <p className="mt-0.5 text-muted">{pick(DAILY_LINES, dayNum)}</p>
+          <p className="mt-2">
+            <Badge tone="blue" icon="star">
+              {weekLabelAr(status)}
+            </Badge>
+          </p>
+        </div>
+        <div className="shrink-0 text-center" data-testid="week-ring">
+          <Ring value={doneThisWeek / SESSIONS_PER_WEEK} size={72} stroke={8} label={`أنجزتي ${doneThisWeek} من 4 حصص هالأسبوع`}>
+            <span className="num text-heading font-bold">
+              {doneThisWeek}/4
+            </span>
+          </Ring>
+          <p className="mt-0.5 text-caption font-semibold text-muted">هالأسبوع</p>
+        </div>
       </header>
 
       {settings.cycleTracking && cyc.phase && (
@@ -424,7 +434,7 @@ function TrainingHero({ dayId, week, onStart, suggestLight }: { dayId: DayId; we
   const day = DAYS[dayId];
   return (
     <Card className="p-0">
-      <div className="hero-glow rounded-t-xl border-b border-line p-4">
+      <div className="hero-glow rounded-t-xl p-4">
         <DayHeader dayId={dayId} />
         <div className="mt-2">
           <Duration dayId={dayId} week={week} />
@@ -451,7 +461,7 @@ function TrainingHero({ dayId, week, onStart, suggestLight }: { dayId: DayId; we
           </>
         ) : (
           <>
-            <Button size="lg" block iconEnd="next" onClick={() => onStart(false)}>
+            <Button size="lg" block iconEnd="next" className="cta-shine" onClick={() => onStart(false)}>
               ابدئي التمرين 💪
             </Button>
             <Button variant="ghost" block className="mt-1" icon="feather" onClick={() => onStart(true)}>
@@ -469,7 +479,7 @@ function CardioHero({ week, arms, onStart }: { week: number; arms: boolean; onSt
   const armsAvailable = week >= SATURDAY_ARMS_FROM_WEEK && week <= 12;
   return (
     <Card className="p-0">
-      <div className="hero-glow rounded-t-xl border-b border-line p-4">
+      <div className="hero-glow rounded-t-xl p-4">
         <DayHeader dayId="D" />
         <p className="mt-2 text-muted">
           <T>{CARDIO_DAY.why}</T>

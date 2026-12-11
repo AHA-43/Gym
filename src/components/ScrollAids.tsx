@@ -7,6 +7,8 @@ export function ScrollAids() {
   const bar = useRef<HTMLDivElement>(null);
   const [showTop, setShowTop] = useState(false);
   const [long, setLong] = useState(false);
+  const lastY = useRef(0);
+  const hideT = useRef(0);
 
   useEffect(() => {
     let raf = 0;
@@ -17,7 +19,15 @@ export function ScrollAids() {
       const y = window.scrollY;
       setLong(max > window.innerHeight);
       bar.current?.style.setProperty('--p', String(max > 0 ? Math.min(1, y / max) : 0));
-      setShowTop(y > 700);
+      // Only offered while scrolling UP (she is heading back), then it fades — never parked over a button.
+      const up = y < lastY.current - 4;
+      lastY.current = y;
+      if (y <= 700) setShowTop(false);
+      else if (up) {
+        setShowTop(true);
+        window.clearTimeout(hideT.current);
+        hideT.current = window.setTimeout(() => setShowTop(false), 2200);
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
