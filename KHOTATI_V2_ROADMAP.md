@@ -19,14 +19,14 @@ eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، Playwri
 | شرح التوصية + ثقة وصفية | Implemented + Verified |
 | تطبيق idempotent | Implemented |
 | سجل القرارات (تطبيق/تأجيل/تجاهل) | Implemented |
-| Wake Lock، مؤقت بالـtimestamp، استئناف الحصة | موجودة قبل 2.0؛ Requires Real Device Testing |
+| Wake Lock، مؤقت بالـtimestamp، استئناف الحصة | موجودة قبل 2.0؛ Verified في Chromium بمحاكاة (`tests/device-emulated.spec.ts`)؛ iPhone الحقيقي: Requires Real Device Testing |
 | مراجعة Web Push | Requires Real Device Testing |
 
 ### P1 — تجربة الاستخدام
 | البند | الحالة |
 |---|---|
 | ملاحظة الجاهزية على اليوم + اقتراح حصة أخف | Implemented |
-| تقسيم Workout.tsx | Partially Implemented (استخرجنا المكوّنات الصغيرة إلى `components/workout/Parts.tsx`؛ `LiftView` ≈ 800 سطر باقٍ) |
+| تقسيم Workout.tsx | Partially Implemented (استخرجنا ThumbBar وInfoSheets وLearnCard وغيرها إلى `components/workout/Parts.tsx`؛ الملف نزل من 991 إلى ~810 سطر وLiftView ما زال كبيرًا) |
 | إفصاح تدريجي في Today (قسم «أهدافك وإنجازاتك والمزيد» مطوي بعد أول حصة) | Implemented + Verified (e2e) |
 | وضع Gym Focus (مفتاح في الإعدادات: يخفي الشروحات والتلميحات والتبديل ويبقي الألم والتسجيل) | Implemented + Verified (e2e)؛ الإحساس الفعلي Requires Real Device Testing |
 | تسريع تسجيل الجولات، نظام تصميم موسّع | Deferred |
@@ -62,3 +62,6 @@ eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، Playwri
 | INP | غير مقاس | غير مقاس |
 | JS (غير مضغوط) | 731.6 KB | 740.4 KB |
 السكربت: `scripts/measure-perf.mjs`. هذه أرقام مخبرية وليست iPhone حقيقي.
+
+## قرار تمرين close-grip-pulldown
+أبقيناه: هو من الجدول الأصلي ولا نغيّر البرنامج الأصلي بصمت (قرارك: «إذا مفيد ومطابق للجدول خله»).

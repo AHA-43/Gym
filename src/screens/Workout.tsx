@@ -1,8 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { BottomSheet } from '../components/BottomSheet';
-import { Caution, HowTo, SetupGuideView, VideoLink } from '../components/HowTo';
+import { Caution, HowTo, SetupGuideView } from '../components/HowTo';
 import { Icon } from '../components/Icon';
 import { Illustration } from '../components/Illustration';
 import { Stepper } from '../components/Stepper';
@@ -19,7 +18,7 @@ import { MachineSettingsSheet } from '../components/workout/MachineSettingsSheet
 import { RestOverlay } from '../components/workout/RestOverlay';
 import { BusySheet, ConfirmJumpSheet, MoreSheet, OrderSheet, PainSheet, type InputIssue } from '../components/workout/Sheets';
 import { activeExercise, alternativesOf, getExercise, videoUrl } from '../data/exercises';
-import { embedUrl, youtubeId } from '../lib/youtube';
+import { youtubeId } from '../lib/youtube';
 import { WARMUP } from '../data/program';
 import {
   applyLight,
@@ -43,7 +42,7 @@ import { applyRec, exerciseRec } from '../db/engine';
 import type { Session, SetLog, Settings } from '../db/schema';
 import { playCheer, playPR, unlockAudio } from '../hooks/feedback';
 import { useSettings, useWakeLock } from '../hooks/useApp';
-import { LearnCard, NavButton, Secondary, SecondaryLink } from '../components/workout/Parts';
+import { LearnCard, NavButton, InfoSheets, ThumbBar, type SheetName } from '../components/workout/Parts';
 import { HONESTY_INTRO, evaluateHonesty } from '../logic/honesty';
 import { EFFORT_HINT_AR, restSeconds, warmupSets } from '../logic/program';
 import { livePivot } from '../logic/predictiveCoachEngine';
@@ -98,7 +97,6 @@ export function Workout() {
 }
 
 
-type SheetName = 'none' | 'machine' | 'busy' | 'pain' | 'order' | 'more' | 'howto' | 'confirm' | 'zoom' | 'video';
 
 function LiftView({ session, sets, block, settings }: { session: Session; sets: SetLog[]; block: LiftBlock; settings: Settings }) {
   const nav = useNavigate();
@@ -739,65 +737,27 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         {!settings.gymFocus && <p className="mt-4 text-center text-caption text-muted">اسحبي الصفحة يمين أو يسار للتمرين الثاني <span className="nudge-x" aria-hidden="true">↔</span></p>}
       </main>
 
-      {/* Thumb zone: secondary row + one primary action */}
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto max-w-xl px-3 pt-2">
-          <div className={cx('mb-2 grid gap-1', settings.gymFocus ? 'grid-cols-1' : 'grid-cols-4')}>
-            {settings.gymFocus ? null : youtubeId(data?.ms?.videoUrl) ? (
-              <Secondary icon="play" label="فيديوي" onClick={() => setSheet('video')} />
-            ) : (
-              <SecondaryLink href={videoUrl(ex)} icon="play" label="فيديو" />
-            )}
-            {!settings.gymFocus && <Secondary icon="swap" label="بدّلي" onClick={() => setSheet('busy')} />}
-            <Secondary icon="heart" label="أحس بألم" onClick={() => setSheet('pain')} tone="pink" />
-            {!settings.gymFocus && <Secondary icon="more" label="المزيد" onClick={() => setSheet('more')} />}
-          </div>
-          {firstTime ? (
-            <Button
-              size="lg"
-              block
-              icon="check"
-              onClick={() => {
-                void save(updateSlot(session, bi, si, { learnDone: true }));
-                toast({ message: 'ممتازة! الحين اختاري وزن تسوين فيه 12', icon: 'star' });
-              }}
-            >
-              خلصت الجولة الخفيفة
-            </Button>
-          ) : complete ? (
-            <Button
-              size="lg"
-              block
-              iconEnd="next"
-              onClick={() => {
-                const nc = nextIncompleteCursor(block, bi, sets, cursor);
-                if (nc >= 0) goCursor(nc);
-                else void endSession();
-              }}
-            >
-              التمرين الجاي
-            </Button>
-          ) : (
-            <Button
-              size="lg"
-              block
-              onClick={(e) => {
-                const el = e.currentTarget;
-                el.classList.remove('done-flash');
-                void el.offsetWidth;
-                el.classList.add('done-flash');
-                void doLog();
-              }}
-              className="text-title" aria-label={`تم — سجّلي الجولة ${setIndex + 1}: ${fmtKg(weight)} كجم × ${reps}`}>
-              <Icon name="check" size={28} />
-              تم
-              <span className="text-body font-normal opacity-80">
-                · الجولة <Num>{setIndex + 1}</Num>
-              </span>
-            </Button>
-          )}
-        </div>
-      </div>
+      <ThumbBar
+        gymFocus={!!settings.gymFocus}
+        ownVideo={!!youtubeId(data?.ms?.videoUrl)}
+        videoHref={videoUrl(ex)}
+        firstTime={firstTime}
+        complete={complete}
+        setIndex={setIndex}
+        weightLabel={fmtKg(weight)}
+        reps={reps}
+        onSheet={(n) => setSheet(n)}
+        onLearnDone={() => {
+          void save(updateSlot(session, bi, si, { learnDone: true }));
+          toast({ message: 'ممتازة! الحين اختاري وزن تسوين فيه 12', icon: 'star' });
+        }}
+        onNext={() => {
+          const nc = nextIncompleteCursor(block, bi, sets, cursor);
+          if (nc >= 0) goCursor(nc);
+          else void endSession();
+        }}
+        onLog={() => void doLog()}
+      />
 
       {session.restEndsAt && (
         <RestOverlay
@@ -867,33 +827,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         onHowTo={() => setSheet('howto')}
         onDelete={() => void removeWorkout()}
       />
-      <BottomSheet open={sheet === 'video'} onClose={() => setSheet('none')} title={`فيديو: ${ex.nameAr}`}>
-        {youtubeId(data?.ms?.videoUrl) && sheet === 'video' && (
-          <div className="aspect-video w-full overflow-hidden rounded-xl bg-ink">
-            <iframe
-              src={embedUrl(youtubeId(data?.ms?.videoUrl)!)}
-              title={`فيديو ${ex.nameAr}`}
-              className="h-full w-full"
-              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          </div>
-        )}
-        <p className="mt-2 text-caption text-muted">تقدرين تغيّرين الفيديو من «إعدادات الجهاز».</p>
-      </BottomSheet>
-      <BottomSheet open={sheet === 'zoom'} onClose={() => setSheet('none')} title={ex.nameAr}>
-        <Illustration name={ex.illustration} title={`رسمة متحركة: ${ex.nameAr}`} className="w-full rounded-xl" animate />
-        <p className="mt-2 text-center text-caption text-muted">الحركة من البداية للنهاية — والسهم يوضح الاتجاه</p>
-        <div className="my-3 flex justify-center">
-          <VideoLink ex={ex} />
-        </div>
-        <h3 className="mb-2 text-heading">ضبط الجهاز والجلسة</h3>
-        <SetupGuideView ex={ex} />
-      </BottomSheet>
-      <BottomSheet open={sheet === 'howto'} onClose={() => setSheet('none')} title={ex.nameAr}>
-        <HowTo ex={ex} />
-      </BottomSheet>
+      <InfoSheets sheet={sheet} onClose={() => setSheet('none')} ex={ex} videoId={youtubeId(data?.ms?.videoUrl)} />
       <ConfirmJumpSheet
         open={sheet === 'confirm'}
         onClose={() => setSheet('none')}
