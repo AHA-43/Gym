@@ -2,7 +2,8 @@
  * Repository layer: the only module that talks to IndexedDB.
  * Screens call these functions; a future cloud sync can wrap them.
  */
-import { getExercise } from '../data/exercises';
+import { alternativesOf, getExercise } from '../data/exercises';
+import { deloadSets } from '../logic/adaptiveEngine';
 import { INBODY_BASELINE } from '../data/inbody';
 import type { DayId, RepRange } from '../data/types';
 import { toISODate } from '../logic/dates';
@@ -101,6 +102,11 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
   let honestyAssigned = false;
   const basePlan = planSession(i.dayId, i.week, { saturdayArms: i.saturdayArms });
   const plan = planSession(i.dayId, i.week, { light, saturdayArms: i.saturdayArms });
+  const st0 = await db.settings.get('app');
+  const deload = st0?.deloadWeek === i.week;
+  const extra = new Set(st0?.extraSets ?? []);
+  const preferAlt = new Set(st0?.preferAlt ?? []);
+  const used = { extra: [] as string[], alt: [] as string[] };
   const blocks: SessionBlock[] = plan.map((b, bi) => {
     if (b.type === 'cardio') return { type: 'cardio', label: b.label, done: false };
     const base = basePlan[bi];
@@ -111,15 +117,22 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
         isHonestySlot({ week: i.week, exerciseId: sl.exerciseId, light: false, isAlternative: false, doneThisWeek: done });
       if (eligible) honestyAssigned = true;
       const baseSets = base?.type === 'lift' ? (base.slots[si]?.prescription.sets ?? sl.prescription.sets) : sl.prescription.sets;
+      // Accepted smart decisions: one extra set, the alternative machine, or a 40% lighter deload week.
+      const addSet = !deload && b.label === 'main' && extra.has(sl.exerciseId);
+      if (addSet) used.extra.push(sl.exerciseId);
+      const altId = !deload && preferAlt.has(sl.exerciseId) ? alternativesOf(getExercise(sl.exerciseId))[0]?.id : undefined;
+      if (altId) used.alt.push(sl.exerciseId);
+      const sets0 = sl.prescription.sets + (addSet ? 1 : 0);
       return {
         exerciseId: sl.exerciseId,
         position: sl.position,
-        baseSets,
-        sets: sl.prescription.sets,
+        baseSets: addSet ? baseSets + 1 : baseSets,
+        sets: deload ? deloadSets(sets0) : sets0,
+        ...(altId ? { altId } : {}),
         reps: sl.prescription.reps,
         effort: sl.prescription.effort,
         heavy: sl.prescription.heavy,
-        useAlt: false,
+        useAlt: !!altId,
         skipped: false,
         later: false,
         painStopped: false,
@@ -147,6 +160,12 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
     warmupDone: false,
   };
   await db.sessions.put(s);
+  if (used.extra.length || used.alt.length) {
+    await updateSettings({
+      extraSets: (st0?.extraSets ?? []).filter((x) => !used.extra.includes(x)),
+      preferAlt: (st0?.preferAlt ?? []).filter((x) => !used.alt.includes(x)),
+    });
+  }
   return s;
 }
 

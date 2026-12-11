@@ -5,6 +5,7 @@ import type { EffortHint } from '../logic/program';
 import type { Effort } from '../logic/progression';
 import type { Period } from '../logic/cycle';
 import type { Pause } from '../logic/pause';
+import type { Goal } from '../logic/adaptiveEngine';
 import type { HomeSetLog } from '../logic/home';
 
 export interface Settings {
@@ -35,6 +36,21 @@ export interface Settings {
   hintsSeen?: string[];
   /** «لو… أسوي…» implementation intention. */
   plan?: IfThenPlan;
+  /** Smart engine: nutrition goal and calorie target (set by her). */
+  goal?: Goal;
+  kcalTarget?: number;
+  /** Smart engine: the program week that runs as a deload week, and the last one taken. */
+  deloadWeek?: number;
+  lastDeloadWeek?: number;
+  /** Smart engine: recommendations she snoozed or ignored (hidden until that date). */
+  recState?: Record<string, { until?: string }>;
+  /** Smart engine: accepted weight for an exercise's next session (cleared once she logs a set). */
+  overrides?: Record<string, { weight: number; reps: number }>;
+  /** Smart engine: exercises that get one extra work set / the alternative in their next session. */
+  extraSets?: string[];
+  preferAlt?: string[];
+  /** Smart engine: today's cardio is kept easy (Zone 2). */
+  zone2Date?: string;
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'startDate'> = {
@@ -181,6 +197,9 @@ export interface HabitLog {
   waterCups?: number;
   energy?: 'low' | 'ok' | 'high';
   symptoms?: string[];
+  /** Body weight (kg) and calories eaten, for the adaptive calorie advice. */
+  weightKg?: number;
+  kcal?: number;
 }
 
 /** Private progress photo (stays on the phone). */

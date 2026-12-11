@@ -51,6 +51,7 @@ export default function More() {
       </Card>
       <SectionTitle duo="phone" tone="blue">التطبيق</SectionTitle>
       <Card className="p-2">
+        <RowLink duo="map" tone="blue" title="مختبر الذكاء" subtitle="جرّبي قرارات المحرك ببيانات تجريبية" onClick={() => nav('/more/smart-lab')} />
         <RowLink duo="gear" title="الإعدادات" subtitle="تاريخ البداية، الأصوات، النسخة الاحتياطية" onClick={() => nav('/more/settings')} />
       </Card>
       <p className="mt-6 text-center text-caption text-muted">{DISCLAIMER}</p>

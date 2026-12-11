@@ -52,15 +52,17 @@ export function intervalPhase(sec: number): { label: string; left: number; round
 
 function CardioView({ session, block, sound }: { session: Session; block: CardioBlock; sound: boolean }) {
   const nav = useNavigate();
+  // Smart recovery guard: today's cardio was kept easy (Zone 2), so no intervals.
+  const zone2 = useSettings()?.zone2Date === session.date;
   const toast = useToast();
   const isMain = block.label === 'main';
-  const plan = saturdayCardio(Math.max(1, session.week));
+  const plan = { ...saturdayCardio(Math.max(1, session.week)), ...(zone2 ? { intervalsAllowed: false } : {}) };
   const post = DAYS[session.dayId].postCardio;
   const running = !!block.runningSince;
   const now = useNow(500, running);
   const el = elapsedMs(block, now);
   const sec = Math.floor(el / 1000);
-  const mode = block.mode ?? 'steady';
+  const mode = zone2 ? 'steady' : (block.mode ?? 'steady');
   const targetMin = isMain ? plan.minutes : 10;
   const [stage, setStage] = useState<'cardio' | 'stretch'>('cardio');
   const [minutes, setMinutes] = useState<number>(isMain ? plan.minutes : 10);
@@ -180,6 +182,12 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
           </p>
         </div>
       </div>
+
+      {zone2 && (
+        <p className="mt-3 rounded-xl bg-blue-100 p-3 text-navy" role="note">
+          اليوم كارديو خفيف (Zone 2): مشي أو دراجة بسرعة تقدرين تتكلمين فيها. هذا يحمي مفاصلك ويخلي عضلك يتعافى.
+        </p>
+      )}
 
       {isMain && plan.intervalsAllowed && sec === 0 && !running && (
         <div className="mt-3">

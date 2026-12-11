@@ -37,7 +37,9 @@ import {
   setEffort,
   setsForSession,
   suggestionFor,
+  updateSettings,
 } from '../db/repo';
+import { applyRec, exerciseRec } from '../db/engine';
 import type { Session, SetLog, Settings } from '../db/schema';
 import { playCheer, playPR, unlockAudio } from '../hooks/feedback';
 import { useSettings, useWakeLock } from '../hooks/useApp';
@@ -126,13 +128,14 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const busyRef = useRef(false);
 
   const data = useLiveQuery(async () => {
-    const [sug, last, ms, count] = await Promise.all([
+    const [sug, last, ms, count, smart] = await Promise.all([
       suggestionFor(ex.id, slot.reps, session.id),
       lastPerformance(ex.id, session.id),
       getMachineSetting(ex.id),
       sessionsWithExercise(ex.id),
+      exerciseRec(ex.id, { today: session.date, nowMs: Date.now(), week: session.week, nextDayId: session.dayId }),
     ]);
-    return { sug, last, ms, count };
+    return { sug, last, ms, count, smart };
   }, [ex.id, session.id, slot.reps[0], slot.reps[1]]);
 
   // ── Form state, pre-filled (recognition over recall) ──
@@ -141,6 +144,8 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const weight = weightIn;
   const reps = repsIn;
   const initKey = useRef('');
+  // A smart decision she accepted on Today («تطبيق») for this exercise's next session.
+  const accepted = settings.overrides?.[ex.id];
   const formKey = `${bi}-${si}-${ex.id}-${setIndex}`;
   useEffect(() => {
     if (!data || initKey.current === formKey) return;
@@ -149,11 +154,14 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     if (prev) {
       setWeight(prev.weight);
       setReps(Math.max(prev.reps, slot.reps[0]) > slot.reps[1] ? slot.reps[1] : Math.max(prev.reps, slot.reps[0]));
+    } else if (accepted) {
+      setWeight(accepted.weight);
+      setReps(accepted.reps);
     } else {
       setWeight(data.sug.weight);
       setReps(data.sug.kind === 'first-time' ? 12 : data.sug.targetReps);
     }
-  }, [data, formKey, done, slot.reps]);
+  }, [data, formKey, done, slot.reps, accepted]);
 
   // Clear a rest timer that ended long ago (e.g. app reopened).
   useEffect(() => {
@@ -209,6 +217,10 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
       kind: 'work',
       honestyExtra,
     });
+    if (accepted) {
+      const { [ex.id]: _used, ...rest } = settings.overrides ?? {};
+      void updateSettings({ overrides: rest });
+    }
     if (log.isPR) playPR(settings.sound);
     else playCheer(settings.sound);
     setLastPR(!!log.isPR);
@@ -383,6 +395,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const ms = data?.ms;
   const msText = ms && (ms.seat || ms.pad || ms.note) ? [ms.seat && `المقعد ${ms.seat}`, ms.pad && `الوسادة ${ms.pad}`].filter(Boolean).join(' · ') || ms.note : null;
   const sug = data?.sug;
+  const smart = data?.smart;
   const showSug =
     !!sug &&
     done.length === 0 &&
@@ -533,6 +546,39 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             <Button variant="ghost" className="mt-1 -ms-3" icon="check" onClick={() => void save({ ...session, warmupDone: true })}>
               خلصت الإحماء
             </Button>
+          </div>
+        )}
+
+        {smart && done.length === 0 && !firstTime && !accepted && (
+          <div className="mt-3 rounded-xl border-2 border-pink-400 bg-pink-100 p-3 text-navy" role="note" data-smart={smart.kind}>
+            <p className="flex items-center gap-2 font-bold text-pink-ink">
+              <Icon name="star" size={20} /> {smart.title}
+            </p>
+            <p className="mt-1">
+              <T>{smart.body}</T>
+            </p>
+            {smart.action.type === 'weight' ? (
+              <Button
+                className="mt-2"
+                icon="check"
+                onClick={() => {
+                  const a = smart.action as Extract<typeof smart.action, { type: 'weight' }>;
+                  setWeight(a.weight);
+                  setReps(a.reps);
+                  toast({ message: `${fmtKg(a.weight)} كجم × ${a.reps} جاهز`, icon: 'check' });
+                }}
+              >
+                {smart.kind === 'progress' ? 'تطبيق الوزن المقترح' : smart.actionLabel}
+              </Button>
+            ) : (
+              <Button
+                className="mt-2"
+                variant="secondary"
+                onClick={() => void applyRec(smart, session.date).then((r) => toast({ message: r.message, icon: 'check' }))}
+              >
+                {smart.actionLabel}
+              </Button>
+            )}
           </div>
         )}
 

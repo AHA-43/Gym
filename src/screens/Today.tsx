@@ -35,6 +35,9 @@ import { MarkDaySheet, type MarkWhen } from '../components/MarkDaySheet';
 import { useToast } from '../components/Toast';
 import { PRAISE, pickFresh } from '../logic/praise';
 import { pickInsight, type Insight } from '../logic/insights';
+import type { Rec } from '../logic/adaptiveEngine';
+import { applyRec, computeRecs, hideRec, loadEngineData } from '../db/engine';
+import { SmartRecs } from '../components/SmartRecs';
 
 interface TodayData {
   active: Session | undefined;
@@ -44,6 +47,7 @@ interface TodayData {
   periods: Period[];
   homeToday: boolean;
   insight: Insight | null;
+  recs: Rec[];
 }
 
 export function Today() {
@@ -69,8 +73,10 @@ export function Today() {
       energies,
       reminderHour: settings.reminder?.enabled ? settings.reminder.hour : undefined,
     });
-    return { active, recent, habit, yesterday, periods, homeToday, insight };
-  }, [settings, today]);
+    const engine = await loadEngineData();
+    const recs = engine && prog ? computeRecs(engine, { today, nowMs: Date.now(), week: prog.week, nextDayId: prog.next.dayId }) : [];
+    return { active, recent, habit, yesterday, periods, homeToday, insight, recs };
+  }, [settings, today, prog?.week, prog?.next.dayId, prog?.done]);
 
   if (!settings || !prog || !data) {
     return (
@@ -241,6 +247,29 @@ function TodayView({
           </span>
           <Icon name="next" size={18} className="shrink-0 text-muted" />
         </button>
+      )}
+
+      {settings.deloadWeek === week && (
+        <Card className="mt-3 border-2 border-blue-ink">
+          <p className="flex items-center gap-2 font-semibold text-blue-ink">
+            <Icon name="feather" size={20} /> أسبوع تخفيف الحمل شغال
+          </p>
+          <p className="text-muted">الجولات أقل 40% هالأسبوع، ثبّتي الأوزان وخلي 3–4 تكرارات باقية. وبعدها يرجع الجدول لوحده.</p>
+        </Card>
+      )}
+
+      {!data.active && !doneToday && (
+        <SmartRecs
+          recs={data.recs}
+          onApply={(r) =>
+            void applyRec(r, today).then((res) => {
+              if (res.goto) onNav(res.goto);
+              else toast({ message: res.message, icon: 'check' });
+            })
+          }
+          onSnooze={(r) => void hideRec(r.id, today, 3).then(() => toast({ message: 'نذكرك بعد 3 أيام' }))}
+          onIgnore={(r) => void hideRec(r.id, today, 14).then(() => toast({ message: 'تمام، ما نعرضها 14 يوم' }))}
+        />
       )}
 
       {data.insight && !data.active && !doneToday && (

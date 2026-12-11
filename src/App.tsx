@@ -20,6 +20,7 @@ const Cardio = lazy(() => import('./screens/Cardio'));
 const Progress = lazy(() => import('./screens/Progress'));
 const ExerciseProgress = lazy(() => import('./screens/ExerciseProgress'));
 const Habits = lazy(() => import('./screens/Habits'));
+const SmartLab = lazy(() => import('./screens/SmartLab'));
 const More = lazy(() => import('./screens/More'));
 const InfoPage = lazy(() => import('./screens/InfoPage'));
 const SettingsScreen = lazy(() => import('./screens/SettingsScreen'));
@@ -137,6 +138,7 @@ export function App() {
           <Route path="/habits" element={<Habits />} />
           <Route path="/more" element={<More />} />
           <Route path="/more/info/:page" element={<InfoPage />} />
+          <Route path="/more/smart-lab" element={<SmartLab />} />
           <Route path="/more/settings" element={<SettingsScreen />} />
           <Route path="/more/exercises" element={<ExerciseLibrary />} />
           <Route path="/more/exercises/:id" element={<ExerciseDetail />} />

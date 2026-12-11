@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { NutritionCard } from '../components/Nutrition';
 import { CycleCard, EnergyCheckin, WaterCups } from '../components/health';
 import { ChallengeCard } from '../components/ChallengeCard';
 import { Icon } from '../components/Icon';
@@ -64,6 +65,7 @@ export default function Habits() {
       <Card className="mt-3">
         <WaterCups log={h} />
       </Card>
+      <NutritionCard settings={settings} today={today} log={h} week={prog.week} nextDayId={prog.next.dayId} />
       <Card className="mt-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-heading">
