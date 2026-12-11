@@ -5,6 +5,7 @@ import { isQuotaError } from './db/storageHealth';
 import { Tour } from './components/Tour';
 import { enableReminders } from './lib/push';
 import { updateSettings } from './db/repo';
+import { cloudDue, uploadCloud } from './lib/cloudBackup';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { navDirection } from './logic/motion';
 import { Ambient } from './components/Ambient';
@@ -64,6 +65,24 @@ export function App() {
       if (res === 'ok') void updateSettings({ reminder: { ...reminder, hour: 6, minute: 30 } });
     });
   }, [settings, reminder]);
+  // Opt-in encrypted cloud backup: once a day, quietly, when the app is open and online.
+  const cloudBackup = settings?.cloudBackup;
+  const cloudBusy = useRef(false);
+  useEffect(() => {
+    if (!cloudBackup) return;
+    const run = () => {
+      if (cloudBusy.current || document.visibilityState !== 'visible' || !navigator.onLine || !cloudDue(cloudBackup.lastAt)) return;
+      cloudBusy.current = true;
+      void uploadCloud(cloudBackup.code)
+        .then((r) => (r === 'ok' ? updateSettings({ cloudBackup: { ...cloudBackup, lastAt: new Date().toISOString() } }) : undefined))
+        .finally(() => {
+          cloudBusy.current = false;
+        });
+    };
+    run();
+    document.addEventListener('visibilitychange', run);
+    return () => document.removeEventListener('visibilitychange', run);
+  }, [cloudBackup]);
   const loc = useLocation();
   const navType = useNavigationType();
   const lastPath = useRef(loc.pathname);

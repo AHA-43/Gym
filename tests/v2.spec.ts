@@ -77,3 +77,31 @@ test('analytics shows the month card with the flexible consistency line', async 
   await page.goto('/more/analytics?date=2026-12-14');
   await expect(page.getByTestId('adherence-line')).toBeVisible();
 });
+
+test('cloud backup: opt-in shows consent + recovery code, uploads only ciphertext, can be stopped', async ({ page }) => {
+  await setup(page);
+  const bodies: string[] = [];
+  let removed = false;
+  await page.route('**/api/backup/put', async (route) => {
+    bodies.push(route.request().postData() ?? '');
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  await page.route('**/api/backup/remove', async (route) => {
+    removed = true;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  await page.goto('/more/settings');
+  await expect(page.getByTestId('delete-warning')).toBeVisible();
+  await page.getByRole('button', { name: /نسخة سحابية مشفّرة/ }).click();
+  const sheet = page.getByTestId('cloud-sheet');
+  await expect(sheet).toContainText('السيرفر يشوف ملف مشفّر بس');
+  await page.getByRole('button', { name: 'فعّلي النسخة السحابية' }).click();
+  await expect(page.getByTestId('recovery-code')).toHaveText(/^([A-Z2-9]{4}-){3}[A-Z2-9]{4}$/);
+  expect(bodies).toHaveLength(1);
+  const sent = JSON.parse(JSON.parse(bodies[0]!).payload) as { app: string };
+  expect(sent.app).toBe('khotati-encrypted');
+  expect(bodies[0]).not.toContain('sessions');
+  await page.getByRole('button', { name: /أوقفي واحذفي/ }).click();
+  await expect.poll(() => removed).toBe(true);
+  await expect(page.getByTestId('delete-warning')).toBeVisible();
+});

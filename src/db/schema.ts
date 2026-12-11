@@ -55,6 +55,8 @@ export interface Settings {
   /** Opt-in: send a meal text/photo or a weekly summary (numbers only) to the AI service. */
   aiEnabled?: boolean;
   lastBackupAt?: string;
+  /** Opt-in encrypted cloud backup (off unless she turns it on). `code` never leaves the phone. */
+  cloudBackup?: { code: string; lastAt?: string };
   /** Today's backup nudge is hidden until this date (YYYY-MM-DD). */
   backupNudgeUntil?: string;
   /** Gym Focus: hide explanations/hints during a session. */
