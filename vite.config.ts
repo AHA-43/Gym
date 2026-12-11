@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      injectRegister: null,
       includeAssets: ['icons/*.png', 'favicon.svg'],
       manifest: {
         name: 'خطتي — رفيقتك في النادي',
@@ -35,6 +35,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

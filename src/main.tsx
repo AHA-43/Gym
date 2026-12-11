@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { ToastProvider } from './components/Toast';
 import './styles/index.css';
+import { setupAutoUpdate } from './lib/autoUpdate';
+
+setupAutoUpdate();
 
 // QA: `?date=YYYY-MM-DD` previews another day (kept for this tab only).
 try {
