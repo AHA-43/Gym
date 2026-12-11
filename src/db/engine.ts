@@ -1,3 +1,4 @@
+import { coordinate } from '../logic/recommendationCoordinator';
 import { getExercise, alternativesOf } from '../data/exercises';
 import { EXERCISE_MUSCLES, LEG_EXERCISES, type MuscleId } from '../data/muscles';
 import type { RepRange } from '../data/types';
@@ -27,6 +28,7 @@ export interface EngineData {
   sets: SetLog[];
   habits: HabitLog[];
   painTimestamps: number[];
+  painEvents?: { exerciseId: string; timestamp: number }[];
   machineJumps: Record<string, number | undefined>;
 }
 
@@ -46,6 +48,7 @@ export async function loadEngineData(): Promise<EngineData | null> {
     sets: sets.filter((s) => s.kind === 'work'),
     habits,
     painTimestamps: pain.map((p) => p.timestamp),
+    painEvents: pain.map((p) => ({ exerciseId: p.exerciseId, timestamp: p.timestamp })),
     machineJumps: Object.fromEntries(machines.map((m) => [m.exerciseId, m.minJumpKg])),
   };
 }
@@ -175,7 +178,16 @@ export function computeRecs(data: EngineData, ctx: EngineContext, opts: { includ
   // 7–10: the predictive coach (SFR fingerprint, cross-domain patterns, early stall/fatigue forecast)
   recs.push(...predictiveAnalysis(data, { week: ctx.week, lastDeloadWeek: settings.lastDeloadWeek, activeDeloadWeek: settings.deloadWeek }).recs);
 
-  return opts.includeHidden ? recs.sort((a, b) => b.priority - a.priority) : visibleRecs(recs, settings.recState ?? {}, ctx.today);
+  const painByExercise: Record<string, number> = {};
+  let pain7 = 0;
+  for (const e of data.painEvents ?? []) {
+    const ageDays = (ctx.nowMs - e.timestamp) / 86_400_000;
+    if (ageDays < 0 || ageDays > 14) continue;
+    painByExercise[e.exerciseId] = (painByExercise[e.exerciseId] ?? 0) + 1;
+    if (ageDays <= 7) pain7++;
+  }
+  const coordinated = coordinate(recs, { painByExercise, pain7 });
+  return opts.includeHidden ? coordinated : visibleRecs(coordinated, settings.recState ?? {}, ctx.today);
 }
 
 /** The engine's decision for one exercise (shown on its card in workout mode). */
@@ -190,6 +202,17 @@ export async function recsNow(ctx: EngineContext): Promise<Rec[]> {
   return data ? computeRecs(data, ctx) : [];
 }
 
+/** Local decision log: shown / applied / hidden. Capped, stays on device. */
+export async function logDecision(rec: Rec, event: 'applied' | 'snoozed' | 'ignored', today: string): Promise<void> {
+  try {
+    const s = await db.settings.get('app');
+    const log = [...(s?.recLog ?? []), { id: rec.id, kind: rec.kind, event, date: today }].slice(-200);
+    await updateSettings({ recLog: log });
+  } catch {
+    /* logging must never break the app */
+  }
+}
+
 /** Hide a recommendation for `days` days (snooze 3, ignore 14). */
 export async function hideRec(id: string, today: string, days: number): Promise<void> {
   const s = await db.settings.get('app');
@@ -199,6 +222,15 @@ export async function hideRec(id: string, today: string, days: number): Promise<
 /** What «تطبيق» does. Returns a short confirmation for the toast, or a route to open. */
 export async function applyRec(rec: Rec, today: string): Promise<{ message: string; goto?: string }> {
   const s = (await db.settings.get('app'))!;
+  // Idempotent: applying the same rec twice (double tap, re-render) does nothing the second time.
+  const key = `applied:${rec.id}`;
+  if ((s.recState?.[key]?.until ?? '') >= today && s.recState?.[key] && rec.action.type !== 'goto') {
+    return { message: 'تم تطبيقها من قبل' };
+  }
+  if (rec.action.type !== 'goto') {
+    await updateSettings({ recState: { ...(s.recState ?? {}), [key]: { until: addDays(today, 1) } } });
+  }
+  void logDecision(rec, 'applied', today);
   const a = rec.action;
   switch (a.type) {
     case 'weight':

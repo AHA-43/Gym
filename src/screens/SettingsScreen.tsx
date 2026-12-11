@@ -11,7 +11,10 @@ import { useToast } from '../components/Toast';
 import { Button, Card, IconButton, Num, RowLink, SectionTitle, SegmentedControl, Skeleton, SwitchRow } from '../components/ui';
 import { DISCLAIMER } from '../data/guide';
 import { clearAll, downloadJson, exportAll, importAll, validateBackup, type BackupFile } from '../db/backup';
+import { decryptBackup, encryptBackup, isEncryptedBackup, type EncryptedBackup } from '../db/backupCrypto';
+import { backupAgeDays, formatBytes, getStorageHealth, type StorageHealth } from '../db/storageHealth';
 import { ensureSettings, updateSettings } from '../db/repo';
+import { useEffect } from 'react';
 import type { TableName } from '../db/schema';
 import { playDone, unlockAudio } from '../hooks/feedback';
 import { useSettings, useToday } from '../hooks/useApp';
@@ -35,13 +38,68 @@ export default function SettingsScreen() {
   const vac = useVacation(s ?? ({} as never), today);
   const [preview, setPreview] = useState<{ file: BackupFile; counts: Record<TableName, number> } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [encFile, setEncFile] = useState<EncryptedBackup | null>(null);
+  const [pw, setPw] = useState('');
+  const [pwErr, setPwErr] = useState<string | null>(null);
+  const [encOut, setEncOut] = useState(false);
+  const [health, setHealth] = useState<StorageHealth | null>(null);
+  useEffect(() => {
+    void getStorageHealth().then(setHealth);
+  }, [s?.lastBackupAt]);
   if (!s) return <Skeleton className="m-4 h-64" />;
+
+  const markBackup = () => updateSettings({ lastBackupAt: new Date().toISOString() });
+  const doPlainExport = async () => {
+    downloadJson(await exportAll());
+    await markBackup();
+    toast({ message: 'جهزنا الملف' });
+  };
+  const doEncExport = async () => {
+    try {
+      const f = await exportAll();
+      const enc = await encryptBackup(JSON.stringify(f), pw);
+      const blob = new Blob([JSON.stringify(enc)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `khotati-backup-${f.exportedAt.slice(0, 10)}.enc.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      await markBackup();
+      setEncOut(false);
+      setPw('');
+      toast({ message: 'جهزنا الملف المشفّر' });
+    } catch {
+      setPwErr('اكتبي كلمة سر من 6 أحرف أو أكثر.');
+    }
+  };
+  const doDecrypt = async () => {
+    if (!encFile) return;
+    const txt = await decryptBackup(encFile, pw);
+    if (!txt) {
+      setPwErr('كلمة السر غلط أو الملف تالف.');
+      return;
+    }
+    const v = validateBackup(JSON.parse(txt));
+    setEncFile(null);
+    setPw('');
+    setPwErr(null);
+    if (v.ok) setPreview({ file: v.file, counts: v.counts });
+    else setImportError(v.errorAr);
+  };
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
     setImportError(null);
     try {
-      const v = validateBackup(JSON.parse(await f.text()));
+      const raw: unknown = JSON.parse(await f.text());
+      if (isEncryptedBackup(raw)) {
+        setEncFile(raw);
+        setPw('');
+        setPwErr(null);
+        if (fileRef.current) fileRef.current.value = '';
+        return;
+      }
+      const v = validateBackup(raw);
       if (v.ok) setPreview({ file: v.file, counts: v.counts });
       else setImportError(v.errorAr);
     } catch {
@@ -214,12 +272,21 @@ export default function SettingsScreen() {
         <RowLink
           icon="download"
           title="نسخة احتياطية"
-          subtitle="نزّلي ملف فيه كل بياناتك"
-          onClick={() => void exportAll().then((f) => {
-            downloadJson(f);
-            toast({ message: 'جهزنا الملف' });
-          })}
+          subtitle={
+            s.lastBackupAt
+              ? `آخر نسخة: ${s.lastBackupAt.slice(0, 10)}${(backupAgeDays(s.lastBackupAt) ?? 0) >= 14 ? ' — يستاهل تاخذين نسخة جديدة' : ''}`
+              : 'ما أخذتي نسخة للحين — نزّلي ملف فيه كل بياناتك'
+          }
+          onClick={() => void doPlainExport()}
         />
+        <RowLink icon="lock" title="نسخة مشفّرة بكلمة سر" subtitle="لو نسيتي الكلمة ما نقدر نرجّعها" onClick={() => { setPw(''); setPwErr(null); setEncOut(true); }} />
+        {health && (
+          <p className="m-2 rounded-lg bg-bg p-3 text-caption text-muted" data-testid="storage-health">
+            {health.persisted === true ? 'التخزين محمي من المسح التلقائي.' : health.persisted === false ? 'المتصفح ممكن يمسح البيانات لو ضاق المكان — خذي نسخة بين فترة وفترة.' : 'حالة حماية التخزين غير معروفة في هذا المتصفح.'}
+            {health.usageBytes != null && health.quotaBytes != null && ` المستخدم ${formatBytes(health.usageBytes)} من ${formatBytes(health.quotaBytes)}.`}
+            {' النسخة تنحفظ في ملفات جوالك ولا ترتفع لأي مكان تلقائيًا.'}
+          </p>
+        )}
         <RowLink icon="upload" title="استرجاع من نسخة" subtitle="نشوف الملف قبل ما نبدّل شي" onClick={() => fileRef.current?.click()} />
         <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e.target.files?.[0])} />
         {importError && <p role="alert" className="m-2 rounded-lg bg-danger-bg p-3 text-danger">{importError}</p>}
@@ -235,6 +302,31 @@ export default function SettingsScreen() {
           دليل التصميم
         </button>
       </p>
+
+      <BottomSheet
+        open={encOut || !!encFile}
+        onClose={() => { setEncOut(false); setEncFile(null); setPw(''); }}
+        title={encOut ? 'نسخة مشفّرة' : 'الملف مشفّر'}
+        footer={
+          <Button size="lg" className="w-full" onClick={() => void (encOut ? doEncExport() : doDecrypt())}>
+            {encOut ? 'نزّلي الملف المشفّر' : 'فكّي التشفير'}
+          </Button>
+        }
+      >
+        <p className="mb-2 text-caption text-muted">
+          {encOut ? 'اختاري كلمة سر. ما نحفظها في أي مكان — لو ضاعت ما يمدينا نرجّع النسخة.' : 'اكتبي كلمة السر اللي حطيتيها وقت النسخ.'}
+        </p>
+        <input
+          type="password"
+          dir="ltr"
+          autoComplete="off"
+          aria-label="كلمة السر"
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+          className="min-h-tap w-full rounded-lg border border-border bg-card px-3"
+        />
+        {pwErr && <p role="alert" className="mt-2 text-danger">{pwErr}</p>}
+      </BottomSheet>
 
       <BottomSheet
         open={!!preview}

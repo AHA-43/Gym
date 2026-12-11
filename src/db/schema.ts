@@ -54,6 +54,9 @@ export interface Settings {
   trimSets?: string[];
   /** Opt-in: send a meal text/photo or a weekly summary (numbers only) to the AI service. */
   aiEnabled?: boolean;
+  lastBackupAt?: string;
+  /** Local decision log (capped to 200). */
+  recLog?: { id: string; kind: string; event: 'applied' | 'snoozed' | 'ignored'; date: string }[];
   /** Last weekly brief (cached per calendar week so it is written once). */
   brief?: { key: string; brief: Brief; source: 'ai' | 'local' };
   /** Smart engine: today's cardio is kept easy (Zone 2). */

@@ -27,12 +27,28 @@ const KIND_AR: Record<Rec['kind'], string> = {
   sfr: 'كفاءة التمرين',
 };
 
+const CONF_AR = { low: 'ثقة منخفضة — بيانات قليلة أو ارتباط فقط', medium: 'ثقة متوسطة', high: 'ثقة عالية — من أمانك مباشرة' } as const;
+
 function RecCard({ r, onApply, onSnooze, onIgnore }: { r: Rec } & Pick<SmartRecsProps, 'onApply' | 'onSnooze' | 'onIgnore'>) {
+  const [why, setWhy] = useState(false);
   return (
     <div className="rounded-xl bg-bg p-3" data-rec={r.id} data-kind={r.kind}>
       <p className="text-caption font-semibold text-blue-ink">{KIND_AR[r.kind]}</p>
       <p className="font-bold">{r.title}</p>
       <p className="mt-0.5 text-muted">{r.body}</p>
+      {r.why && (
+        <>
+          <button type="button" className="min-h-tap text-caption font-semibold text-blue-ink underline" aria-expanded={why} onClick={() => setWhy((v) => !v)}>
+            ليش اقترحتي لي كذا؟
+          </button>
+          {why && (
+            <p className="rounded-lg bg-card p-2 text-caption text-muted" data-why>
+              {r.why}
+              {r.confidence && ` (${CONF_AR[r.confidence]})`} هذا تقدير من بياناتك مو نصيحة طبية، وأنتِ اللي تقررين.
+            </p>
+          )}
+        </>
+      )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Button icon="check" onClick={() => onApply(r)}>
           {r.actionLabel}

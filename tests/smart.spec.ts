@@ -19,7 +19,7 @@ test('smart lab: shows at most 2 recs, rest expandable; apply is a demo only', a
   await page.locator('[data-scenario="progress-ready"]').click();
   await expect(page.getByText('توصيات خطتي الذكية')).toBeVisible();
   expect(await page.locator('[data-rec]').count()).toBeLessThanOrEqual(2);
-  await page.locator('[data-rec]').first().getByRole('button').first().click();
+  await page.locator('[data-rec]').first().locator('button:not([aria-expanded])').first().click();
   await expect(page.getByRole('status').filter({ hasText: 'تجربة' })).toBeVisible();
 });
 

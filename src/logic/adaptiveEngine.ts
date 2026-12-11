@@ -32,6 +32,11 @@ export interface Rec {
   actionLabel: string;
   action: RecAction;
   exerciseId?: string;
+  /** Explainability (filled by the coordinator): what it is based on, in plain Arabic. */
+  why?: string;
+  /** Descriptive only — never a probability. */
+  confidence?: 'low' | 'medium' | 'high';
+  domain?: 'safety' | 'recovery' | 'finish' | 'progression' | 'nutrition' | 'motivation';
 }
 
 const isEasy = (s: SessionPerf) => s.sets.length > 0 && s.sets.some((x) => x.effort) && s.sets.filter((x) => x.effort).every((x) => x.effort === '3+');
