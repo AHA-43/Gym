@@ -11,5 +11,5 @@ describe('launch', () => {
     expect(staggerDelay(20)).toBe(560);
     expect(staggerDelay(-1)).toBe(0);
   });
-  it('fits 1.7s', () => expect(T.total).toBeLessThanOrEqual(1700));
+  it('fits 0.9s', () => expect(T.total).toBeLessThanOrEqual(900));
 });

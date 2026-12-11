@@ -1,5 +1,5 @@
-/** Launch timeline (ms). Full intro ≤ 1700 ms; see SplashIntro. */
-export const T = { tile: 400, beats: 900, star: 1200, word: 1500, total: 1700 } as const;
+/** Launch timeline (ms). Full intro ≤ 850 ms; see SplashIntro. */
+export const T = { tile: 200, beats: 450, star: 600, word: 750, total: 850 } as const;
 export const STAGGER_MS = 70;
 export const LAUNCH_KEY = 'khotati-boot';
 
