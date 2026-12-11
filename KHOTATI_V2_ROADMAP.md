@@ -1,30 +1,62 @@
 # خارطة طريق خطتي 2.0
 
-> الحالة بصدق: هذي الدفعة الأولى (P0). اللي ما اتنفذ مسجّل كـ «Deferred» ومو مُدّعى.
+> الحالات: Implemented / Verified / Partially Implemented / Requires Real Device Testing / Requires User Approval / Deferred.
 
-## الوضع الحالي (baseline قبل 2.0)
-- eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، البناء ناجح (JS ≈ 740 KB غير مضغوط، precache 1.43 MB).
-- ما تحقّقنا منه على جهاز حقيقي: Web Push، سلوك iPhone، مزوّد AI حقيقي (اختبار بمحاكاة فقط).
+## الوضع قبل 2.0 (baseline)
+eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، Playwright 134 (قبل التعديلات الأخيرة)، JS ≈ 731.6 KB.
 
 ## الحالات
+
+### P0 — الموثوقية والأمان
 | البند | الحالة |
 |---|---|
-| نسخة احتياطية: استرجاع بمعاينة + معاملة واحدة + تراجع | Implemented (موجود قبل 2.0) + Verified (اختبارات e2e قديمة) |
-| مركز النسخ: تاريخ آخر نسخة، تنبيه بعد 14 يوم، حالة حماية التخزين والمساحة | Implemented (Requires Real Device Testing لحماية التخزين على iOS) |
-| تصدير مشفّر بكلمة سر (PBKDF2 + AES-GCM) + فك التشفير عند الاسترجاع | Implemented + Verified (اختبارات وحدة) |
-| معالجة امتلاء المساحة (`isQuotaError`) | Partially Implemented (الدالة جاهزة، ما رُبطت بكل الكتابات) |
-| منسّق التوصيات (أولوية: أمان > تعافي > إكمال > تقدم > تغذية > تحفيز) + حل التعارض | Implemented + Verified |
-| حواجز الأمان: ألم متكرر يوقف رفع الحمل | Implemented + Verified (اختبارات وحدة) |
-| شرح التوصية «ليش اقترحتي لي كذا؟» + مستوى ثقة وصفي | Implemented |
-| تطبيق التوصية idempotent | Implemented (حارس مفتاح applied يوم واحد) |
-| سجل القرارات المحلي (applied) | Partially Implemented (يسجّل التطبيق فقط؛ التأجيل/التجاهل Deferred) |
-| Wake Lock + مؤقت راحة بالـ timestamp + استئناف الحصة | موجود مسبقًا؛ Requires Real Device Testing |
-| تقسيم Workout.tsx | Deferred |
-| P1: إعادة تنظيم Today / وضع Gym Focus / خيارات 15-30 دقيقة | Deferred |
-| P2: Readiness، اختبارات التبديل (permutation)، تقارير | Deferred |
-| P3: Nutrition 2.0، باركود، مدرّب محادثة، نهاية البرنامج | Deferred |
-| P4: Apple Health/Watch، مزامنة سحابية، متعدد المستخدمين | Requires User Approval (دراسة فقط) |
+| استرجاع بمعاينة + معاملة واحدة + تراجع | Verified (قبل 2.0) |
+| مركز النسخ: آخر نسخة، تذكير بعد 14 يوم، حالة حماية التخزين والمساحة | Implemented + Verified (e2e)؛ حماية التخزين على iOS: Requires Real Device Testing |
+| تصدير مشفّر (PBKDF2 + AES-GCM) وفك التشفير عند الاسترجاع | Implemented + Verified (وحدة + e2e للتصدير) |
+| امتلاء المساحة: شريط تنبيه عند QuotaExceededError | Implemented (لم يُختبر بملء حقيقي للمساحة) |
+| منسّق التوصيات وحل التعارض | Implemented + Verified |
+| حواجز الألم | Implemented + Verified |
+| شرح التوصية + ثقة وصفية | Implemented + Verified |
+| تطبيق idempotent | Implemented |
+| سجل القرارات (تطبيق/تأجيل/تجاهل) | Implemented |
+| Wake Lock، مؤقت بالـtimestamp، استئناف الحصة | موجودة قبل 2.0؛ Requires Real Device Testing |
+| مراجعة Web Push | Requires Real Device Testing |
 
-## معايير القبول المتبقية
-- كل بند Deferred يحتاج مرحلة مستقلة: تصميم → تنفيذ → اختبار → توثيق.
-- قياس LCP/INP/CLS يحتاج جهاز حقيقي أو Lighthouse؛ لم يُقَس بعد.
+### P1 — تجربة الاستخدام
+| البند | الحالة |
+|---|---|
+| ملاحظة الجاهزية على اليوم + اقتراح حصة أخف | Implemented |
+| تقسيم Workout.tsx | Partially Implemented (استخرجنا المكوّنات الصغيرة إلى `components/workout/Parts.tsx`؛ `LiftView` ≈ 800 سطر باقٍ) |
+| إعادة تنظيم Today (إفصاح تدريجي)، وضع Gym Focus، تسريع تسجيل الجولات، نظام تصميم موسّع | Deferred |
+| خيارات 15/30 دقيقة، تمرين البيت، ظرف طارئ | موجودة (EmergencySheet + HomeWorkout) |
+
+### P2 — الذكاء
+| البند | الحالة |
+|---|---|
+| Smart Readiness (مستوى + أسباب، بدون رقم) | Implemented + Verified (وحدة) |
+| اختبار التبديل (permutation) + تصحيح Benjamini–Hochberg للأنماط | Implemented + Verified |
+| RIR كمدى، المفقود محايد | Implemented سابقًا (معادلة التعيين) + موثّق |
+| تقارير/مرونة الالتزام/الدورة | موجودة جزئيًا (ملخص أسبوعي، تتبع الدورة)؛ تحسينات: Deferred |
+
+### P3 — التغذية والمدى البعيد
+| البند | الحالة |
+|---|---|
+| بحث وفلاتر مكتبة التمارين | Implemented + Verified (e2e) |
+| وجبات متكررة (مفضلة تلقائية) | Implemented + Verified (وحدة) |
+| بطاقة نهاية البرنامج | Partially Implemented (خيارات: رحلتك/نسخة؛ بدء دورة جديدة Requires User Approval لأنه يغيّر ترتيب البرنامج) |
+| تثبيت ومحاكاة 1 أسبوع…سنة | Implemented + Verified (وحدة، 52 أسبوعًا أقل من ثانية) — بدون واجهة في المختبر |
+| Nutrition 2.0 الكامل، باركود، مدرّب محادثة | Deferred |
+| E2E على WebKit | Deferred (متصفح WebKit غير مثبّت في البيئة) |
+| LCP/INP/CLS | Partially Implemented (LCP/CLS مقاسة مخبريًا؛ INP لم تُسجَّل تفاعلات كافية؛ جهاز حقيقي: Requires Real Device Testing) |
+
+### P4
+دراسة فقط: `docs/P4_DESIGN_STUDY.md`. كلها Requires User Approval.
+
+## الأداء (headless Chromium، محاكاة جوال، CPU ÷4، وسيط 3 تشغيلات)
+| | قبل (8c8e48e) | بعد |
+|---|---|---|
+| LCP | 432 ms | 420 ms |
+| CLS | 0 | 0 |
+| INP | غير مقاس | غير مقاس |
+| JS (غير مضغوط) | 731.6 KB | 740.4 KB |
+السكربت: `scripts/measure-perf.mjs`. هذه أرقام مخبرية وليست iPhone حقيقي.

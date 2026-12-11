@@ -5,3 +5,8 @@
 - `recommendationCoordinator`: ترتيب بالأولوية، حل التعارض، توصية واحدة لكل تمرين.
 - حواجز أمان الألم، شرح التوصية، مستوى ثقة وصفي.
 - تطبيق التوصية idempotent وسجل قرارات محلي (آخر 200).
+- Smart Readiness (heuristic، بدون رقم) وملاحظته في اليوم.
+- اختبار التبديل وتصحيح Benjamini–Hochberg لاكتشافات الأنماط (`stats.ts`).
+- بحث/فلتر مكتبة التمارين، وجبات متكررة، بطاقة نهاية البرنامج، شريط امتلاء التخزين.
+- مكوّنات Workout الصغيرة في `components/workout/Parts.tsx`.
+- `seedLongRun` واختبارات 1–52 أسبوعًا، `scripts/measure-perf.mjs`.
