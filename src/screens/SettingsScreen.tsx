@@ -256,6 +256,13 @@ export default function SettingsScreen() {
           onChange={(v) => void updateSettings({ aiEnabled: v })}
         />
         <SwitchRow
+          duo="target"
+          label="وضع التركيز في النادي"
+          description="يخفي الشروحات والتلميحات أثناء التمرين ويبقي الأرقام وزر التسجيل والألم فقط."
+          checked={!!s.gymFocus}
+          onChange={(v) => void updateSettings({ gymFocus: v })}
+        />
+        <SwitchRow
           duo="book"
           label="أسماء الأجهزة بالإنجليزي"
           description="تحت الاسم العربي، تساعدك تعرفين الجهاز"

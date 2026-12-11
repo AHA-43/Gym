@@ -26,6 +26,7 @@ test('today detects day, week and phase; starting the workout takes 1 tap', asyn
   await seedDone(page, 8); // two full weeks done → the first session of week 3, on whatever day she is here
   await expect(page.getByText('الأسبوع 3 من 12 — التأسيس')).toBeVisible();
   await expect(page.getByText('يوم التمرين الأول').first()).toBeVisible();
+  await page.getByRole('button', { name: 'أهدافك وإنجازاتك والمزيد' }).click(); // progressive disclosure
   await expect(page.getByText('رحلتك')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'يوم الأرداف والظهر' })).toBeVisible();
   await page.getByRole('button', { name: 'ابدئي التمرين' }).click(); // tap 1

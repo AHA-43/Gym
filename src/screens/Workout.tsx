@@ -647,7 +647,7 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
           </div>
         ) : (
           <>
-            {!firstTime && (
+            {!firstTime && !settings.gymFocus && (
               <Hint id="workout-gestures" icon="target" title="طرق أسرع للتسجيل" className="mt-3">
                 اسحبي الأرقام لليسار لتسجيل الجولة (أو اضغطي «تم»). واضغطي مطوّلًا على الرقم لقيم سريعة.
               </Hint>
@@ -726,31 +726,31 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             <SetupGuideView ex={ex} />
           </Disclosure>
         </div>
-        <div className="mt-3">
+        {!settings.gymFocus && <div className="mt-3">
           <Disclosure key={`${ex.id}-${pastSessions < 2}`} title="طريقة الأداء" icon="list" defaultOpen={pastSessions < 2}>
             <HowTo ex={ex} />
           </Disclosure>
-        </div>
-        {pastSessions >= 2 && (
+        </div>}
+        {pastSessions >= 2 && !settings.gymFocus && (
           <div className="mt-3">
             <Caution ex={ex} />
           </div>
         )}
-        <p className="mt-4 text-center text-caption text-muted">اسحبي الصفحة يمين أو يسار للتمرين الثاني <span className="nudge-x" aria-hidden="true">↔</span></p>
+        {!settings.gymFocus && <p className="mt-4 text-center text-caption text-muted">اسحبي الصفحة يمين أو يسار للتمرين الثاني <span className="nudge-x" aria-hidden="true">↔</span></p>}
       </main>
 
       {/* Thumb zone: secondary row + one primary action */}
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto max-w-xl px-3 pt-2">
-          <div className="mb-2 grid grid-cols-4 gap-1">
-            {youtubeId(data?.ms?.videoUrl) ? (
+          <div className={cx('mb-2 grid gap-1', settings.gymFocus ? 'grid-cols-1' : 'grid-cols-4')}>
+            {settings.gymFocus ? null : youtubeId(data?.ms?.videoUrl) ? (
               <Secondary icon="play" label="فيديوي" onClick={() => setSheet('video')} />
             ) : (
               <SecondaryLink href={videoUrl(ex)} icon="play" label="فيديو" />
             )}
-            <Secondary icon="swap" label="بدّلي" onClick={() => setSheet('busy')} />
+            {!settings.gymFocus && <Secondary icon="swap" label="بدّلي" onClick={() => setSheet('busy')} />}
             <Secondary icon="heart" label="أحس بألم" onClick={() => setSheet('pain')} tone="pink" />
-            <Secondary icon="more" label="المزيد" onClick={() => setSheet('more')} />
+            {!settings.gymFocus && <Secondary icon="more" label="المزيد" onClick={() => setSheet('more')} />}
           </div>
           {firstTime ? (
             <Button

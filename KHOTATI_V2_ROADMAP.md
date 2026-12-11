@@ -27,7 +27,9 @@ eslint نظيف، `tsc -p tsconfig.app.json` نظيف، Vitest 254/254، Playwri
 |---|---|
 | ملاحظة الجاهزية على اليوم + اقتراح حصة أخف | Implemented |
 | تقسيم Workout.tsx | Partially Implemented (استخرجنا المكوّنات الصغيرة إلى `components/workout/Parts.tsx`؛ `LiftView` ≈ 800 سطر باقٍ) |
-| إعادة تنظيم Today (إفصاح تدريجي)، وضع Gym Focus، تسريع تسجيل الجولات، نظام تصميم موسّع | Deferred |
+| إفصاح تدريجي في Today (قسم «أهدافك وإنجازاتك والمزيد» مطوي بعد أول حصة) | Implemented + Verified (e2e) |
+| وضع Gym Focus (مفتاح في الإعدادات: يخفي الشروحات والتلميحات والتبديل ويبقي الألم والتسجيل) | Implemented + Verified (e2e)؛ الإحساس الفعلي Requires Real Device Testing |
+| تسريع تسجيل الجولات، نظام تصميم موسّع | Deferred |
 | خيارات 15/30 دقيقة، تمرين البيت، ظرف طارئ | موجودة (EmergencySheet + HomeWorkout) |
 
 ### P2 — الذكاء

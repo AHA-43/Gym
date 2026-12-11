@@ -55,6 +55,8 @@ export interface Settings {
   /** Opt-in: send a meal text/photo or a weekly summary (numbers only) to the AI service. */
   aiEnabled?: boolean;
   lastBackupAt?: string;
+  /** Gym Focus: hide explanations/hints during a session. */
+  gymFocus?: boolean;
   /** Local decision log (capped to 200). */
   recLog?: { id: string; kind: string; event: 'applied' | 'snoozed' | 'ignored'; date: string }[];
   /** Last weekly brief (cached per calendar week so it is written once). */

@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 import { DuoIcon, DuoTile } from '../components/DuoIcon';
 import { AchievementTile, Journey, SessionStrip } from '../components/motivation';
 import { Screen } from '../components/TabBar';
-import { Badge, Button, Card, Num, Skeleton, T } from '../components/ui';
+import { Badge, Button, Card, Disclosure, Num, Skeleton, T } from '../components/ui';
 import { DAYS, SATURDAY_ARMS_FROM_WEEK, WEEKDAYS_AR } from '../data/days';
 import { INBODY_WEEKS } from '../data/inbody';
 import { CARDIO_DAY } from '../data/program';
@@ -351,6 +351,8 @@ function TodayView({
         <MarkDaySheet open={markOpen} nextDay={prog.next.dayId} onClose={() => setMarkOpen(false)} onMark={(w) => void markDay(w)} />
       </Card>
 
+      <div className="mt-3">
+        <Disclosure title="أهدافك وإنجازاتك والمزيد" icon="trophy" defaultOpen={prog.done === 0}>
       {ach && <GoalGradient list={ach.list} onOpen={() => onNav('/progress?tab=badges')} />}
       {<PlanCard settings={settings} />}
 
@@ -411,6 +413,8 @@ function TodayView({
           </p>
           {wd === 0 && <p className="mt-1 text-caption font-semibold text-pink-ink">اليوم الأحد: قيسي الخصر</p>}
         </button>
+      </div>
+        </Disclosure>
       </div>
     </Screen>
   );
