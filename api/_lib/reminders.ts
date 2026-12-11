@@ -3,6 +3,9 @@
  * Pure: no I/O. Fun, warm, a little cheeky — never shaming.
  */
 
+/** The one and only daily nudge time (local): 6:30 in the morning. Server ignores any older stored time. */
+export const REMINDER_AT = { hour: 6, minute: 30 } as const;
+
 /** Training has no fixed weekdays any more, so every reminder is a generic «time to train» nudge. */
 export type DayKind = 'train';
 export type ReminderDays = 'training' | 'all';

@@ -58,7 +58,7 @@ export function App() {
   const reminder = settings?.reminder;
   const movedReminder = useRef(false);
   useEffect(() => {
-    if (!settings || !reminder?.enabled || reminder.minute !== undefined || movedReminder.current || settings.pause) return;
+    if (!settings || !reminder?.enabled || (reminder.hour === 6 && reminder.minute === 30) || movedReminder.current || settings.pause) return;
     movedReminder.current = true;
     void enableReminders({ hour: 6, minute: 30, days: reminder.days, name: settings.name?.trim() || 'اسما' }).then((res) => {
       if (res === 'ok') void updateSettings({ reminder: { ...reminder, hour: 6, minute: 30 } });

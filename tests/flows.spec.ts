@@ -285,7 +285,7 @@ test('daily reminder card: preview with her name, hour picker, dismissable invit
   await page.getByRole('button', { name: 'لا شكرًا' }).click();
   await expect(page.getByText('تذكير يومي بالنادي')).toHaveCount(0);
   await page.goto('/more/settings');
-  await expect(page.getByRole('combobox', { name: 'الساعة' })).toHaveValue('390') // 6:30 in the morning;
+  await expect(page.getByTestId('reminder-time')).toContainText('6 الصبح ونص');
   await expect(page.getByRole('button', { name: /فعّلي التذكير اليومي/ })).toBeVisible();
 });
 

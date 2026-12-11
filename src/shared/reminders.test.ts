@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKind, daySeed, isDue, localNow, reminderMessage, validRecordInput, type ReminderRecord } from './reminders';
+import { REMINDER_AT, dayKind, daySeed, isDue, localNow, reminderMessage, validRecordInput, type ReminderRecord } from './reminders';
 
 const rec = (o: Partial<ReminderRecord> = {}): ReminderRecord => ({
   id: 'x',
@@ -60,5 +60,15 @@ describe('reminders', () => {
     expect(validRecordInput({ ...ok, subscription: { endpoint: 'http://x', keys: { p256dh: 'p', auth: 'a' } } })).toBe(false);
     expect(validRecordInput({ ...ok, days: 'sometimes' })).toBe(false);
     expect(validRecordInput(null)).toBe(false);
+  });
+});
+
+describe('fixed 6:30 slot', () => {
+  it('an old 5:30 record is treated as 6:30 by the server', () => {
+    const old = { ...rec({ hour: 5, minute: 30 }), ...REMINDER_AT };
+    const at = (hour: number, minute: number) => ({ date: '2026-12-13', hour, minute, weekday: 0 });
+    expect(isDue(old, at(5, 38))).toBe(false);
+    expect(isDue(old, at(6, 29))).toBe(false);
+    expect(isDue(old, at(6, 30))).toBe(true);
   });
 });

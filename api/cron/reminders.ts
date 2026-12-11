@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { dayKind, daySeed, isDue, localNow, reminderMessage } from '../_lib/reminders.js';
+import { REMINDER_AT, dayKind, daySeed, isDue, localNow, reminderMessage } from '../_lib/reminders.js';
 import { allRecords, configurePush, deleteRecord, saveRecord, sendPush } from '../_lib/store.js';
 
 /** Runs every hour (Vercel Cron). Sends each due daily reminder once. */
@@ -11,7 +11,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let removed = 0;
   for (const r of await allRecords()) {
     const local = localNow(now, r.tz);
-    if (!isDue(r, local)) continue;
+    // Always 6:30 local, whatever time an older version of the app stored.
+    if (!isDue({ ...r, ...REMINDER_AT }, local)) continue;
     const msg = reminderMessage(r.name, dayKind(local.weekday), daySeed(local.date) + r.hour);
     try {
       if (await sendPush(r, msg)) {

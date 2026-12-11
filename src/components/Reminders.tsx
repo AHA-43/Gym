@@ -8,9 +8,6 @@ import { Icon } from './Icon';
 import { useToast } from './Toast';
 import { Button, Card, cx } from './ui';
 
-/** Half-hour slots as minutes since midnight. */
-const SLOTS = Array.from({ length: 48 }, (_, i) => i * 30);
-
 /** iOS-style preview of what the daily nudge looks like. */
 function Preview({ name, at }: { name: string; at: number }) {
   const msg = useMemo(() => reminderMessage(name, dayKind(new Date().getDay()), Math.floor(Date.now() / 60000)), [name]);
@@ -31,8 +28,8 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
   const toast = useToast();
   const r = settings.reminder;
   // Default: early morning, 6:30.
-  const [at, setAt] = useState(r ? r.hour * 60 + (r.minute ?? 0) : 6 * 60 + 30);
-  const [days, setDays] = useState<ReminderDays>(r?.days ?? 'all');
+  const at = 6 * 60 + 30; // fixed: one nudge a day, 6:30 in the morning
+  const days: ReminderDays = r?.days ?? 'all';
   const [busy, setBusy] = useState(false);
   const support = pushSupport();
   const name = settings.name?.trim() || 'اسما';
@@ -51,12 +48,6 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
     } else {
       toast({ message: 'ما ضبط الحين، جربي بعد شوي والنت شغال', icon: 'info' });
     }
-  };
-
-  const change = async (a: number, d: ReminderDays) => {
-    setAt(a);
-    setDays(d);
-    if (r?.enabled) await enable(a, d);
   };
 
   if (support === 'needs-install') {
@@ -113,20 +104,9 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
         <Preview name={name} at={at} />
       </div>
 
-      <label className="mt-3 block font-semibold">
-        الساعة
-        <select
-          value={at}
-          onChange={(e) => void change(Number(e.target.value), days)}
-          className="mt-1 block min-h-tap w-full rounded-lg border-2 border-line bg-surface px-3"
-        >
-          {SLOTS.map((a) => (
-            <option key={a} value={a}>
-              {timeLabel(Math.floor(a / 60), a % 60)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <p className="mt-3 font-semibold" data-testid="reminder-time">
+        الوقت: {timeLabel(6, 30)} كل يوم
+      </p>
       <div className="mt-3">
         <p className="text-caption text-muted">لو خلصتي تمرينك قبل الوقت، ما نزعجك ذاك اليوم 😉</p>
       </div>
