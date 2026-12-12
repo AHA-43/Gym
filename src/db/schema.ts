@@ -260,6 +260,20 @@ export interface HomeSession {
   sets: HomeSetLog[];
 }
 
+/** A pilates class (reformer or mat) she did at the gym. An extra activity: it never changes the A→B→C→D order. */
+export interface PilatesClass {
+  id: string;
+  date: string;
+  kind: 'reformer' | 'mat';
+  /** Optional class length in minutes. */
+  minutes?: number;
+  /** Optional: how the class felt. */
+  feel?: 'easy' | 'medium' | 'hard';
+  /** Optional: any muscle soreness afterwards. */
+  sore?: boolean;
+  loggedAt: number;
+}
+
 export interface PainEvent {
   id: string;
   sessionId?: string;
@@ -280,6 +294,7 @@ export class KhotatiDB extends Dexie {
   periods!: Table<Period, string>;
   photos!: Table<ProgressPhoto, string>;
   homeSessions!: Table<HomeSession, string>;
+  classes!: Table<PilatesClass, string>;
 
   constructor(name = 'khotati') {
     super(name);
@@ -310,6 +325,8 @@ export class KhotatiDB extends Dexie {
     this.version(3).stores({ photos: '&id, date' });
     // v4: bodyweight «تمرين البيت» sessions.
     this.version(4).stores({ homeSessions: '&id, date' });
+    // v5: pilates classes (reformer / mat) logged by hand.
+    this.version(5).stores({ classes: '&id, date' });
   }
 }
 
@@ -327,6 +344,7 @@ export const TABLES = [
   'periods',
   'photos',
   'homeSessions',
+  'classes',
 ] as const;
 export type TableName = (typeof TABLES)[number];
 

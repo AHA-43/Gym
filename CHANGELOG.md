@@ -51,3 +51,9 @@
 - `src/data/photoCredits.json`: author, license, source URL, model gender and AI flag for every new image; non-public-domain ones are listed on the Credits screen.
 - `scripts/import-photo.mjs` adds one licensed photo and its credit.
 - knee-plank stays on its drawing: no safe, licensed knees-down photo found.
+
+## Pilates classes
+
+- «سوّيتي كلاس بيلاتيس؟» on Today: type (فورمر / مات), optional minutes, how it felt, soreness. Saved locally in the new `classes` table (included in backups and account sync).
+- An extra activity: it ticks the day's «تمرين» habit but never changes the A→B→C→D gym order. No weights or progression.
+- A gentle tip after a hard or sore class (suggests lighter weights or a longer warm-up; never blocks anything).

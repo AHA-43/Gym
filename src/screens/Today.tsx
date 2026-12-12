@@ -11,10 +11,12 @@ import { DAYS, SATURDAY_ARMS_FROM_WEEK, WEEKDAYS_AR } from '../data/days';
 import { INBODY_WEEKS } from '../data/inbody';
 import { CARDIO_DAY } from '../data/program';
 import type { DayId } from '../data/types';
-import { deleteSession, getActiveSession, markDayDone, updateSettings } from '../db/repo';
+import { deleteSession, getActiveSession, markDayDone, savePilatesClass, updateSettings } from '../db/repo';
+import { PilatesSheet, type PilatesInput } from '../components/PilatesSheet';
+import { KIND_AR, classesThisWeek, pilatesTip } from '../logic/pilates';
 import { exportAll, shareOrDownload } from '../db/backup';
 import { backupAgeDays } from '../db/storageHealth';
-import { db, type HabitLog, type Session } from '../db/schema';
+import { db, type HabitLog, type PilatesClass, type Session } from '../db/schema';
 import { EnergyCheckin } from '../components/health';
 import { RemindersCard } from '../components/Reminders';
 import { WeeklyRecap } from '../components/WeeklyRecap';
@@ -55,6 +57,7 @@ interface TodayData {
   recs: Rec[];
   engine: EngineData | null;
   ready: Readiness | null;
+  classes: PilatesClass[];
 }
 
 export function Today() {
@@ -71,6 +74,7 @@ export function Today() {
     const habit = await db.habits.get(today);
     const periods = await db.periods.toArray();
     const homeToday = (await db.homeSessions.where('date').equals(today).count()) > 0;
+    const classes = await db.classes.where('date').between(addDays(today, -7), today, true, true).toArray();
     const done = await db.sessions.where('status').equals('done').toArray();
     const energies = (await db.habits.orderBy('date').reverse().limit(5).toArray()).flatMap((h) => (h.energy ? [h.energy] : []));
     const insight = pickInsight({
@@ -90,7 +94,7 @@ export function Today() {
           pain7: (engine.painEvents ?? []).filter((e) => Date.now() - e.timestamp <= 7 * 86_400_000).length,
         })
       : null;
-    return { active, recent, habit, yesterday, periods, homeToday, insight, recs, engine, ready };
+    return { active, recent, habit, yesterday, periods, homeToday, insight, recs, engine, ready, classes };
   }, [settings, today, prog?.week, prog?.next.dayId, prog?.done]);
 
   if (!settings || !prog || !data) {
@@ -120,6 +124,7 @@ function TodayView({
   const start = useStartWorkout(settings, today, prog.week);
   const toast = useToast();
   const [markOpen, setMarkOpen] = useState(false);
+  const [pilatesOpen, setPilatesOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const { status, week } = prog;
   const dayId = prog.next.dayId;
@@ -135,6 +140,14 @@ function TodayView({
   const latest = ach?.list.filter((x) => x.unlocked).at(-1);
   const nextGoal = ach?.list.filter((x) => !x.unlocked).sort((a, b) => b.current / b.target - a.current / a.target)[0];
   // «رحتي النادي وما سجلتي؟»: counts as her next session in order, on the day she picks.
+  const logPilates = async (i: PilatesInput) => {
+    setPilatesOpen(false);
+    const date = addDays(today, i.when === 'today' ? 0 : i.when === 'yesterday' ? -1 : -2);
+    await savePilatesClass({ date, kind: i.kind, minutes: i.minutes, feel: i.feel, sore: i.sore });
+    toast({ message: `سجلنا كلاس ${KIND_AR[i.kind]} ✓`, icon: 'check' });
+  };
+  const pilatesNote = pilatesTip(data.classes, today);
+  const weekClasses = classesThisWeek(data.classes, today);
   const markDay = async (when: MarkWhen, count = 1) => {
     setMarkOpen(false);
     const last = addDays(today, when === 'today' ? 0 : when === 'yesterday' ? -1 : -2);
@@ -386,6 +399,25 @@ function TodayView({
             رحتي النادي وما سجلتي؟
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => setPilatesOpen(true)}
+          className="pressable mt-2 min-h-tap w-full rounded-lg bg-bg px-3 text-caption font-semibold text-pink-ink"
+          data-testid="log-pilates"
+        >
+          سوّيتي كلاس بيلاتيس؟
+        </button>
+        {weekClasses.length > 0 && (
+          <p className="mt-2 text-center text-caption text-muted" data-testid="pilates-week">
+            بيلاتيس هالأسبوع: <Num>{weekClasses.length}</Num> {weekClasses.length === 1 ? 'كلاس' : 'كلاسات'}
+          </p>
+        )}
+        {pilatesNote && (
+          <p className="mt-2 rounded-lg bg-blue-100 p-3 text-caption font-semibold text-blue-ink" data-testid="pilates-tip">
+            {pilatesNote}
+          </p>
+        )}
+        <PilatesSheet open={pilatesOpen} onClose={() => setPilatesOpen(false)} onSave={(c) => void logPilates(c)} />
         <MarkDaySheet open={markOpen} nextDay={prog.next.dayId} onClose={() => setMarkOpen(false)} onMark={(w, c) => void markDay(w, c)} />
       </Card>
 

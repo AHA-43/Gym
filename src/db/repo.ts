@@ -18,6 +18,7 @@ import {
   uid,
   type HabitLog,
   type HomeSession,
+  type PilatesClass,
   type InBodyScan,
   type MachineSetting,
   type Measurement,
@@ -415,6 +416,21 @@ export async function saveHomeSession(s: HomeSession): Promise<void> {
     const h = (await db.habits.get(s.date)) ?? { date: s.date };
     await db.habits.put({ ...h, training: true });
   });
+}
+
+/** Logs a pilates class and ticks that day's «تمرين» habit. It is an extra: the gym sequence is untouched. */
+export async function savePilatesClass(c: Omit<PilatesClass, 'id' | 'loggedAt'>): Promise<PilatesClass> {
+  const row: PilatesClass = { ...c, id: uid(), loggedAt: Date.now() };
+  await db.transaction('rw', db.classes, db.habits, async () => {
+    await db.classes.put(row);
+    const h = (await db.habits.get(c.date)) ?? { date: c.date };
+    await db.habits.put({ ...h, training: true });
+  });
+  return row;
+}
+
+export async function deletePilatesClass(id: string): Promise<void> {
+  await db.classes.delete(id);
 }
 
 export async function deleteHomeSession(id: string): Promise<void> {

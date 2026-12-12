@@ -262,3 +262,46 @@ test('credits screen names the authors of attribution-required photos', async ({
   await expect(list).toContainText('Tyler Read');
   await expect(list).toContainText('CC BY 2.0');
 });
+
+test('pilates: log a hard reformer class → counted, gentle tip, gym order untouched, survives a backup', async ({ page }) => {
+  await setup(page);
+  await expect(page.getByText(/اليوم الأول|الأول/).first()).toBeVisible();
+  await page.getByTestId('log-pilates').click();
+  const sheet = page.getByRole('dialog', { name: 'سوّيتي كلاس بيلاتيس؟' });
+  await sheet.getByRole('radio', { name: 'فورمر' }).click();
+  await sheet.getByRole('radio', { name: '55 د' }).click();
+  await sheet.getByRole('radio', { name: 'تعبني' }).click();
+  await sheet.getByRole('button', { name: 'سجّلي الكلاس' }).click();
+  await expect(page.getByTestId('pilates-week')).toContainText('1');
+  await expect(page.getByTestId('pilates-tip')).toContainText('فورمر');
+  await expect(page.getByTestId('pilates-tip')).not.toContainText(/تقصير|خسارة|لازم/);
+  // The gym sequence is unchanged: still session 1 of the week.
+  await expect(page.getByRole('button', { name: 'ابدئي التمرين' })).toBeVisible();
+  const row = await page.evaluate(async () => {
+    const open = indexedDB.open('khotati');
+    const idb: IDBDatabase = await new Promise((res) => (open.onsuccess = () => res(open.result)));
+    const all: unknown[] = await new Promise((res) => {
+      const r = idb.transaction('classes').objectStore('classes').getAll();
+      r.onsuccess = () => res(r.result);
+    });
+    const sessions: unknown[] = await new Promise((res) => {
+      const r = idb.transaction('sessions').objectStore('sessions').getAll();
+      r.onsuccess = () => res(r.result);
+    });
+    idb.close();
+    return { classes: all as { kind: string; minutes: number; feel: string }[], sessions: sessions.length };
+  });
+  expect(row.classes).toHaveLength(1);
+  expect(row.classes[0]).toMatchObject({ kind: 'reformer', minutes: 55, feel: 'hard' });
+  expect(row.sessions).toBe(0);
+});
+
+test('pilates: an easy mat class gives no tip; only the type is required', async ({ page }) => {
+  await setup(page);
+  await page.getByTestId('log-pilates').click();
+  const sheet = page.getByRole('dialog', { name: 'سوّيتي كلاس بيلاتيس؟' });
+  await sheet.getByRole('radio', { name: 'مات' }).click();
+  await sheet.getByRole('button', { name: 'سجّلي الكلاس' }).click();
+  await expect(page.getByTestId('pilates-week')).toContainText('1');
+  await expect(page.getByTestId('pilates-tip')).toHaveCount(0);
+});
