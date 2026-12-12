@@ -58,25 +58,84 @@ export function LineChart({
           </linearGradient>
         </defs>
         {[0, 0.5, 1].map((f) => (
-          <line key={f} x1={pad.x / 2} x2={W - pad.x / 2} y1={pad.t + f * (H - pad.t - pad.b)} y2={pad.t + f * (H - pad.t - pad.b)} style={{ stroke: 'rgb(var(--c-line))' }} />
+          <line
+            key={f}
+            x1={pad.x / 2}
+            x2={W - pad.x / 2}
+            y1={pad.t + f * (H - pad.t - pad.b)}
+            y2={pad.t + f * (H - pad.t - pad.b)}
+            style={{ stroke: 'rgb(var(--c-line))' }}
+          />
         ))}
         <path className="chart-area" d={area} fill="url(#chart-fill)" />
-        <path className="chart-line" pathLength={1} d={d} fill="none" style={{ stroke: 'rgb(var(--c-pink-ink))' }} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <path
+          className="chart-line"
+          pathLength={1}
+          d={d}
+          fill="none"
+          style={{ stroke: 'rgb(var(--c-pink-ink))' }}
+          strokeWidth="3"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
         {points.map((p, i) => (
-          <circle key={i} className="chart-dot" style={{ ['--i' as string]: i, fill: i === n - 1 ? 'rgb(var(--c-pink-ink))' : 'rgb(var(--c-surface))', stroke: 'rgb(var(--c-pink-ink))' }} cx={x(i)} cy={y(p.value)} r={i === n - 1 ? 5.5 : 3.5} strokeWidth="2" />
+          <circle
+            key={i}
+            className="chart-dot"
+            style={{
+              ['--i' as string]: i,
+              fill: i === n - 1 ? 'rgb(var(--c-pink-ink))' : 'rgb(var(--c-surface))',
+              stroke: 'rgb(var(--c-pink-ink))',
+            }}
+            cx={x(i)}
+            cy={y(p.value)}
+            r={i === n - 1 ? 5.5 : 3.5}
+            strokeWidth="2"
+          />
         ))}
         {points.map((_, i) => (
-          <circle key={`hit-${i}`} cx={x(i)} cy={y(points[i]!.value)} r="16" fill="transparent" style={{ cursor: 'pointer' }} onPointerDown={() => setSel((c) => (c === i ? null : i))} />
+          <circle
+            key={`hit-${i}`}
+            cx={x(i)}
+            cy={y(points[i]!.value)}
+            r="16"
+            fill="transparent"
+            style={{ cursor: 'pointer' }}
+            onPointerDown={() => setSel((c) => (c === i ? null : i))}
+          />
         ))}
         {sel !== null && (
           <g data-testid="chart-tip" pointerEvents="none">
-            <rect x={Math.min(Math.max(x(sel) - 38, 2), W - 78)} y={Math.max(y(points[sel]!.value) - 40, 2)} width="76" height="26" rx="8" style={{ fill: 'rgb(var(--c-navy))' }} />
-            <text x={Math.min(Math.max(x(sel), 40), W - 40)} y={Math.max(y(points[sel]!.value) - 22, 20)} textAnchor="middle" fontSize="12" fontWeight="700" style={{ fill: 'rgb(var(--c-surface))' }} direction="ltr">
+            <rect
+              x={Math.min(Math.max(x(sel) - 38, 2), W - 78)}
+              y={Math.max(y(points[sel]!.value) - 40, 2)}
+              width="76"
+              height="26"
+              rx="8"
+              style={{ fill: 'rgb(var(--c-navy))' }}
+            />
+            <text
+              x={Math.min(Math.max(x(sel), 40), W - 40)}
+              y={Math.max(y(points[sel]!.value) - 22, 20)}
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="700"
+              style={{ fill: 'rgb(var(--c-surface))' }}
+              direction="ltr"
+            >
               {fmt(points[sel]!.value)} {unit}
             </text>
           </g>
         )}
-        <text x={x(n - 1)} y={y(last.value) - 10} textAnchor="middle" fontSize="13" fontWeight="700" style={{ fill: 'rgb(var(--c-navy))' }} direction="ltr">
+        <text
+          x={x(n - 1)}
+          y={y(last.value) - 10}
+          textAnchor="middle"
+          fontSize="13"
+          fontWeight="700"
+          style={{ fill: 'rgb(var(--c-navy))' }}
+          direction="ltr"
+        >
           {fmt(last.value)}
         </text>
         {showIdx.map((i) => (
@@ -116,7 +175,16 @@ export function Sparkline({ values, label }: { values: readonly number[]; label:
   const d = values.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ');
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      <path className="chart-line" pathLength={1} d={d} fill="none" stroke={colors.pink.ink} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        className="chart-line"
+        pathLength={1}
+        d={d}
+        fill="none"
+        stroke={colors.pink.ink}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <circle className="chart-dot" cx={x(n - 1)} cy={y(values[n - 1]!)} r="3" fill={colors.pink.ink} />
     </svg>
   );

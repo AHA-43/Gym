@@ -65,7 +65,10 @@ export function MarkDaySheet({
             role="radio"
             aria-checked={count === n}
             onClick={() => setCount(n)}
-            className={cx('pressable flex min-h-tap items-center justify-center rounded-xl border-2 p-2 font-semibold', count === n ? 'border-pink-ink bg-pink-100' : 'border-line bg-surface')}
+            className={cx(
+              'pressable flex min-h-tap items-center justify-center rounded-xl border-2 p-2 font-semibold',
+              count === n ? 'border-pink-ink bg-pink-100' : 'border-line bg-surface',
+            )}
           >
             {n}
           </button>

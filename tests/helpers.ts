@@ -61,8 +61,19 @@ export async function seedDone(page: Page, n: number) {
     const ids = ['A', 'B', 'C', 'D'];
     for (let i = 0; i < count; i++) {
       tx.objectStore('sessions').put({
-        id: `seed-${i}`, date: '2026-11-01', dayId: ids[i % 4], week: Math.floor(i / 4) + 1, startedAt: 1000 + i, finishedAt: 2000 + i,
-        status: 'done', light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true, manual: true,
+        id: `seed-${i}`,
+        date: '2026-11-01',
+        dayId: ids[i % 4],
+        week: Math.floor(i / 4) + 1,
+        startedAt: 1000 + i,
+        finishedAt: 2000 + i,
+        status: 'done',
+        light: false,
+        blocks: [],
+        blockIndex: 0,
+        cursor: 0,
+        warmupDone: true,
+        manual: true,
       });
     }
     await new Promise((res) => (tx.oncomplete = res));

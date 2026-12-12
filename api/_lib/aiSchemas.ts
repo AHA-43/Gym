@@ -34,8 +34,10 @@ export interface MealEstimate {
 }
 
 const str = (x: unknown, max: number): string | null => (typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : null);
-const num = (x: unknown, lo: number, hi: number): number | null => (typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi ? Math.round(x * 10) / 10 : null);
-const obj = (x: unknown): Record<string, unknown> | null => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : null);
+const num = (x: unknown, lo: number, hi: number): number | null =>
+  typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi ? Math.round(x * 10) / 10 : null;
+const obj = (x: unknown): Record<string, unknown> | null =>
+  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : null;
 
 export function validBrief(x: unknown): Brief | null {
   const o = obj(x);
@@ -105,6 +107,5 @@ export const SYSTEM_PROMPTS: Record<AiTask, string> = {
     'أنتِ مدرّبة لياقة داعمة تكتب لسيدة سعودية مبتدئة بلهجة سعودية بسيطة. ستصلك أرقام أسبوعها بصيغة JSON. اكتبي بريفًا قصيرًا من 3 نقاط فقط: wins (أبرز إنجازات الأسبوع)، fixes (نقاط تحتاج تعديل)، decision (قرار عملي واحد للأسبوع القادم). استخدمي الأرقام المعطاة فقط ولا تخترعي أرقامًا، بدون لوم أو عقاب، وبدون نصائح طبية. أعيدي JSON فقط بالشكل {"wins":"","fixes":"","decision":""}.',
   emergency:
     'أنتِ مدرّبة لياقة. ستصلك جملة تصف ظرفًا طارئًا (سفر، وقت ضيق، غياب أجهزة) وسياق اليوم. اقترحي حصة بديلة مؤقتة آمنة للمبتدئات (2–8 تمارين) تناسب الوقت والمعدات المذكورة، ولا تقترحي أوزانًا محددة. أعيدي JSON فقط: {"titleAr":"","minutes":0,"items":[{"nameAr":"","sets":0,"repsAr":"","noteAr":""}],"tipAr":""}.',
-  meal:
-    'أنتِ خبيرة تغذية. ستصلك وصف وجبة بالعربية أو صورة صحن. قدّري كل عنصر على حدة بالسعرات والبروتين والكارب والدهون (بالغرام) لحصة واقعية، وإذا الصورة أو الوصف غير واضح فقدّري بحذر وضعي ملاحظة قصيرة في note. أعيدي JSON فقط: {"items":[{"nameAr":"","qtyAr":"","kcal":0,"proteinG":0,"carbsG":0,"fatG":0}],"note":""}.',
+  meal: 'أنتِ خبيرة تغذية. ستصلك وصف وجبة بالعربية أو صورة صحن. قدّري كل عنصر على حدة بالسعرات والبروتين والكارب والدهون (بالغرام) لحصة واقعية، وإذا الصورة أو الوصف غير واضح فقدّري بحذر وضعي ملاحظة قصيرة في note. أعيدي JSON فقط: {"items":[{"nameAr":"","qtyAr":"","kcal":0,"proteinG":0,"carbsG":0,"fatG":0}],"note":""}.',
 };

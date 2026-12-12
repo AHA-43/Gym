@@ -39,7 +39,8 @@ export interface Rec {
   domain?: 'safety' | 'recovery' | 'finish' | 'progression' | 'nutrition' | 'motivation';
 }
 
-const isEasy = (s: SessionPerf) => s.sets.length > 0 && s.sets.some((x) => x.effort) && s.sets.filter((x) => x.effort).every((x) => x.effort === '3+');
+const isEasy = (s: SessionPerf) =>
+  s.sets.length > 0 && s.sets.some((x) => x.effort) && s.sets.filter((x) => x.effort).every((x) => x.effort === '3+');
 const isHard = (s: SessionPerf) => {
   const e = s.sets.filter((x) => x.effort);
   return e.length > 0 && (e.some((x) => x.effort === '0') || e.filter((x) => x.effort === '1-2').length * 2 >= e.length);
@@ -112,13 +113,40 @@ export function plateau(i: ExerciseInput): Rec | null {
   if (isHard(last)) {
     const why = `${i.nameAr}: ${n === 3 ? '3 حصص' : 'حصتين'} على ${fmtKg(w)} كجم بأقصى جهد، وهذا ثبات حقيقي.`;
     if (i.muscleWeeklySets !== undefined && i.muscleWeeklySets < MAV_LOW) {
-      return { id, kind: 'plateau', priority: 62, exerciseId: i.exerciseId, title: 'ثبات عند أقصى جهد', body: `${why} حجم هالعضلة (${i.muscleWeeklySets} جولات بالأسبوع) أقل من المثالي، فنضيف جولة عمل وحدة.`, actionLabel: 'أضيفي جولة للتمرين الجاي', action: { type: 'extra-set', exerciseId: i.exerciseId } };
+      return {
+        id,
+        kind: 'plateau',
+        priority: 62,
+        exerciseId: i.exerciseId,
+        title: 'ثبات عند أقصى جهد',
+        body: `${why} حجم هالعضلة (${i.muscleWeeklySets} جولات بالأسبوع) أقل من المثالي، فنضيف جولة عمل وحدة.`,
+        actionLabel: 'أضيفي جولة للتمرين الجاي',
+        action: { type: 'extra-set', exerciseId: i.exerciseId },
+      };
     }
     if (i.hasAlternative) {
-      return { id, kind: 'plateau', priority: 62, exerciseId: i.exerciseId, title: 'ثبات عند أقصى جهد', body: `${why} غيّري الجهاز لبديل مكافئ يعطي العضلة محفز جديد.`, actionLabel: 'بدّليه بالتمرين الجاي', action: { type: 'swap', exerciseId: i.exerciseId } };
+      return {
+        id,
+        kind: 'plateau',
+        priority: 62,
+        exerciseId: i.exerciseId,
+        title: 'ثبات عند أقصى جهد',
+        body: `${why} غيّري الجهاز لبديل مكافئ يعطي العضلة محفز جديد.`,
+        actionLabel: 'بدّليه بالتمرين الجاي',
+        action: { type: 'swap', exerciseId: i.exerciseId },
+      };
     }
     const relief = Math.max(2.5, roundDown(w * 0.9, 0.5));
-    return { id, kind: 'plateau', priority: 62, exerciseId: i.exerciseId, title: 'ثبات عند أقصى جهد', body: `${why} خففي الحمل مؤقتًا (${fmtKg(relief)} كجم) وابني من جديد.`, actionLabel: `خففي إلى ${fmtKg(relief)} كجم`, action: { type: 'weight', exerciseId: i.exerciseId, weight: relief, reps: i.nextRange[1] } };
+    return {
+      id,
+      kind: 'plateau',
+      priority: 62,
+      exerciseId: i.exerciseId,
+      title: 'ثبات عند أقصى جهد',
+      body: `${why} خففي الحمل مؤقتًا (${fmtKg(relief)} كجم) وابني من جديد.`,
+      actionLabel: `خففي إلى ${fmtKg(relief)} كجم`,
+      action: { type: 'weight', exerciseId: i.exerciseId, weight: relief, reps: i.nextRange[1] },
+    };
   }
   return null; // effort not recorded: nothing honest to decide
 }
@@ -178,16 +206,50 @@ export function calorieAdvice(i: CalorieInput): Rec | null {
     action: delta === null ? { type: 'goto', to: '/habits' } : { type: 'kcal', delta },
   });
   if (i.goal === 'bulk') {
-    if (pct < 0.15) return mk('bulk-up', 'الوزن ثابت وهدفك تضخيم', `متوسط وزنك تغيّر ${p} بالأسبوع (أقل من +0.15%). ارفعي 150–200 سعرة، من الكربوهيدرات.`, 175, 'اعتماد الهدف الجديد (+175)');
-    if (pct > 0.5) return mk('bulk-down', 'الوزن يزيد أسرع من اللازم', `متوسط وزنك تغيّر ${p} بالأسبوع (أكثر من +0.5%). خففي الفائض 150 سعرة عشان تزيدين عضل أكثر من دهون.`, -150, 'اعتماد الهدف الجديد (−150)');
+    if (pct < 0.15)
+      return mk(
+        'bulk-up',
+        'الوزن ثابت وهدفك تضخيم',
+        `متوسط وزنك تغيّر ${p} بالأسبوع (أقل من +0.15%). ارفعي 150–200 سعرة، من الكربوهيدرات.`,
+        175,
+        'اعتماد الهدف الجديد (+175)',
+      );
+    if (pct > 0.5)
+      return mk(
+        'bulk-down',
+        'الوزن يزيد أسرع من اللازم',
+        `متوسط وزنك تغيّر ${p} بالأسبوع (أكثر من +0.5%). خففي الفائض 150 سعرة عشان تزيدين عضل أكثر من دهون.`,
+        -150,
+        'اعتماد الهدف الجديد (−150)',
+      );
   }
   if (i.goal === 'cut') {
-    if (pct > -0.2) return mk('cut-stall', 'الوزن ثابت وهدفك تنشيف', `متوسط وزنك تغيّر ${p} بالأسبوع (النزول أقل من 0.2%). اخفضي 150 سعرة، أو زيدي خطواتك اليومية.`, -150, 'اعتماد الهدف الجديد (−150)');
-    if (pct < -1) return mk('cut-fast', 'النزول سريع، احمي عضلك', `متوسط وزنك تغيّر ${p} بالأسبوع (أسرع من −1%). النزول السريع يأكل العضل، فارفعي 150 سعرة.`, 150, 'اعتماد الهدف الجديد (+150)');
+    if (pct > -0.2)
+      return mk(
+        'cut-stall',
+        'الوزن ثابت وهدفك تنشيف',
+        `متوسط وزنك تغيّر ${p} بالأسبوع (النزول أقل من 0.2%). اخفضي 150 سعرة، أو زيدي خطواتك اليومية.`,
+        -150,
+        'اعتماد الهدف الجديد (−150)',
+      );
+    if (pct < -1)
+      return mk(
+        'cut-fast',
+        'النزول سريع، احمي عضلك',
+        `متوسط وزنك تغيّر ${p} بالأسبوع (أسرع من −1%). النزول السريع يأكل العضل، فارفعي 150 سعرة.`,
+        150,
+        'اعتماد الهدف الجديد (+150)',
+      );
   }
   if (i.goal === 'maintain' && Math.abs(pct) > 0.5) {
     const up = pct > 0;
-    return mk('maintain-drift', 'وزنك طلع عن الثبات', `متوسط وزنك تغيّر ${p} بالأسبوع (أكثر من ±0.5%). ${up ? 'خففي' : 'زيدي'} 150 سعرة ترجعك للثبات.`, up ? -150 : 150, `اعتماد الهدف الجديد (${up ? '−' : '+'}150)`);
+    return mk(
+      'maintain-drift',
+      'وزنك طلع عن الثبات',
+      `متوسط وزنك تغيّر ${p} بالأسبوع (أكثر من ±0.5%). ${up ? 'خففي' : 'زيدي'} 150 سعرة ترجعك للثبات.`,
+      up ? -150 : 150,
+      `اعتماد الهدف الجديد (${up ? '−' : '+'}150)`,
+    );
   }
   return null;
 }
@@ -250,7 +312,10 @@ export const HEAVY_LEG_SETS = 6;
 
 export function recoveryGuard(i: RecoveryInput): Rec | null {
   if (!i.cardioNext) return null;
-  const heavy24 = i.sessions.some((s) => s.legSets >= HEAVY_LEG_SETS && s.finishedAt !== undefined && i.nowMs - s.finishedAt >= 0 && i.nowMs - s.finishedAt <= 24 * 3_600_000);
+  const heavy24 = i.sessions.some(
+    (s) =>
+      s.legSets >= HEAVY_LEG_SETS && s.finishedAt !== undefined && i.nowMs - s.finishedAt >= 0 && i.nowMs - s.finishedAt <= 24 * 3_600_000,
+  );
   const piled = i.legSets7 >= 3 * HEAVY_LEG_SETS && i.hiitCardio7 >= 2;
   if (!heavy24 && !piled) return null;
   return {
@@ -258,7 +323,9 @@ export function recoveryGuard(i: RecoveryInput): Rec | null {
     kind: 'recovery',
     priority: 80,
     title: 'كارديو اليوم خليه خفيف',
-    body: heavy24 ? 'تمرنتي أرجل ثقيل قبل أقل من يوم. خلي كارديو اليوم مشي خفيف (Zone 2، تقدرين تتكلمين فيه) يحمي مفاصلك ويخلي عضلك يتعافى.' : 'حجم الأرجل مرتفع وعندك أكثر من كارديو متقطع هالأسبوع. خلي كارديو اليوم خفيف (Zone 2) عشان التعافي.',
+    body: heavy24
+      ? 'تمرنتي أرجل ثقيل قبل أقل من يوم. خلي كارديو اليوم مشي خفيف (Zone 2، تقدرين تتكلمين فيه) يحمي مفاصلك ويخلي عضلك يتعافى.'
+      : 'حجم الأرجل مرتفع وعندك أكثر من كارديو متقطع هالأسبوع. خلي كارديو اليوم خفيف (Zone 2) عشان التعافي.',
     actionLabel: 'خلّيه خفيف (Zone 2)',
     action: { type: 'zone2' },
   };
@@ -295,7 +362,10 @@ export function volumeRadar(i: RadarInput): Rec[] {
   if (i.weeks) {
     const low = (Object.keys(MEV) as MuscleId[]).filter((m) => (i.weeks![0][m] ?? 0) < MEV[m] && (i.weeks![1][m] ?? 0) < MEV[m]);
     if (low.length > 0) {
-      const names = low.slice(0, 2).map((m) => MUSCLE_AR[m]).join(' و');
+      const names = low
+        .slice(0, 2)
+        .map((m) => MUSCLE_AR[m])
+        .join(' و');
       out.push({
         id: `volume:${low.sort().join(',')}`,
         kind: 'volume',
@@ -308,7 +378,15 @@ export function volumeRadar(i: RadarInput): Rec[] {
     }
     const high = (Object.keys(MEV) as MuscleId[]).filter((m) => (i.weeks![1][m] ?? 0) > MAV_HIGH + 2);
     if (high.length > 0) {
-      out.push({ id: `volume-high:${high.sort().join(',')}`, kind: 'volume', priority: 50, title: `${MUSCLE_AR[high[0]!]} حجمها عالي`, body: 'فوق الحد الأقصى للتعافي هالأسبوع. لا تزيدين، وخلي الراحة تشتغل.', actionLabel: 'تمام', action: { type: 'goto', to: '/train' } });
+      out.push({
+        id: `volume-high:${high.sort().join(',')}`,
+        kind: 'volume',
+        priority: 50,
+        title: `${MUSCLE_AR[high[0]!]} حجمها عالي`,
+        body: 'فوق الحد الأقصى للتعافي هالأسبوع. لا تزيدين، وخلي الراحة تشتغل.',
+        actionLabel: 'تمام',
+        action: { type: 'goto', to: '/train' },
+      });
     }
   }
   if (i.hasSessions && (!i.lastStretchDate || daysBetween(i.lastStretchDate, i.today) >= MOBILITY_GAP_DAYS)) {

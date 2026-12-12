@@ -41,7 +41,20 @@ await p.keyboard.press('Escape');
 await p.getByRole('button', { name: 'ترتيب التمارين' }).click();
 await shot('order-sheet');
 await p.keyboard.press('Escape');
-for (const path of ['/progress', '/progress?tab=body', '/habits', '/more', '/more/info/inbody', '/more/info/goals', '/more/info/nutrition', '/more/info/cardio', '/more/settings', '/more/exercises/leg-press', '/train', '/styleguide']) {
+for (const path of [
+  '/progress',
+  '/progress?tab=body',
+  '/habits',
+  '/more',
+  '/more/info/inbody',
+  '/more/info/goals',
+  '/more/info/nutrition',
+  '/more/info/cardio',
+  '/more/settings',
+  '/more/exercises/leg-press',
+  '/train',
+  '/styleguide',
+]) {
   await p.goto(base + path);
   await shot(path.replace(/[/?=]/g, '_'), path === '/styleguide');
 }

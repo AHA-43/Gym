@@ -16,7 +16,6 @@ export function NavButton({ to, label }: { to: string; label: string }) {
   );
 }
 
-
 export function Secondary({ icon, label, onClick, tone }: { icon: IconName; label: string; onClick: () => void; tone?: 'pink' }) {
   return (
     <button
@@ -62,7 +61,12 @@ export function LearnCard({ onSettings, hasSettings }: { onSettings: () => void;
           <div className="flex-1">
             <p className="font-semibold">اضبطي المقعد والوسادة</p>
             <p className="text-caption text-muted">شوفي «ضبط الجهاز والجلسة» تحت — يقولك وين الكتف والركبة والمقعد.</p>
-            <Button variant={hasSettings ? 'ghost' : 'secondary'} className="mt-1" icon={hasSettings ? 'check' : 'settings'} onClick={onSettings}>
+            <Button
+              variant={hasSettings ? 'ghost' : 'secondary'}
+              className="mt-1"
+              icon={hasSettings ? 'check' : 'settings'}
+              onClick={onSettings}
+            >
               {hasSettings ? 'انحفظت الإعدادات' : 'احفظي إعدادات الجهاز'}
             </Button>
           </div>
@@ -70,12 +74,17 @@ export function LearnCard({ onSettings, hasSettings }: { onSettings: () => void;
         <li className="flex gap-3">
           <StepNum n={2} />
           <p className="flex-1">
-            <span className="font-semibold">جولة خفيفة جدًا × <Num>15</Num></span> عشان تتعلمين الحركة.
+            <span className="font-semibold">
+              جولة خفيفة جدًا × <Num>15</Num>
+            </span>{' '}
+            عشان تتعلمين الحركة.
           </p>
         </li>
         <li className="flex gap-3">
           <StepNum n={3} />
-          <p className="flex-1">بعدها اختاري وزن تسوين فيه <Num>12</Num> تكرار وتحسين إنك تقدرين <Num>3</Num> زيادة.</p>
+          <p className="flex-1">
+            بعدها اختاري وزن تسوين فيه <Num>12</Num> تكرار وتحسين إنك تقدرين <Num>3</Num> زيادة.
+          </p>
         </li>
       </ol>
     </section>
@@ -151,7 +160,17 @@ export function ThumbBar(p: {
 }
 
 /** Video / animated-zoom / how-to sheets for the current exercise. */
-export function InfoSheets({ sheet, onClose, ex, videoId }: { sheet: SheetName; onClose: () => void; ex: ExerciseDef; videoId: string | null | undefined }) {
+export function InfoSheets({
+  sheet,
+  onClose,
+  ex,
+  videoId,
+}: {
+  sheet: SheetName;
+  onClose: () => void;
+  ex: ExerciseDef;
+  videoId: string | null | undefined;
+}) {
   return (
     <>
       <BottomSheet open={sheet === 'video'} onClose={onClose} title={`فيديو: ${ex.nameAr}`}>
@@ -170,7 +189,14 @@ export function InfoSheets({ sheet, onClose, ex, videoId }: { sheet: SheetName; 
         <p className="mt-2 text-caption text-muted">تقدرين تغيّرين الفيديو من «إعدادات الجهاز».</p>
       </BottomSheet>
       <BottomSheet open={sheet === 'zoom'} onClose={onClose} title={ex.nameAr}>
-        <ExerciseMedia id={ex.id} name={ex.illustration} title={`رسمة متحركة: ${ex.nameAr}`} className="w-full rounded-xl" animate muscles />
+        <ExerciseMedia
+          id={ex.id}
+          name={ex.illustration}
+          title={`رسمة متحركة: ${ex.nameAr}`}
+          className="w-full rounded-xl"
+          animate
+          muscles
+        />
         <p className="mt-2 text-center text-caption text-muted">الحركة من البداية للنهاية — والسهم يوضح الاتجاه</p>
         <div className="my-3 flex justify-center">
           <VideoLink ex={ex} />

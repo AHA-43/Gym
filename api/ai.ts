@@ -33,7 +33,12 @@ async function askAnthropic(system: string, text: string, image?: { mime: string
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: 900, system, messages: [{ role: 'user', content }] }),
+    body: JSON.stringify({
+      model: process.env.AI_MODEL || 'claude-haiku-5-5',
+      max_tokens: 900,
+      system,
+      messages: [{ role: 'user', content }],
+    }),
     signal: AbortSignal.timeout(25_000),
   });
   if (!r.ok) throw new Error(`anthropic ${r.status}`);
@@ -65,7 +70,9 @@ async function askGemini(system: string, text: string, image?: { mime: string; d
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).end();
   if (!process.env.ANTHROPIC_API_KEY && !process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'not-configured' });
-  const ip = String(req.headers['x-forwarded-for'] ?? 'x').split(',')[0]!.trim();
+  const ip = String(req.headers['x-forwarded-for'] ?? 'x')
+    .split(',')[0]!
+    .trim();
   if (limited(ip)) return res.status(429).json({ error: 'rate-limited' });
 
   const body = readJson(req.body) as { task?: unknown; text?: unknown; image?: unknown } | null;

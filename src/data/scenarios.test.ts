@@ -17,6 +17,8 @@ describe('smart engine scenarios', () => {
   it('a calm scenario with nothing to say stays quiet', () => {
     const sc = SCENARIOS.find((s) => s.id === 'progress-ready')!;
     const { data, ctx } = sc.build();
-    expect(runScenario({ ...sc, build: () => ({ data: { ...data, sets: [] }, ctx }) }).filter((r) => r.kind !== 'mobility')).toHaveLength(0);
+    expect(runScenario({ ...sc, build: () => ({ data: { ...data, sets: [] }, ctx }) }).filter((r) => r.kind !== 'mobility')).toHaveLength(
+      0,
+    );
   });
 });

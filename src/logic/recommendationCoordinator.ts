@@ -2,7 +2,14 @@ import type { Rec, RecKind } from './adaptiveEngine';
 
 /** Priority: Safety > Recovery > Ability to finish > Progression > Nutrition > Motivation. */
 export type Domain = NonNullable<Rec['domain']>;
-export const DOMAIN_RANK: Record<Domain, number> = { safety: 600, recovery: 500, finish: 400, progression: 300, nutrition: 200, motivation: 100 };
+export const DOMAIN_RANK: Record<Domain, number> = {
+  safety: 600,
+  recovery: 500,
+  finish: 400,
+  progression: 300,
+  nutrition: 200,
+  motivation: 100,
+};
 
 const KIND_DOMAIN: Record<RecKind, Domain> = {
   recovery: 'recovery',
@@ -51,7 +58,9 @@ function confidenceOf(r: Rec): Rec['confidence'] {
 /** Resolve conflicts, add safety recs, order by domain, and make every rec explainable. Pure. */
 export function coordinate(recs: Rec[], input: CoordinatorInput = {}): Rec[] {
   const out: Rec[] = [];
-  const painEx = Object.entries(input.painByExercise ?? {}).filter(([, n]) => n >= PAIN_EXERCISE_LIMIT).map(([id]) => id);
+  const painEx = Object.entries(input.painByExercise ?? {})
+    .filter(([, n]) => n >= PAIN_EXERCISE_LIMIT)
+    .map(([id]) => id);
   const painOverall = (input.pain7 ?? 0) >= PAIN_WEEK_LIMIT;
   const hasRecovery = recs.some((r) => (r.kind === 'deload' || r.kind === 'recovery') && r.priority >= 0);
 

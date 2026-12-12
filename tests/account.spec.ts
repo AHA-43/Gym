@@ -12,15 +12,41 @@ function cloudFile(sessionDate: string) {
     exportedAt: '2026-12-01T00:00:00Z',
     data: {
       settings: [{ key: 'app', startDate: '2026-11-01', onboarded: true, name: 'اسما', theme: 'auto', showEnglish: true }],
-      sessions: [{ id: 's-cloud', date: sessionDate, dayId: 'A', week: 1, startedAt: 1, finishedAt: 2, status: 'done', light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true, manual: true }],
-      sets: [], machineSettings: [], measurements: [], inbody: [], habits: [], pain: [], periods: [], photos: [], homeSessions: [],
+      sessions: [
+        {
+          id: 's-cloud',
+          date: sessionDate,
+          dayId: 'A',
+          week: 1,
+          startedAt: 1,
+          finishedAt: 2,
+          status: 'done',
+          light: false,
+          blocks: [],
+          blockIndex: 0,
+          cursor: 0,
+          warmupDone: true,
+          manual: true,
+        },
+      ],
+      sets: [],
+      machineSettings: [],
+      measurements: [],
+      inbody: [],
+      habits: [],
+      pain: [],
+      periods: [],
+      photos: [],
+      homeSessions: [],
     },
   };
 }
 
 async function mockAuth(page: Page, opts: { snapshot: unknown | null }) {
   const pushed: string[] = [];
-  await page.route('**/auth/v1/signup', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: AUTH.user }) }));
+  await page.route('**/auth/v1/signup', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: AUTH.user }) }),
+  );
   await page.route('**/auth/v1/token**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(AUTH) }));
   await page.route('**/rest/v1/snapshots**', async (r) => {
     if (r.request().method() === 'GET') {
@@ -38,7 +64,10 @@ test('account: sign up needs consent, then data is pushed to the database withou
   await setup(page);
   // something worth saving
   await page.getByRole('button', { name: 'رحتي النادي وما سجلتي؟' }).click();
-  await page.getByRole('dialog', { name: /رحتي النادي/ }).getByRole('button', { name: 'إي، سجّليه' }).click();
+  await page
+    .getByRole('dialog', { name: /رحتي النادي/ })
+    .getByRole('button', { name: 'إي، سجّليه' })
+    .click();
   await expect(page.getByText(/حسبناه/)).toBeVisible(); // saved before we navigate away
   await page.goto('/more/settings');
   const card = page.getByTestId('account-card');
@@ -57,7 +86,9 @@ test('account: sign up needs consent, then data is pushed to the database withou
   expect(JSON.parse(body).payload.data.sessions).toHaveLength(1);
 });
 
-test('account: a reinstalled (empty) app signs in from onboarding and gets its data back, never overwriting the cloud', async ({ page }) => {
+test('account: a reinstalled (empty) app signs in from onboarding and gets its data back, never overwriting the cloud', async ({
+  page,
+}) => {
   const pushed = await mockAuth(page, { snapshot: cloudFile('2026-11-20') });
   await page.goto('/?date=2026-11-30&hints=0');
   await page.getByRole('button', { name: /عندي حساب/ }).click();
@@ -69,8 +100,14 @@ test('account: a reinstalled (empty) app signs in from onboarding and gets its d
   await expect(page.getByRole('navigation', { name: 'التنقل الرئيسي' })).toBeVisible();
   const n = await page.evaluate(async () => {
     const open = indexedDB.open('khotati');
-    const idb: IDBDatabase = await new Promise((res, rej) => { open.onsuccess = () => res(open.result); open.onerror = () => rej(open.error); });
-    return new Promise<number>((res) => { const c = idb.transaction('sessions').objectStore('sessions').count(); c.onsuccess = () => res(c.result); });
+    const idb: IDBDatabase = await new Promise((res, rej) => {
+      open.onsuccess = () => res(open.result);
+      open.onerror = () => rej(open.error);
+    });
+    return new Promise<number>((res) => {
+      const c = idb.transaction('sessions').objectStore('sessions').count();
+      c.onsuccess = () => res(c.result);
+    });
   });
   expect(n).toBe(1);
   expect(pushed).toHaveLength(0); // an empty phone never pushed over the cloud copy
@@ -80,7 +117,10 @@ test('account: local data and a different cloud copy → she chooses, nothing is
   const pushed = await mockAuth(page, { snapshot: cloudFile('2026-11-20') });
   await setup(page);
   await page.getByRole('button', { name: 'رحتي النادي وما سجلتي؟' }).click();
-  await page.getByRole('dialog', { name: /رحتي النادي/ }).getByRole('button', { name: 'إي، سجّليه' }).click();
+  await page
+    .getByRole('dialog', { name: /رحتي النادي/ })
+    .getByRole('button', { name: 'إي، سجّليه' })
+    .click();
   await expect(page.getByText(/حسبناه/)).toBeVisible(); // saved before we navigate away
   await page.goto('/more/settings');
   const card = page.getByTestId('account-card');

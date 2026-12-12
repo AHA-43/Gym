@@ -7,7 +7,9 @@ describe('weekly challenges', () => {
     const b = challengeFor('2026-12-06');
     expect(a.id).not.toBe(b.id);
     expect(challengeFor('2026-11-29').id).toBe(a.id);
-    const ids = new Set(Array.from({ length: CHALLENGES.length }, (_, k) => challengeFor(`2027-01-${String(3 + 7 * k).padStart(2, '0')}`).id));
+    const ids = new Set(
+      Array.from({ length: CHALLENGES.length }, (_, k) => challengeFor(`2027-01-${String(3 + 7 * k).padStart(2, '0')}`).id),
+    );
     expect(ids.size).toBeGreaterThan(1);
   });
   it('progress is capped and marks done', () => {

@@ -1,8 +1,16 @@
 import { parseMealLocal } from '../logic/mealParser';
 import { localEmergencyPlan, type EmergencyContext } from '../logic/emergencyPlan';
 import { localBrief, type WeeklySummary } from '../logic/weeklyBrief';
-import { parseJsonLoose, validBrief, validEmergency, validMeal, type AiTask, type Brief, type EmergencyPlan, type MealEstimate } from '../../api/_lib/aiSchemas';
-
+import {
+  parseJsonLoose,
+  validBrief,
+  validEmergency,
+  validMeal,
+  type AiTask,
+  type Brief,
+  type EmergencyPlan,
+  type MealEstimate,
+} from '../../api/_lib/aiSchemas';
 
 /**
  * Optional AI layer. Every call has a local twin that runs offline, so the app never depends on it:
@@ -17,7 +25,12 @@ export interface Answer<T> {
 
 const TIMEOUT_MS = 25_000;
 
-async function callAi<T>(enabled: boolean, task: AiTask, body: { text?: string; image?: string }, validate: (x: unknown) => T | null): Promise<T | null> {
+async function callAi<T>(
+  enabled: boolean,
+  task: AiTask,
+  body: { text?: string; image?: string },
+  validate: (x: unknown) => T | null,
+): Promise<T | null> {
   if (!enabled || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
   try {
     const r = await fetch('/api/ai', {
@@ -40,7 +53,12 @@ export async function weeklyBrief(summary: WeeklySummary, enabled: boolean): Pro
 }
 
 export async function emergencyPlan(text: string, ctx: EmergencyContext, enabled: boolean): Promise<Answer<EmergencyPlan>> {
-  const ai = await callAi(enabled, 'emergency', { text: `الظرف: ${text.slice(0, 600)}\nأسبوع البرنامج: ${ctx.week}\nحصة اليوم: ${ctx.nextDayId}` }, validEmergency);
+  const ai = await callAi(
+    enabled,
+    'emergency',
+    { text: `الظرف: ${text.slice(0, 600)}\nأسبوع البرنامج: ${ctx.week}\nحصة اليوم: ${ctx.nextDayId}` },
+    validEmergency,
+  );
   return ai ? { value: ai, source: 'ai' } : { value: localEmergencyPlan(text, ctx), source: 'local' };
 }
 

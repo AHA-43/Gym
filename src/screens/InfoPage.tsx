@@ -8,7 +8,18 @@ import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, SectionTitle, T, cx } from '../components/ui';
 import { DAYS, SESSION_SHAPE, SESSION_TOTAL_MINUTES } from '../data/days';
 import { alternativesOf, getExercise } from '../data/exercises';
-import { APP_GUIDE, DISCLAIMER, EIGHT_STEPS, GIRL_TIPS, GYM_BAG, OVERVIEW, STOP_SIGNS, TIPS, WEEKLY_SCHEDULE_INTRO, WHY_EXERCISES } from '../data/guide';
+import {
+  APP_GUIDE,
+  DISCLAIMER,
+  EIGHT_STEPS,
+  GIRL_TIPS,
+  GYM_BAG,
+  OVERVIEW,
+  STOP_SIGNS,
+  TIPS,
+  WEEKLY_SCHEDULE_INTRO,
+  WHY_EXERCISES,
+} from '../data/guide';
 import { useState } from 'react';
 import { CheckRow } from '../components/ui';
 import { GOALS, INBODY_CONDITIONS, INBODY_SCAN } from '../data/inbody';
@@ -80,10 +91,21 @@ function BagChecklist() {
       <p className="text-muted">علّمي اللي حطيتيه، وتقدرين تبدين من جديد كل مرة.</p>
       <Card className="mt-3 p-1">
         {GYM_BAG.map((i) => (
-          <CheckRow key={i.label} label={i.label} duo={i.icon} tone="blue" checked={done.includes(i.label)} onChange={() => toggle(i.label)} />
+          <CheckRow
+            key={i.label}
+            label={i.label}
+            duo={i.icon}
+            tone="blue"
+            checked={done.includes(i.label)}
+            onChange={() => toggle(i.label)}
+          />
         ))}
       </Card>
-      {all && <p className="anim-cheer mt-3 rounded-xl bg-success-bg p-3 text-center font-semibold text-success">شنطتك جاهزة! يلا على النادي 💪</p>}
+      {all && (
+        <p className="anim-cheer mt-3 rounded-xl bg-success-bg p-3 text-center font-semibold text-success">
+          شنطتك جاهزة! يلا على النادي 💪
+        </p>
+      )}
       {done.length > 0 && (
         <button
           type="button"
@@ -200,24 +222,45 @@ const PAGES: Record<string, () => ReactNode> = {
   goals: () => (
     <>
       <P className="text-muted">{GOALS.intro}</P>
-      <div className="snap-x-row mt-3 overflow-x-auto rounded-xl bg-surface p-2 shadow-soft" tabIndex={0} role="region" aria-label="جدول الأهداف">
+      <div
+        className="snap-x-row mt-3 overflow-x-auto rounded-xl bg-surface p-2 shadow-soft"
+        tabIndex={0}
+        role="region"
+        aria-label="جدول الأهداف"
+      >
         <table className="w-full text-start">
           <caption className="sr-only">الأهداف المتوقعة</caption>
           <thead>
             <tr className="text-caption text-muted">
-              <th scope="col" className="p-2 text-start">المقياس</th>
-              <th scope="col" className="p-2">الحين</th>
-              <th scope="col" className="p-2">أسبوع 6</th>
-              <th scope="col" className="p-2">أسبوع 12</th>
+              <th scope="col" className="p-2 text-start">
+                المقياس
+              </th>
+              <th scope="col" className="p-2">
+                الحين
+              </th>
+              <th scope="col" className="p-2">
+                أسبوع 6
+              </th>
+              <th scope="col" className="p-2">
+                أسبوع 12
+              </th>
             </tr>
           </thead>
           <tbody>
             {GOALS.rows.map((r) => (
               <tr key={r.labelAr} className="border-t border-line">
-                <th scope="row" className="p-2 text-start font-semibold">{r.labelAr}</th>
-                <td className="p-2 text-center"><T>{r.now}</T></td>
-                <td className="p-2 text-center"><T>{r.w6}</T></td>
-                <td className="p-2 text-center font-semibold text-pink-ink"><T>{r.w12}</T></td>
+                <th scope="row" className="p-2 text-start font-semibold">
+                  {r.labelAr}
+                </th>
+                <td className="p-2 text-center">
+                  <T>{r.now}</T>
+                </td>
+                <td className="p-2 text-center">
+                  <T>{r.w6}</T>
+                </td>
+                <td className="p-2 text-center font-semibold text-pink-ink">
+                  <T>{r.w12}</T>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -236,7 +279,9 @@ const PAGES: Record<string, () => ReactNode> = {
       {PHASES.map((ph) => (
         <Box key={ph.id}>
           <div className="flex items-center gap-3">
-            <span className="num inline-flex h-10 w-10 items-center justify-center rounded-full bg-pink-100 font-bold text-pink-ink">{ph.id}</span>
+            <span className="num inline-flex h-10 w-10 items-center justify-center rounded-full bg-pink-100 font-bold text-pink-ink">
+              {ph.id}
+            </span>
             <div>
               <h2 className="text-heading">{ph.nameAr}</h2>
               <p className="text-caption text-muted">
@@ -330,7 +375,9 @@ const PAGES: Record<string, () => ReactNode> = {
       <P className="text-muted">{WARMUP.intro}</P>
       {[WARMUP.warmup, WARMUP.stretch].map((x) => (
         <Box key={x.title} title={x.title}>
-          <p className="font-semibold"><T>{x.headline}</T></p>
+          <p className="font-semibold">
+            <T>{x.headline}</T>
+          </p>
           <P>{x.body}</P>
         </Box>
       ))}
@@ -354,7 +401,9 @@ const PAGES: Record<string, () => ReactNode> = {
             <li key={p.nameAr} className="flex items-center gap-3">
               <ExerciseMedia id={p.illustration} name={p.illustration} className="h-12 w-16" />
               <span className="flex-1 font-semibold">{p.nameAr}</span>
-              <Badge tone="pink"><Num>{p.minutes}</Num> د</Badge>
+              <Badge tone="pink">
+                <Num>{p.minutes}</Num> د
+              </Badge>
             </li>
           ))}
         </ul>
@@ -380,8 +429,12 @@ const PAGES: Record<string, () => ReactNode> = {
             <caption className="sr-only">بدائل يوم {d}</caption>
             <thead>
               <tr className="text-caption text-muted">
-                <th scope="col" className="py-1 text-start">التمرين الأساسي</th>
-                <th scope="col" className="py-1 text-start">البديل</th>
+                <th scope="col" className="py-1 text-start">
+                  التمرين الأساسي
+                </th>
+                <th scope="col" className="py-1 text-start">
+                  البديل
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -492,9 +545,13 @@ const PAGES: Record<string, () => ReactNode> = {
     <ol className="mt-1 space-y-3">
       {EIGHT_STEPS.map((s, i) => (
         <li key={s.title} className="flex gap-3 rounded-xl bg-surface p-3 shadow-soft">
-          <span className="num inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pink-100 font-bold text-pink-ink">{i + 1}</span>
+          <span className="num inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pink-100 font-bold text-pink-ink">
+            {i + 1}
+          </span>
           <div>
-            <h2 className="text-heading"><T>{s.title}</T></h2>
+            <h2 className="text-heading">
+              <T>{s.title}</T>
+            </h2>
             <P>{s.body}</P>
           </div>
         </li>
@@ -529,7 +586,9 @@ function DistTable({ rows }: { rows: readonly { labelAr: string; sub: string; va
         <li key={r.labelAr} className="flex items-center gap-2 py-2">
           <div className="flex-1">
             <p className="font-semibold">{r.labelAr}</p>
-            <p className="text-caption text-muted"><T>{r.sub}</T></p>
+            <p className="text-caption text-muted">
+              <T>{r.sub}</T>
+            </p>
           </div>
           <Num className="font-bold">{r.value}</Num>
           <Badge tone={r.status === 'طبيعية' ? 'success' : 'warning'}>{r.status}</Badge>
@@ -552,7 +611,9 @@ export default function InfoPage() {
       </div>
       {page === 'inbody' && <p className="mt-1 text-caption text-muted">{OVERVIEW.basedOn}</p>}
       <div className="mt-2">{render ? render() : <p className="text-muted">ما لقينا هالصفحة.</p>}</div>
-      {(page === 'tips' || page === 'inbody' || page === 'nutrition') && <p className="mt-6 text-center text-caption text-muted">{DISCLAIMER}</p>}
+      {(page === 'tips' || page === 'inbody' || page === 'nutrition') && (
+        <p className="mt-6 text-center text-caption text-muted">{DISCLAIMER}</p>
+      )}
     </Screen>
   );
 }

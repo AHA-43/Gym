@@ -106,7 +106,11 @@ export function exerciseRecords(data: Pick<PredictiveData, 'sessions' | 'sets'>)
     };
     out.set(exerciseId, [...(out.get(exerciseId) ?? []), rec]);
   }
-  for (const [id, a] of out) out.set(id, a.sort((x, y) => x.ts - y.ts));
+  for (const [id, a] of out)
+    out.set(
+      id,
+      a.sort((x, y) => x.ts - y.ts),
+    );
   return out;
 }
 
@@ -156,8 +160,19 @@ export function sfrFingerprint(data: Pick<PredictiveData, 'sessions' | 'sets'>):
     for (let i = 1; i < recs.length; i++) if (recs[i]!.e1rm < recs[i - 1]!.e1rm * 0.95) dips++;
     const fatigue = 0.5 * effortProx + 0.3 * drop + 0.2 * (dips / (recs.length - 1));
     const sfr = gainPctWeek / (0.25 + fatigue);
-    const verdict: SfrVerdict = (gainPctWeek <= 0.25 && fatigue >= 0.5) || (gainPctWeek < 0 && fatigue >= 0.4) ? 'low' : sfr >= 3 && gainPctWeek >= 2.5 ? 'high' : 'ok';
-    out.push({ ...base, gainPctWeek: r1(gainPctWeek), fatigue: Math.round(fatigue * 100) / 100, sfr: Math.round(sfr * 100) / 100, verdict });
+    const verdict: SfrVerdict =
+      (gainPctWeek <= 0.25 && fatigue >= 0.5) || (gainPctWeek < 0 && fatigue >= 0.4)
+        ? 'low'
+        : sfr >= 3 && gainPctWeek >= 2.5
+          ? 'high'
+          : 'ok';
+    out.push({
+      ...base,
+      gainPctWeek: r1(gainPctWeek),
+      fatigue: Math.round(fatigue * 100) / 100,
+      sfr: Math.round(sfr * 100) / 100,
+      verdict,
+    });
   }
   // «high» is relative to her own other exercises once she has enough of them (top quarter).
   const rated = out.filter((e) => e.verdict !== 'insufficient').sort((a, b) => b.sfr - a.sfr);
@@ -174,7 +189,9 @@ export function sfrRecs(entries: readonly SfrEntry[]): Rec[] {
   const worst = lows[0];
   if (!worst) return [];
   const muscle = primaryMuscle(worst.exerciseId);
-  const better = entries.find((e) => e.verdict === 'high' && e.exerciseId !== worst.exerciseId && muscle && primaryMuscle(e.exerciseId) === muscle);
+  const better = entries.find(
+    (e) => e.verdict === 'high' && e.exerciseId !== worst.exerciseId && muscle && primaryMuscle(e.exerciseId) === muscle,
+  );
   const alts = alternativesOf(findExercise(worst.exerciseId)!);
   const numbers = `تطوّر قوتك فيه ${worst.gainPctWeek}% بالأسبوع مع إجهاد عالي (${Math.round(worst.fatigue * 100)}/100).`;
   if (better && !alts.some((a) => a.id === better.exerciseId)) {
@@ -239,7 +256,14 @@ const FACTORS: readonly FactorDef[] = [
     value: (d, c) => c.cardioMin(addDays(d, -1)) + c.cardioMin(addDays(d, -2)),
   },
   { id: 'steps', label: 'خطواتك باليوم السابق', unit: 'خطوة', to: '/habits', value: (d, c) => c.habit(addDays(d, -1))?.steps },
-  { id: 'sleep', label: 'النوم الكافي', unit: '', binary: true, to: '/habits', value: (d, c) => (c.habit(d)?.sleep === undefined ? undefined : c.habit(d)!.sleep ? 1 : 0) },
+  {
+    id: 'sleep',
+    label: 'النوم الكافي',
+    unit: '',
+    binary: true,
+    to: '/habits',
+    value: (d, c) => (c.habit(d)?.sleep === undefined ? undefined : c.habit(d)!.sleep ? 1 : 0),
+  },
 ];
 
 export interface Finding {
@@ -335,7 +359,9 @@ export function crossDomain(data: PredictiveData): Finding[] {
   const scores = sessionScores(data);
   const found: Finding[] = [];
   for (const group of ['legs', 'all'] as const) {
-    const rows = scores.filter((s) => (group === 'legs' ? s.legs !== undefined : true)).map((s) => ({ date: s.date, score: group === 'legs' ? s.legs! : s.all }));
+    const rows = scores
+      .filter((s) => (group === 'legs' ? s.legs !== undefined : true))
+      .map((s) => ({ date: s.date, score: group === 'legs' ? s.legs! : s.all }));
     for (const f of FACTORS) {
       const pts = rows.flatMap((r) => {
         const v = f.value(r.date, ctx);
@@ -351,7 +377,10 @@ export function crossDomain(data: PredictiveData): Finding[] {
       const pv = permutationP(
         pts.map((x) => x.score),
         (sc) => {
-          const b = bestSplit(pts.map((x, i) => ({ v: x.v, score: sc[i]! })), !!f.binary);
+          const b = bestSplit(
+            pts.map((x, i) => ({ v: x.v, score: sc[i]! })),
+            !!f.binary,
+          );
           return b ? Math.abs(welch(b.lowG, b.highG)) : 0;
         },
         Math.abs(t),
@@ -431,7 +460,14 @@ export function stallForecast(records: ReadonlyMap<string, readonly ExRecord[]>)
     const change = (mean(late.map((r) => r.e1rm)) / mean(early.map((r) => r.e1rm)) - 1) * 100;
     const effortRose = rirBefore - rirAfter >= 0.6 && rirAfter <= 1.6;
     if (!effortRose || change > 1.5) continue;
-    out.push({ exerciseId, nameAr: nameOf(exerciseId), rirBefore: r1(rirBefore), rirAfter: r1(rirAfter), e1rmChangePct: r1(change), severity: change <= -3 ? 'fatigue' : 'watch' });
+    out.push({
+      exerciseId,
+      nameAr: nameOf(exerciseId),
+      rirBefore: r1(rirBefore),
+      rirAfter: r1(rirAfter),
+      e1rmChangePct: r1(change),
+      severity: change <= -3 ? 'fatigue' : 'watch',
+    });
   }
   return out.sort((a, b) => (a.severity === b.severity ? a.e1rmChangePct - b.e1rmChangePct : a.severity === 'fatigue' ? -1 : 1));
 }
@@ -543,7 +579,11 @@ export const MIN_WEIGH_INS = 8;
 export const MIN_KCAL_DAYS = 7;
 
 /** 7-day moving average of weigh-ins as of each day in [from, to]. */
-export function movingAverage(weights: readonly { date: ISODate; kg: number }[], from: ISODate, to: ISODate): { date: ISODate; kg: number }[] {
+export function movingAverage(
+  weights: readonly { date: ISODate; kg: number }[],
+  from: ISODate,
+  to: ISODate,
+): { date: ISODate; kg: number }[] {
   const out: { date: ISODate; kg: number }[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const w = weights.filter((x) => daysBetween(x.date, d) >= 0 && daysBetween(x.date, d) < 7).map((x) => x.kg);
@@ -555,7 +595,9 @@ export function movingAverage(weights: readonly { date: ISODate; kg: number }[],
 export function bodyModel(habits: readonly HabitLog[], today: ISODate): BodyModel | null {
   const from = addDays(today, -(BODY_WINDOW_DAYS - 1));
   const inWin = habits.filter((h) => h.date >= from && h.date <= today);
-  const weights = habits.filter((h) => h.weightKg && h.date >= addDays(from, -6) && h.date <= today).map((h) => ({ date: h.date, kg: h.weightKg! }));
+  const weights = habits
+    .filter((h) => h.weightKg && h.date >= addDays(from, -6) && h.date <= today)
+    .map((h) => ({ date: h.date, kg: h.weightKg! }));
   const weighInDays = inWin.filter((h) => h.weightKg).length;
   const kcals = inWin.filter((h) => h.kcal).map((h) => h.kcal!);
   if (weighInDays < MIN_WEIGH_INS || kcals.length < MIN_KCAL_DAYS) return null;
@@ -568,7 +610,14 @@ export function bodyModel(habits: readonly HabitLog[], today: ISODate): BodyMode
   if (!fit) return null;
   const avgKcal = mean(kcals);
   const slopeDay = fit.slope;
-  return { maKg: ma.at(-1)!.kg, slopeKgWeek: slopeDay * 7, avgKcal, tdee: avgKcal - slopeDay * KCAL_PER_KG, weighInDays, kcalDays: kcals.length };
+  return {
+    maKg: ma.at(-1)!.kg,
+    slopeKgWeek: slopeDay * 7,
+    avgKcal,
+    tdee: avgKcal - slopeDay * KCAL_PER_KG,
+    weighInDays,
+    kcalDays: kcals.length,
+  };
 }
 
 /** Weight at the end of each week for `weeks` weeks if she eats `deltaKcal` more (or less) than now. */

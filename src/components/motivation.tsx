@@ -197,7 +197,11 @@ export function SessionStrip({ doneInWeek }: { doneInWeek: number }) {
         const isNext = i === doneInWeek;
         const ord = DAYS[id].ordinalAr.replace('يوم التمرين ', '');
         return (
-          <li key={id} aria-label={`${DAYS[id].ordinalAr}${done ? '، تم' : isNext ? '، الجاي' : ''}`} className="flex flex-col items-center gap-1">
+          <li
+            key={id}
+            aria-label={`${DAYS[id].ordinalAr}${done ? '، تم' : isNext ? '، الجاي' : ''}`}
+            className="flex flex-col items-center gap-1"
+          >
             <span className={cx('text-caption font-semibold', isNext ? 'text-pink-ink' : 'text-muted')} aria-hidden="true">
               {ord}
             </span>

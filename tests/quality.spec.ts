@@ -2,7 +2,25 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { expectNoOverflow, passLearn, setup, startWorkout } from './helpers';
 
-const PAGES = ['/', '/train', '/progress', '/progress?tab=body', '/progress?tab=badges', '/habits', '/more/info/guide', '/more/info/bag', '/more/info/girls', '/more', '/more/info/inbody', '/more/info/goals', '/more/info/nutrition', '/more/info/meals', '/more/settings', '/more/exercises/hip-thrust', '/home-workout'];
+const PAGES = [
+  '/',
+  '/train',
+  '/progress',
+  '/progress?tab=body',
+  '/progress?tab=badges',
+  '/habits',
+  '/more/info/guide',
+  '/more/info/bag',
+  '/more/info/girls',
+  '/more',
+  '/more/info/inbody',
+  '/more/info/goals',
+  '/more/info/nutrition',
+  '/more/info/meals',
+  '/more/settings',
+  '/more/exercises/hip-thrust',
+  '/home-workout',
+];
 
 test('axe: no serious or critical violations on key screens', async ({ page }) => {
   await setup(page);
@@ -49,7 +67,9 @@ test('tap targets in workout mode are at least 44 px (primary ≥ 56 px)', async
   await passLearn(page);
   const small = await page.evaluate(() =>
     [...document.querySelectorAll('button, a[href], [role="switch"], input')]
-      .filter((el) => (el as HTMLElement).offsetParent !== null && !el.classList.contains('sr-only') && el.getAttribute('aria-hidden') !== 'true')
+      .filter(
+        (el) => (el as HTMLElement).offsetParent !== null && !el.classList.contains('sr-only') && el.getAttribute('aria-hidden') !== 'true',
+      )
       .map((el) => ({ r: el.getBoundingClientRect(), label: el.getAttribute('aria-label') ?? el.textContent?.trim() ?? '' }))
       .filter(({ r }) => r.width > 0 && (r.height < 44 || r.width < 44))
       .map((x) => `${x.label} ${Math.round(x.r.width)}x${Math.round(x.r.height)}`),

@@ -25,7 +25,13 @@ export function nearestMilestone<A>(list: readonly MilestoneLike<A>[]): Nearest<
     if (cp !== pp) return cp > pp ? c : p;
     return c.target - c.current < p.target - p.current ? c : p;
   });
-  return { a: best.a, current: best.current, target: best.target, remaining: best.target - best.current, pct: Math.round((best.current / best.target) * 100) };
+  return {
+    a: best.a,
+    current: best.current,
+    target: best.target,
+    remaining: best.target - best.current,
+    pct: Math.round((best.current / best.target) * 100),
+  };
 }
 
 /** «باقي …» wording for N remaining of something countable. */

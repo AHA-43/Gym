@@ -37,7 +37,12 @@ export default function Habits() {
     const home = await db.homeSessions.where('date').between(days[0]!, days[6]!, true, true).toArray();
     return { logs, sessions, home };
   }, [today]);
-  if (!data || !settings || !prog) return <Screen title="صحتي"><Skeleton className="h-64" /></Screen>;
+  if (!data || !settings || !prog)
+    return (
+      <Screen title="صحتي">
+        <Skeleton className="h-64" />
+      </Screen>
+    );
 
   const goal = stepsGoal(prog.week, settings.stepsBase).goal;
   const map = new Map(data.logs.map((l) => [l.date, l]));
@@ -80,7 +85,16 @@ export default function Habits() {
           {BOOL_KEYS.map((k) => {
             const label = HABITS.find((x) => x.key === k)!.labelAr;
             const auto = k === 'training' && trainedOn.has(today);
-            return <CheckRow key={k} duo={HABIT_ICON[k][0]} tone={HABIT_ICON[k][1]} label={auto ? `${label} — سجلناه من تمرينك` : label} checked={value(h, k, today)} onChange={(v) => set({ [k]: v })} />;
+            return (
+              <CheckRow
+                key={k}
+                duo={HABIT_ICON[k][0]}
+                tone={HABIT_ICON[k][1]}
+                label={auto ? `${label} — سجلناه من تمرينك` : label}
+                checked={value(h, k, today)}
+                onChange={(v) => set({ [k]: v })}
+              />
+            );
           })}
         </div>
         <div className="mt-3 border-t border-line pt-3">
@@ -122,8 +136,15 @@ export default function Habits() {
         <CycleCard today={today} enabled={!!settings.cycleTracking} />
       </div>
 
-      <SectionTitle duo="calendar" tone="blue">هالأسبوع</SectionTitle>
-      <div className="snap-x-row overflow-x-auto rounded-xl bg-surface p-3 shadow-soft" tabIndex={0} role="region" aria-label="عاداتك هالأسبوع">
+      <SectionTitle duo="calendar" tone="blue">
+        هالأسبوع
+      </SectionTitle>
+      <div
+        className="snap-x-row overflow-x-auto rounded-xl bg-surface p-3 shadow-soft"
+        tabIndex={0}
+        role="region"
+        aria-label="عاداتك هالأسبوع"
+      >
         <table className="w-full border-separate border-spacing-y-1 text-center">
           <caption className="sr-only">عاداتك هالأسبوع</caption>
           <thead>

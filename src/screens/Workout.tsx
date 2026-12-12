@@ -41,7 +41,17 @@ import type { Session, SetLog, Settings } from '../db/schema';
 import { playCheer, playPR, unlockAudio } from '../hooks/feedback';
 import { useSettings, useWakeLock } from '../hooks/useApp';
 import { LearnCard, NavButton, InfoSheets, ThumbBar, type SheetName } from '../components/workout/Parts';
-import { ExerciseHead, LiftHeader, MachineChip, PivotCard, PlanLine, SetHistory, SmartCard, SuggestionCard, WarmupCard } from '../components/workout/LiftPanels';
+import {
+  ExerciseHead,
+  LiftHeader,
+  MachineChip,
+  PivotCard,
+  PlanLine,
+  SetHistory,
+  SmartCard,
+  SuggestionCard,
+  WarmupCard,
+} from '../components/workout/LiftPanels';
 import { HONESTY_INTRO, evaluateHonesty } from '../logic/honesty';
 import { restSeconds } from '../logic/program';
 import { livePivot } from '../logic/predictiveCoachEngine';
@@ -94,8 +104,6 @@ export function Workout() {
   if (block.type === 'cardio') return <Navigate to="/cardio" replace />;
   return <LiftView key={session.blockIndex} session={session} sets={sets} block={block} settings={settings} />;
 }
-
-
 
 function LiftView({ session, sets, block, settings }: { session: Session; sets: SetLog[]; block: LiftBlock; settings: Settings }) {
   const nav = useNavigate();
@@ -185,7 +193,11 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     if (!confirmed) {
       const w = checkWeight(weight, prevW);
       const r = checkReps(reps, slot.reps[1]);
-      const found = !w.ok ? ({ field: 'weight', messageAr: w.messageAr, suggested: w.suggested } as InputIssue) : !r.ok ? ({ field: 'reps', messageAr: r.messageAr, suggested: r.suggested } as InputIssue) : null;
+      const found = !w.ok
+        ? ({ field: 'weight', messageAr: w.messageAr, suggested: w.suggested } as InputIssue)
+        : !r.ok
+          ? ({ field: 'reps', messageAr: r.messageAr, suggested: r.suggested } as InputIssue)
+          : null;
       if (found) {
         setIssue(found);
         setSheet('confirm');
@@ -246,10 +258,17 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     s2 = { ...s2, cursor: nextC, restEndsAt: Date.now() + rest * 1000, restTotal: rest };
     await save(s2);
     busyRef.current = false;
-    const planned = session.blocks.reduce((a, b) => a + (b.type === 'lift' ? b.slots.reduce((x, sl) => x + (sl.skipped ? 0 : sl.sets), 0) : 0), 0);
+    const planned = session.blocks.reduce(
+      (a, b) => a + (b.type === 'lift' ? b.slots.reduce((x, sl) => x + (sl.skipped ? 0 : sl.sets), 0) : 0),
+      0,
+    );
     const half = halfwayReached(sets.length, sets.length + 1, planned);
     toast({
-      message: log.isPR ? 'رقم جديد! انحفظت الجولة 🏆' : half ? 'نص التمرين خلص! 💪 انحفظت الجولة' : `${pick(SET_CHEERS, sets.length)} انحفظت الجولة`,
+      message: log.isPR
+        ? 'رقم جديد! انحفظت الجولة 🏆'
+        : half
+          ? 'نص التمرين خلص! 💪 انحفظت الجولة'
+          : `${pick(SET_CHEERS, sets.length)} انحفظت الجولة`,
       icon: log.isPR ? 'trophy' : 'check',
       actionLabel: 'تراجعي',
       onAction: () => {
@@ -385,7 +404,10 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
       : { label: `التمرين الجاي: ${ex.nameAr}`, detail: `${slot.sets} × ${slot.reps[0]}–${slot.reps[1]}` };
 
   const ms = data?.ms;
-  const msText = ms && (ms.seat || ms.pad || ms.note) ? [ms.seat && `المقعد ${ms.seat}`, ms.pad && `الوسادة ${ms.pad}`].filter(Boolean).join(' · ') || ms.note : null;
+  const msText =
+    ms && (ms.seat || ms.pad || ms.note)
+      ? [ms.seat && `المقعد ${ms.seat}`, ms.pad && `الوسادة ${ms.pad}`].filter(Boolean).join(' · ') || ms.note
+      : null;
   const sug = data?.sug;
   const smart = data?.smart;
   // Live pivot: the first set came out well below expectation at high effort → offer to recalibrate the rest.
@@ -393,7 +415,15 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
   const pivotKey = `${session.id}-${bi}-${si}`;
   const pivot =
     first && done.length === 1 && first.effort && pivotDone !== pivotKey
-      ? livePivot({ exerciseId: ex.id, weight: first.weight, reps: first.reps, effort: first.effort, rangeMin: slot.reps[0], remainingSets: slot.sets - done.length, stepKg: ex.stepKg })
+      ? livePivot({
+          exerciseId: ex.id,
+          weight: first.weight,
+          reps: first.reps,
+          effort: first.effort,
+          rangeMin: slot.reps[0],
+          remainingSets: slot.sets - done.length,
+          stepKg: ex.stepKg,
+        })
       : null;
   const showSug =
     !!sug &&
@@ -401,7 +431,9 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
     !firstTime &&
     (['increase', 'back', 'deload', 'honesty-up', 'reps-first', 'hold-effort', 'hold-light'].includes(sug.kind) || !!sug.plateauNote);
   const position = `${BLOCK_LABEL[block.label]} ${cursor + 1} من ${block.order.length}`;
-  const leftExercises = block.order.filter((oi) => oi !== si && !slotComplete(block.slots[oi]!, workSetsFor(sets, bi, oi).length) && !block.slots[oi]!.skipped).length;
+  const leftExercises = block.order.filter(
+    (oi) => oi !== si && !slotComplete(block.slots[oi]!, workSetsFor(sets, bi, oi).length) && !block.slots[oi]!.skipped,
+  ).length;
 
   return (
     <div className="min-h-dvh bg-bg">
@@ -422,8 +454,22 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         onOrder={() => setSheet('order')}
       />
 
-      <main id="main" className="anim-step mx-auto max-w-xl px-4 pb-48 pt-3" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} key={`${si}-${ex.id}`}>
-        <ExerciseHead ex={ex} slot={slot} hasAlts={alts.length > 0} firstTime={firstTime} showEnglish={settings.showEnglish} onZoom={() => setSheet('zoom')} onBusy={() => setSheet('busy')} />
+      <main
+        id="main"
+        className="anim-step mx-auto max-w-xl px-4 pb-48 pt-3"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        key={`${si}-${ex.id}`}
+      >
+        <ExerciseHead
+          ex={ex}
+          slot={slot}
+          hasAlts={alts.length > 0}
+          firstTime={firstTime}
+          showEnglish={settings.showEnglish}
+          onZoom={() => setSheet('zoom')}
+          onBusy={() => setSheet('busy')}
+        />
 
         <MachineChip text={msText} photo={!!ms?.photo} onOpen={() => setSheet('machine')} />
 
@@ -537,17 +583,26 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
             <SetupGuideView ex={ex} />
           </Disclosure>
         </div>
-        {!settings.gymFocus && <div className="mt-3">
-          <Disclosure key={`${ex.id}-${pastSessions < 2}`} title="طريقة الأداء" icon="list" defaultOpen={pastSessions < 2}>
-            <HowTo ex={ex} />
-          </Disclosure>
-        </div>}
+        {!settings.gymFocus && (
+          <div className="mt-3">
+            <Disclosure key={`${ex.id}-${pastSessions < 2}`} title="طريقة الأداء" icon="list" defaultOpen={pastSessions < 2}>
+              <HowTo ex={ex} />
+            </Disclosure>
+          </div>
+        )}
         {pastSessions >= 2 && !settings.gymFocus && (
           <div className="mt-3">
             <Caution ex={ex} />
           </div>
         )}
-        {!settings.gymFocus && <p className="mt-4 text-center text-caption text-muted">اسحبي الصفحة يمين أو يسار للتمرين الثاني <span className="nudge-x" aria-hidden="true">↔</span></p>}
+        {!settings.gymFocus && (
+          <p className="mt-4 text-center text-caption text-muted">
+            اسحبي الصفحة يمين أو يسار للتمرين الثاني{' '}
+            <span className="nudge-x" aria-hidden="true">
+              ↔
+            </span>
+          </p>
+        )}
       </main>
 
       <ThumbBar
@@ -577,7 +632,9 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
           endsAt={session.restEndsAt}
           total={session.restTotal ?? 90}
           sound={settings.sound}
-          onAdd={() => void save({ ...session, restEndsAt: (session.restEndsAt ?? Date.now()) + 15_000, restTotal: (session.restTotal ?? 90) + 15 })}
+          onAdd={() =>
+            void save({ ...session, restEndsAt: (session.restEndsAt ?? Date.now()) + 15_000, restTotal: (session.restTotal ?? 90) + 15 })
+          }
           onSkip={() => void save({ ...session, restEndsAt: undefined })}
           onDone={() => void save({ ...session, restEndsAt: undefined })}
           effort={lastLog?.effort}
@@ -591,7 +648,13 @@ function LiftView({ session, sets, block, settings }: { session: Session; sets: 
         />
       )}
 
-      <MachineSettingsSheet open={sheet === 'machine'} onClose={() => setSheet('none')} exerciseId={ex.id} exerciseName={ex.nameAr} current={ms} />
+      <MachineSettingsSheet
+        open={sheet === 'machine'}
+        onClose={() => setSheet('none')}
+        exerciseId={ex.id}
+        exerciseName={ex.nameAr}
+        current={ms}
+      />
       <BusySheet
         open={sheet === 'busy'}
         onClose={() => setSheet('none')}

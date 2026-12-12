@@ -99,7 +99,9 @@ export function capsule(a: Pt, b: Pt, ra: number, rb: number): string {
   return `M${f(a1.x)},${f(a1.y)} L${f(b1.x)},${f(b1.y)} A${rb},${rb} 0 0 0 ${f(b2.x)},${f(b2.y)} L${f(a2.x)},${f(a2.y)} A${ra},${ra} 0 0 0 ${f(a1.x)},${f(a1.y)} Z`;
 }
 
-const Seg = ({ a, b, ra, rb, fill }: { a: Pt; b: Pt; ra: number; rb: number; fill: string }) => <path d={capsule(a, b, ra, rb)} fill={fill} />;
+const Seg = ({ a, b, ra, rb, fill }: { a: Pt; b: Pt; ra: number; rb: number; fill: string }) => (
+  <path d={capsule(a, b, ra, rb)} fill={fill} />
+);
 
 export interface Limb {
   upper: number;
@@ -256,9 +258,7 @@ function FrontHighlights({ j, cx, hipY }: { j: ReturnType<typeof frontJoints>; c
     <g pointerEvents="none">
       {ids.map((id) => {
         const f = { fill: HL_COLOR, opacity: hl[id]! * 0.55 };
-        const pair = (a: Pt, b: Pt, ra: number, rb: number, k: string) => (
-          <path key={k} d={capsule(a, b, ra, rb)} {...f} />
-        );
+        const pair = (a: Pt, b: Pt, ra: number, rb: number, k: string) => <path key={k} d={capsule(a, b, ra, rb)} {...f} />;
         switch (id) {
           case 'chest':
             return <ellipse key={id} cx={cx} cy={j.shY + 6} rx={6.4} ry={3.6} {...f} />;
@@ -368,7 +368,21 @@ export function Roller({ c, r = 3.4 }: { c: Pt; r?: number }) {
 }
 
 /** Weight stack: guide rods, plates, top plate and the pink selector pin. */
-export function Stack({ x, y = 44, h = 44, w = 15, sel = 3, lift = 0 }: { x: number; y?: number; h?: number; w?: number; sel?: number; lift?: number }) {
+export function Stack({
+  x,
+  y = 44,
+  h = 44,
+  w = 15,
+  sel = 3,
+  lift = 0,
+}: {
+  x: number;
+  y?: number;
+  h?: number;
+  w?: number;
+  sel?: number;
+  lift?: number;
+}) {
   const plates = Math.floor((h - 8) / 3.4);
   const top = y + h - plates * 3.4;
   const up = lift * 9; // selected plates rise while she lifts
@@ -412,16 +426,7 @@ export function Shadow({ cx, w }: { cx: number; w: number }) {
 
 /** Movement arrow (pink). `markerId` must be unique per SVG. */
 export function Arrow({ d, markerId }: { d: string; markerId: string }) {
-  return (
-    <path
-      d={d}
-      fill="none"
-      stroke={C.arrow}
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      markerEnd={`url(#${markerId})`}
-    />
-  );
+  return <path d={d} fill="none" stroke={C.arrow} strokeWidth={1.8} strokeLinecap="round" markerEnd={`url(#${markerId})`} />;
 }
 
 /* ───────────── Motion helpers ───────────── */

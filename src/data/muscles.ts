@@ -82,4 +82,13 @@ export const HOME_MUSCLES: Record<string, MuscleLoad> = {
 };
 
 /** Exercises that load the legs heavily (for the recovery guard). */
-export const LEG_EXERCISES: ReadonlySet<string> = new Set(['leg-press', 'high-foot-leg-press', 'hip-thrust', 'leg-curl', 'leg-curl-other', 'leg-extension', 'hip-abduction', 'cable-hip-abduction']);
+export const LEG_EXERCISES: ReadonlySet<string> = new Set([
+  'leg-press',
+  'high-foot-leg-press',
+  'hip-thrust',
+  'leg-curl',
+  'leg-curl-other',
+  'leg-extension',
+  'hip-abduction',
+  'cable-hip-abduction',
+]);

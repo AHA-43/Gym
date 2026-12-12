@@ -143,8 +143,7 @@ export const CARDIO_DAY = {
 } as const;
 
 /** «لو الجهاز مشغول» — gym file p.23. */
-export const BUSY_MACHINE_INTRO =
-  'لا تنتظرين كثير. بدّلي بالبديل، أو قدّمي التمرين اللي بعده وارجعي للجهاز لما يفضى.';
+export const BUSY_MACHINE_INTRO = 'لا تنتظرين كثير. بدّلي بالبديل، أو قدّمي التمرين اللي بعده وارجعي للجهاز لما يفضى.';
 
 /** Interval protocol (bike): 5 min warm-up, 30 s fast + 90 s easy × 6–8, 5 min cool-down. */
 export const INTERVALS = { warmupSec: 300, fastSec: 30, easySec: 90, roundsMin: 6, roundsMax: 8, cooldownSec: 300 } as const;

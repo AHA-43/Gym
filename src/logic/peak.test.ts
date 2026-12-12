@@ -10,8 +10,18 @@ describe('pickPeak', () => {
     expect(p).toMatchObject({ kind: 'pr', exerciseId: 'b' });
   });
   it('among records picks the biggest load; else the heaviest set', () => {
-    expect(pickPeak([{ exerciseId: 'a', weight: 20, reps: 10, isPR: true }, { exerciseId: 'b', weight: 40, reps: 10, isPR: true }])).toMatchObject({ exerciseId: 'b' });
-    expect(pickPeak([{ exerciseId: 'a', weight: 20, reps: 10 }, { exerciseId: 'c', weight: 25, reps: 8 }])).toMatchObject({ kind: 'heaviest', exerciseId: 'a' });
+    expect(
+      pickPeak([
+        { exerciseId: 'a', weight: 20, reps: 10, isPR: true },
+        { exerciseId: 'b', weight: 40, reps: 10, isPR: true },
+      ]),
+    ).toMatchObject({ exerciseId: 'b' });
+    expect(
+      pickPeak([
+        { exerciseId: 'a', weight: 20, reps: 10 },
+        { exerciseId: 'c', weight: 25, reps: 8 },
+      ]),
+    ).toMatchObject({ kind: 'heaviest', exerciseId: 'a' });
   });
   it('nothing to celebrate without weighted sets', () => {
     expect(pickPeak([])).toBeNull();

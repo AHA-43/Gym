@@ -69,8 +69,12 @@ export default function Summary() {
     const gift = isBigRecord(sets, prevBest);
     // Sessions are counted in order: 1st … 4th of the week, whatever days she trained on.
     const progress = { done: doneAll.length, doneThisWeek: doneAll.length === 0 ? 0 : ((doneAll.length - 1) % 4) + 1 };
-    const prev = all.filter((x) => x.id !== id && x.status === 'done' && x.dayId === s.dayId && !x.light && x.startedAt < s.startedAt).sort((a, b) => b.startedAt - a.startedAt)[0];
-    const prevVolume = prev ? totalVolume((await db.sets.where('sessionId').equals(prev.id).toArray()).filter((x) => x.kind === 'work')) : 0;
+    const prev = all
+      .filter((x) => x.id !== id && x.status === 'done' && x.dayId === s.dayId && !x.light && x.startedAt < s.startedAt)
+      .sort((a, b) => b.startedAt - a.startedAt)[0];
+    const prevVolume = prev
+      ? totalVolume((await db.sets.where('sessionId').equals(prev.id).toArray()).filter((x) => x.kind === 'work'))
+      : 0;
     // «جاهزة ترفعين؟»: next-time suggestion per exercise, only those ready for more weight.
     const ready: { id: string; weight: number }[] = [];
     if (s.status === 'done' && !s.light && !s.period) {
@@ -83,7 +87,18 @@ export default function Summary() {
         if ((sug.kind === 'increase' || sug.kind === 'honesty-up') && sug.weight > 0) ready.push({ id: e, weight: sug.weight });
       }
     }
-    return { s, sets, firstTimes, ready, prevVolume, recent, recentPraise: recentOf('praise'), recentCloser: recentOf('closer'), gift, progress };
+    return {
+      s,
+      sets,
+      firstTimes,
+      ready,
+      prevVolume,
+      recent,
+      recentPraise: recentOf('praise'),
+      recentCloser: recentOf('closer'),
+      gift,
+      progress,
+    };
   }, [id]);
 
   if (data === undefined) return <Skeleton className="m-4 h-64" />;
@@ -169,7 +184,9 @@ function SummaryView({
   const pending = s.status === 'active' ? firstIncompleteBlock(s, sets, s.blockIndex) : -1;
   const pendingCardio = pending >= 0 && s.blocks[pending]?.type === 'cardio';
   const post = DAYS[s.dayId].postCardio;
-  const cardioDone = s.blocks.filter((b) => b.type === 'cardio' && b.done).reduce((a, b) => a + (b.type === 'cardio' ? (b.minutes ?? 0) : 0), 0);
+  const cardioDone = s.blocks
+    .filter((b) => b.type === 'cardio' && b.done)
+    .reduce((a, b) => a + (b.type === 'cardio' ? (b.minutes ?? 0) : 0), 0);
 
   return (
     <main id="main" className="anim-screen safe-top mx-auto flex min-h-dvh max-w-xl flex-col px-4 pb-6">
@@ -205,7 +222,11 @@ function SummaryView({
             حصة <Num>{journey.done}</Num> من <Num>{journey.total}</Num>
           </p>
         </div>
-        <div className="mt-2 h-3 overflow-hidden rounded-full bg-blue-100" role="img" aria-label={`أنجزتي ${Math.round(journey.pct)}% من الرحلة`}>
+        <div
+          className="mt-2 h-3 overflow-hidden rounded-full bg-blue-100"
+          role="img"
+          aria-label={`أنجزتي ${Math.round(journey.pct)}% من الرحلة`}
+        >
           <div className="journey-fill fill-grow h-full rounded-full" style={{ width: `${Math.max(3, journey.pct)}%` }} />
         </div>
         {journey.finished ? (
@@ -213,7 +234,8 @@ function SummaryView({
         ) : (
           <>
             <p className="mt-2 font-semibold">
-              باقي <Num>{journey.left}</Num> حصة{journey.weeksLeft > 0 && (
+              باقي <Num>{journey.left}</Num> حصة
+              {journey.weeksLeft > 0 && (
                 <>
                   {' '}
                   · <Num>{journey.weeksLeft}</Num> {journey.weeksLeft === 1 ? 'أسبوع' : 'أسابيع'} وتخلصين الـ<Num>12</Num>
@@ -230,7 +252,11 @@ function SummaryView({
                 باقي هالأسبوع <Num>{journey.leftThisWeek}</Num> {journey.leftThisWeek === 1 ? 'حصة' : 'حصص'} ·{' '}
               </>
             ) : null}
-            الجاية <span className="font-semibold text-navy">{DAYS[next.dayId].ordinalAr} — {DAYS[next.dayId].nameAr}</span> 💗
+            الجاية{' '}
+            <span className="font-semibold text-navy">
+              {DAYS[next.dayId].ordinalAr} — {DAYS[next.dayId].nameAr}
+            </span>{' '}
+            💗
           </p>
         )}
       </Card>
@@ -242,24 +268,32 @@ function SummaryView({
       </div>
       {peak && (
         <div className={peak.kind === 'pr' ? 'glow-border mt-4' : 'mt-4'}>
-        <Card className="text-center" aria-label="لحظة اليوم">
-          <p className="text-caption font-semibold text-muted">لحظة اليوم</p>
-          <p className="peak-burst mx-auto mt-1 inline-flex items-center gap-2 text-heading">
-            <DuoIcon name={peak.kind === 'pr' ? 'trophy' : 'muscle'} tone={peak.kind === 'pr' ? 'sun' : 'pink'} size={30} className="text-navy" />
-            {getExercise(peak.exerciseId).nameAr}
-          </p>
-          <p className="mt-1">
-            <KgReps className="text-title font-bold" kg={fmtKg(peak.weight)} reps={peak.reps} />
-          </p>
-          <p className="text-pink-ink">{peak.kind === 'pr' ? 'أعلى رقم لك هالمرة — قوتك تزيد!' : 'أثقل جولة لك اليوم — شغل نظيف.'}</p>
-        </Card>
+          <Card className="text-center" aria-label="لحظة اليوم">
+            <p className="text-caption font-semibold text-muted">لحظة اليوم</p>
+            <p className="peak-burst mx-auto mt-1 inline-flex items-center gap-2 text-heading">
+              <DuoIcon
+                name={peak.kind === 'pr' ? 'trophy' : 'muscle'}
+                tone={peak.kind === 'pr' ? 'sun' : 'pink'}
+                size={30}
+                className="text-navy"
+              />
+              {getExercise(peak.exerciseId).nameAr}
+            </p>
+            <p className="mt-1">
+              <KgReps className="text-title font-bold" kg={fmtKg(peak.weight)} reps={peak.reps} />
+            </p>
+            <p className="text-pink-ink">{peak.kind === 'pr' ? 'أعلى رقم لك هالمرة — قوتك تزيد!' : 'أثقل جولة لك اليوم — شغل نظيف.'}</p>
+          </Card>
         </div>
       )}
       {volume > 0 && (
         <Card className="hero-glow mt-4 text-center">
           <p className="text-caption font-semibold text-muted">مجموع اللي رفعتيه اليوم</p>
           <p>
-            <Num className="text-display"><CountUp value={volume} group duration={1100} /></Num> <span className="text-heading">كجم</span>
+            <Num className="text-display">
+              <CountUp value={volume} group duration={1100} />
+            </Num>{' '}
+            <span className="text-heading">كجم</span>
           </p>
           {compare && <p className="font-semibold text-pink-ink">يعني {compare}</p>}
           {prevVolume > 0 && !s.light && (
@@ -317,7 +351,10 @@ function SummaryView({
             </h2>
             <ul className="space-y-2">
               {ready.map((r) => (
-                <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-pink-100 px-3 py-2 text-caption font-semibold">
+                <li
+                  key={r.id}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-pink-100 px-3 py-2 text-caption font-semibold"
+                >
                   <span>{getExercise(r.id).nameAr}</span>
                   <Num>{fmtKg(r.weight)} كجم</Num>
                 </li>

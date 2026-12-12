@@ -85,9 +85,7 @@ export function BusySheet({
               onClick={() => onUseAlt(a.id)}
             />
           ))}
-        {canLater && (
-          <OptionButton title="سوّي اللي بعده وارجعي له" body="نحطه في «بعدين» آخر التمرين" icon="later" onClick={onLater} />
-        )}
+        {canLater && <OptionButton title="سوّي اللي بعده وارجعي له" body="نحطه في «بعدين» آخر التمرين" icon="later" onClick={onLater} />}
       </div>
     </BottomSheet>
   );
@@ -166,7 +164,11 @@ export function OrderSheet({
           const n = workSetsFor(sets, blockIndex, si).length;
           const done = slotComplete(slot, n);
           return (
-            <li key={si} data-flip={si} className={cx('flex items-center gap-2 rounded-xl bg-surface p-2 shadow-soft', c === cursor && 'ring-2 ring-pink-ink')}>
+            <li
+              key={si}
+              data-flip={si}
+              className={cx('flex items-center gap-2 rounded-xl bg-surface p-2 shadow-soft', c === cursor && 'ring-2 ring-pink-ink')}
+            >
               <button
                 type="button"
                 onClick={() => onJump(c)}
@@ -183,7 +185,11 @@ export function OrderSheet({
                     {slot.later && <Badge tone="warning">بعدين</Badge>}
                     {slot.skipped && <Badge tone="neutral">متخطى</Badge>}
                     {slot.painStopped && <Badge tone="neutral">وقفتيه</Badge>}
-                    {done && !slot.skipped && !slot.painStopped && <Badge tone="success" icon="check">خلص</Badge>}
+                    {done && !slot.skipped && !slot.painStopped && (
+                      <Badge tone="success" icon="check">
+                        خلص
+                      </Badge>
+                    )}
                   </span>
                 </span>
               </button>

@@ -45,12 +45,36 @@ export function totalVolume(sets: AchievementInput['workSets']): number {
 }
 
 export const ACHIEVEMENTS: readonly Achievement[] = [
-  { id: 'first-step', title: 'أول خطوة', body: 'خلصتي أول حصة. البداية هي أصعب شي!', icon: 'star', progress: (i) => count(i.doneSessions.length, 1) },
+  {
+    id: 'first-step',
+    title: 'أول خطوة',
+    body: 'خلصتي أول حصة. البداية هي أصعب شي!',
+    icon: 'star',
+    progress: (i) => count(i.doneSessions.length, 1),
+  },
   { id: 'three', title: 'ثلاث حصص', body: 'ثلاث حصص — العادة بدت تتكوّن.', icon: 'check', progress: (i) => count(i.doneSessions.length, 3) },
-  { id: 'full-week', title: 'أسبوع كامل', body: 'كل أيام الأسبوع: أرداف، علوي، رجل، وكارديو.', icon: 'trophy', progress: (i) => count(fullWeeks(i), 1) },
+  {
+    id: 'full-week',
+    title: 'أسبوع كامل',
+    body: 'كل أيام الأسبوع: أرداف، علوي، رجل، وكارديو.',
+    icon: 'trophy',
+    progress: (i) => count(fullWeeks(i), 1),
+  },
   { id: 'ten', title: '10 حصص', body: 'عشر حصص! جسمك يشكرك.', icon: 'lift', progress: (i) => count(i.doneSessions.length, 10) },
-  { id: 'first-pr', title: 'أول رقم جديد', body: 'رفعتي أكثر من أي مرة قبل. قوتك تزيد!', icon: 'trophy', progress: (i) => count(i.workSets.filter((s) => s.isPR).length, 1) },
-  { id: 'ten-prs', title: '10 أرقام جديدة', body: 'عشرة أرقام قياسية. أنتِ أقوى مما تتوقعين.', icon: 'trophy', progress: (i) => count(i.workSets.filter((s) => s.isPR).length, 10) },
+  {
+    id: 'first-pr',
+    title: 'أول رقم جديد',
+    body: 'رفعتي أكثر من أي مرة قبل. قوتك تزيد!',
+    icon: 'trophy',
+    progress: (i) => count(i.workSets.filter((s) => s.isPR).length, 1),
+  },
+  {
+    id: 'ten-prs',
+    title: '10 أرقام جديدة',
+    body: 'عشرة أرقام قياسية. أنتِ أقوى مما تتوقعين.',
+    icon: 'trophy',
+    progress: (i) => count(i.workSets.filter((s) => s.isPR).length, 10),
+  },
   {
     id: 'explorer',
     title: 'جربتي كل الأجهزة',
@@ -61,14 +85,62 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
       return count(i.mainExerciseIds.filter((id) => tried.has(id)).length, i.mainExerciseIds.length);
     },
   },
-  { id: 'organized', title: 'منظّمة', body: 'حفظتي إعدادات 3 أجهزة — ما عاد تحتاجين تتذكرين.', icon: 'settings', progress: (i) => count(i.machineSettingsCount, 3) },
-  { id: 'honest', title: 'اختبار الصراحة', body: 'سويتي اختبار كل أسبوعين. الحين وزنك مضبوط.', icon: 'check', progress: (i) => count(i.workSets.filter((s) => s.honestyExtra !== undefined).length, 1) },
-  { id: 'listen', title: 'سمعتي جسمك', body: 'اخترتي يوم خفيف بدل ما توقفين. هذا ذكاء مو ضعف.', icon: 'feather', progress: (i) => count(i.doneSessions.filter((s) => s.light).length, 1) },
-  { id: 'cardio-150', title: '150 دقيقة كارديو', body: 'وصلتي هدف الكارديو بأسبوع واحد. قلبك مبسوط.', icon: 'heart', progress: (i) => count(bestCardioWeek(i), 150) },
-  { id: 'measured', title: 'بالمتر مو بالميزان', body: 'سجلتي أول قياس للخصر.', icon: 'ruler', progress: (i) => count(i.measurementsCount, 1) },
-  { id: 'perfect-day', title: 'يوم مثالي', body: 'كل عادات اليوم: تمرين، بروتين، خطوات، موية، ونوم.', icon: 'habits', progress: (i) => count(i.perfectHabitDays, 1) },
-  { id: 'phase-1', title: 'خلصتي التأسيس', body: 'أول 4 أسابيع وراك. الحين وقت البناء!', icon: 'star', progress: (i) => count(i.programWeek >= 5 && i.doneSessions.length >= 6 ? 1 : 0, 1) },
-  { id: 'tonnage', title: 'رفعتي وزن جمل', body: 'مجموع اللي رفعتيه تعدّى 600 كجم — وزن جمل!', icon: 'lift', progress: (i) => count(totalVolume(i.workSets), 600) },
+  {
+    id: 'organized',
+    title: 'منظّمة',
+    body: 'حفظتي إعدادات 3 أجهزة — ما عاد تحتاجين تتذكرين.',
+    icon: 'settings',
+    progress: (i) => count(i.machineSettingsCount, 3),
+  },
+  {
+    id: 'honest',
+    title: 'اختبار الصراحة',
+    body: 'سويتي اختبار كل أسبوعين. الحين وزنك مضبوط.',
+    icon: 'check',
+    progress: (i) => count(i.workSets.filter((s) => s.honestyExtra !== undefined).length, 1),
+  },
+  {
+    id: 'listen',
+    title: 'سمعتي جسمك',
+    body: 'اخترتي يوم خفيف بدل ما توقفين. هذا ذكاء مو ضعف.',
+    icon: 'feather',
+    progress: (i) => count(i.doneSessions.filter((s) => s.light).length, 1),
+  },
+  {
+    id: 'cardio-150',
+    title: '150 دقيقة كارديو',
+    body: 'وصلتي هدف الكارديو بأسبوع واحد. قلبك مبسوط.',
+    icon: 'heart',
+    progress: (i) => count(bestCardioWeek(i), 150),
+  },
+  {
+    id: 'measured',
+    title: 'بالمتر مو بالميزان',
+    body: 'سجلتي أول قياس للخصر.',
+    icon: 'ruler',
+    progress: (i) => count(i.measurementsCount, 1),
+  },
+  {
+    id: 'perfect-day',
+    title: 'يوم مثالي',
+    body: 'كل عادات اليوم: تمرين، بروتين، خطوات، موية، ونوم.',
+    icon: 'habits',
+    progress: (i) => count(i.perfectHabitDays, 1),
+  },
+  {
+    id: 'phase-1',
+    title: 'خلصتي التأسيس',
+    body: 'أول 4 أسابيع وراك. الحين وقت البناء!',
+    icon: 'star',
+    progress: (i) => count(i.programWeek >= 5 && i.doneSessions.length >= 6 ? 1 : 0, 1),
+  },
+  {
+    id: 'tonnage',
+    title: 'رفعتي وزن جمل',
+    body: 'مجموع اللي رفعتيه تعدّى 600 كجم — وزن جمل!',
+    icon: 'lift',
+    progress: (i) => count(totalVolume(i.workSets), 600),
+  },
 ];
 
 export function isUnlocked(a: Achievement, i: AchievementInput): boolean {

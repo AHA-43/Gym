@@ -45,9 +45,12 @@ export function MachineSettingsSheet({
   }, [open, current]);
 
   const photoUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : undefined), [photo]);
-  useEffect(() => () => {
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-  }, [photoUrl]);
+  useEffect(
+    () => () => {
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+    },
+    [photoUrl],
+  );
 
   const save = async () => {
     await saveMachineSetting({
@@ -81,7 +84,9 @@ export function MachineSettingsSheet({
         </Button>
       }
     >
-      <p className="mb-3 text-muted">{exerciseName} — اضبطي الجهاز على جسمك، وبعدها اكتبي الأرقام اللي على الجهاز عشان ما تحتاجين تتذكرينها.</p>
+      <p className="mb-3 text-muted">
+        {exerciseName} — اضبطي الجهاز على جسمك، وبعدها اكتبي الأرقام اللي على الجهاز عشان ما تحتاجين تتذكرينها.
+      </p>
       {ex && (
         <details className="mb-3 rounded-xl bg-blue-100 p-3" open={!current}>
           <summary className="min-h-tap cursor-pointer font-semibold text-blue-ink">كيف أضبطه على جسمي؟</summary>
@@ -154,7 +159,13 @@ export function MachineSettingsSheet({
         {photoUrl && <img src={photoUrl} alt="صورة إعداد الجهاز" className="mb-2 max-h-48 w-full rounded-lg object-cover" />}
         <div className="flex flex-wrap gap-2">
           <label className="pressable inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-lg border-2 border-line bg-surface px-4 font-semibold">
-            <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              onChange={(e) => void onFile(e.target.files?.[0])}
+            />
             {photo ? 'غيّري الصورة' : 'صوّري الإعداد'}
           </label>
           {photo && (

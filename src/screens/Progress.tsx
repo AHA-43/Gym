@@ -9,7 +9,21 @@ import { Stepper, fmt } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
 import { DuoIcon } from '../components/DuoIcon';
-import { Badge, Button, Callout, Card, CheckRow, EmptyState, KgReps, Num, RowLink, SectionTitle, SegmentedControl, Skeleton, T } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Callout,
+  Card,
+  CheckRow,
+  EmptyState,
+  KgReps,
+  Num,
+  RowLink,
+  SectionTitle,
+  SegmentedControl,
+  Skeleton,
+  T,
+} from '../components/ui';
 import { getExercise } from '../data/exercises';
 import { INBODY_CONDITIONS, INBODY_SCAN } from '../data/inbody';
 import { deleteInBody, deleteMeasurement, saveInBody, saveMeasurement } from '../db/repo';
@@ -220,27 +234,42 @@ function Body() {
         </Button>
         {m.length > 0 && (
           <ul className="mt-3 divide-y divide-line text-caption">
-            {[...m].reverse().slice(0, 6).map((x) => (
-              <li key={x.id} className="flex items-center justify-between gap-2 py-1">
-                <span>{formatDayMonthAr(x.date)}</span>
-                <span className="text-muted">
-                  {x.waistCm !== undefined && <>خصر <Num>{fmt(x.waistCm)}</Num> </>}
-                  {x.armCm !== undefined && <>· ذراع <Num>{fmt(x.armCm)}</Num> </>}
-                  {x.hipsCm !== undefined && <>· أرداف <Num>{fmt(x.hipsCm)}</Num></>}
-                </span>
-                <button
-                  type="button"
-                  className="pressable min-h-tap min-w-tap rounded-full text-muted"
-                  aria-label={`احذفي قياس ${formatDayMonthAr(x.date)}`}
-                  onClick={() => {
-                    void deleteMeasurement(x.id);
-                    toast({ message: 'حذفنا القياس', actionLabel: 'تراجعي', onAction: () => void saveMeasurement(x) });
-                  }}
-                >
-                  <Icon name="trash" size={18} className="mx-auto" />
-                </button>
-              </li>
-            ))}
+            {[...m]
+              .reverse()
+              .slice(0, 6)
+              .map((x) => (
+                <li key={x.id} className="flex items-center justify-between gap-2 py-1">
+                  <span>{formatDayMonthAr(x.date)}</span>
+                  <span className="text-muted">
+                    {x.waistCm !== undefined && (
+                      <>
+                        خصر <Num>{fmt(x.waistCm)}</Num>{' '}
+                      </>
+                    )}
+                    {x.armCm !== undefined && (
+                      <>
+                        · ذراع <Num>{fmt(x.armCm)}</Num>{' '}
+                      </>
+                    )}
+                    {x.hipsCm !== undefined && (
+                      <>
+                        · أرداف <Num>{fmt(x.hipsCm)}</Num>
+                      </>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    className="pressable min-h-tap min-w-tap rounded-full text-muted"
+                    aria-label={`احذفي قياس ${formatDayMonthAr(x.date)}`}
+                    onClick={() => {
+                      void deleteMeasurement(x.id);
+                      toast({ message: 'حذفنا القياس', actionLabel: 'تراجعي', onAction: () => void saveMeasurement(x) });
+                    }}
+                  >
+                    <Icon name="trash" size={18} className="mx-auto" />
+                  </button>
+                </li>
+              ))}
           </ul>
         )}
       </Card>
@@ -252,10 +281,14 @@ function Body() {
       <InBodyTrend scans={scans} />
       <ul className="stagger-list space-y-2">
         {[...scans].reverse().map((s) => (
-          <ScanCard key={s.id} s={s} onDelete={() => {
-            void deleteInBody(s.id);
-            toast({ message: 'حذفنا الفحص', actionLabel: 'تراجعي', onAction: () => void saveInBody(s) });
-          }} />
+          <ScanCard
+            key={s.id}
+            s={s}
+            onDelete={() => {
+              void deleteInBody(s.id);
+              toast({ message: 'حذفنا الفحص', actionLabel: 'تراجعي', onAction: () => void saveInBody(s) });
+            }}
+          />
         ))}
       </ul>
       <Button variant="secondary" block className="mt-3" icon="plus" onClick={() => setSheet('inbody')}>
@@ -307,7 +340,9 @@ function InBodyTrend({ scans }: { scans: InBodyScan[] }) {
             </span>
           </p>
           <LineChart title={t.label} unit={t.unit} points={pts} />
-          {scans[0]?.approximate && <p className="text-caption text-muted">الفحص الأول تقريبي (الطول كان غلط)، فلا تقارنين نفسك فيه بدقة.</p>}
+          {scans[0]?.approximate && (
+            <p className="text-caption text-muted">الفحص الأول تقريبي (الطول كان غلط)، فلا تقارنين نفسك فيه بدقة.</p>
+          )}
         </>
       ) : (
         <p className="mt-2 text-muted">نحتاج فحصين فيهم هالمؤشر عشان نرسم الخط.</p>
@@ -386,9 +421,12 @@ function MeasureSheet({ open, onClose, last, today }: { open: boolean; onClose: 
                 return;
               }
             }
-            void saveMeasurement({ date: today, waistCm: waist, armCm: use.arm ? arm : undefined, hipsCm: use.hips ? hips : undefined }).then((rec) =>
-              toast({ message: 'حفظنا القياس', actionLabel: 'تراجعي', onAction: () => void deleteMeasurement(rec.id) }),
-            );
+            void saveMeasurement({
+              date: today,
+              waistCm: waist,
+              armCm: use.arm ? arm : undefined,
+              hipsCm: use.hips ? hips : undefined,
+            }).then((rec) => toast({ message: 'حفظنا القياس', actionLabel: 'تراجعي', onAction: () => void deleteMeasurement(rec.id) }));
             onClose();
           }}
         >
@@ -518,7 +556,9 @@ function Badges() {
       </Card>
       {done.length > 0 && (
         <>
-          <SectionTitle duo="trophy" tone="sun">حققتيها</SectionTitle>
+          <SectionTitle duo="trophy" tone="sun">
+            حققتيها
+          </SectionTitle>
           <ul className="grid grid-cols-2 gap-3">
             {done.map((x) => (
               <li key={x.a.id}>
@@ -528,7 +568,9 @@ function Badges() {
           </ul>
         </>
       )}
-      <SectionTitle duo="target" tone="blue">الجاية</SectionTitle>
+      <SectionTitle duo="target" tone="blue">
+        الجاية
+      </SectionTitle>
       <ul className="grid grid-cols-2 gap-3">
         {todo.map((x) => (
           <li key={x.a.id}>

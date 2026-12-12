@@ -15,10 +15,7 @@ export function Num({ children, className }: { children: ReactNode; className?: 
 }
 
 const NUM = String.raw`\d+(?:[.,]\d+)?%?`;
-const RANGE = new RegExp(
-  `([+−]${NUM}(?:\\s*[–×]\\s*[+−]?${NUM})*|${NUM}(?:\\s*[–×]\\s*[+−]?${NUM})+\\+?|${NUM}\\+)`,
-  'g',
-);
+const RANGE = new RegExp(`([+−]${NUM}(?:\\s*[–×]\\s*[+−]?${NUM})*|${NUM}(?:\\s*[–×]\\s*[+−]?${NUM})+\\+?|${NUM}\\+)`, 'g');
 
 /**
  * Renders Arabic text and isolates every number range / product
@@ -51,7 +48,8 @@ export function T({ children }: { children: string }) {
 export function KgReps({ kg, reps, className }: { kg: string | number; reps?: number; className?: string }) {
   return (
     <span className={className}>
-      <Num>{kg}</Num> كجم{reps !== undefined && (
+      <Num>{kg}</Num> كجم
+      {reps !== undefined && (
         <>
           {' × '}
           <Num>{reps}</Num>
@@ -110,7 +108,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {loading ? (
         <span className="spinner btn-state-in" aria-hidden="true" />
       ) : success ? (
-        <svg width={size === 'lg' ? 24 : 20} height={size === 'lg' ? 24 : 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="btn-state-in" aria-hidden="true">
+        <svg
+          width={size === 'lg' ? 24 : 20}
+          height={size === 'lg' ? 24 : 20}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="btn-state-in"
+          aria-hidden="true"
+        >
           <path className="check-draw" d="M4 12.5l5 5L20 6.5" />
         </svg>
       ) : (
@@ -190,8 +199,18 @@ export function Chip({
   );
 }
 
-export function Card({ children, className, as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li' }) {
-  return <As className={cx('rounded-xl bg-surface shadow-soft', !/(^|\s)p-0(\s|$)/.test(className ?? '') && 'p-4', className)}>{children}</As>;
+export function Card({
+  children,
+  className,
+  as: As = 'section',
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: 'section' | 'div' | 'article' | 'li';
+}) {
+  return (
+    <As className={cx('rounded-xl bg-surface shadow-soft', !/(^|\s)p-0(\s|$)/.test(className ?? '') && 'p-4', className)}>{children}</As>
+  );
 }
 
 /** Tinted note box (one place for the repeated «rounded + soft tint + p-3» pattern). Callers set text color. */
@@ -212,7 +231,12 @@ export function Callout({
   Record<`data-${string}`, string | boolean | undefined>) {
   return (
     <As
-      className={cx('rounded-xl p-3', tone === 'pink' ? 'bg-pink-100' : 'bg-blue-100', outlined && (tone === 'pink' ? 'border-2 border-pink-400' : 'border-2 border-blue-400'), className)}
+      className={cx(
+        'rounded-xl p-3',
+        tone === 'pink' ? 'bg-pink-100' : 'bg-blue-100',
+        outlined && (tone === 'pink' ? 'border-2 border-pink-400' : 'border-2 border-blue-400'),
+        className,
+      )}
       {...rest}
     >
       {children}
@@ -302,17 +326,7 @@ export function ProgressDots({ total, done, current, label }: { total: number; d
   );
 }
 
-export function EmptyState({
-  icon = 'info',
-  title,
-  body,
-  action,
-}: {
-  icon?: IconName;
-  title: string;
-  body?: string;
-  action?: ReactNode;
-}) {
+export function EmptyState({ icon = 'info', title, body, action }: { icon?: IconName; title: string; body?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl bg-surface p-6 text-center shadow-soft">
       <span className="gradient-tile float-idle inline-flex h-14 w-14 items-center justify-center rounded-full text-blue-ink">
@@ -370,7 +384,17 @@ export function Disclosure({
   );
 }
 
-export function SectionTitle({ children, action, duo, tone = 'pink' }: { children: ReactNode; action?: ReactNode; duo?: DuoName; tone?: DuoTone }) {
+export function SectionTitle({
+  children,
+  action,
+  duo,
+  tone = 'pink',
+}: {
+  children: ReactNode;
+  action?: ReactNode;
+  duo?: DuoName;
+  tone?: DuoTone;
+}) {
   return (
     <div className="mb-2 mt-6 flex items-center justify-between gap-2">
       <h2 className="flex items-center gap-2 text-heading">
@@ -464,8 +488,16 @@ export function SwitchRow({
         <span className="block font-semibold">{label}</span>
         {description && <span className="block text-caption text-muted">{description}</span>}
       </span>
-      <span aria-hidden="true" className={cx('relative h-8 w-14 shrink-0 rounded-full transition-colors duration-base', checked ? 'bg-pink-ink' : 'bg-[#B7C2D3]')}>
-        <span className={cx('switch-knob absolute top-1 h-6 w-6 rounded-full bg-surface shadow transition-all duration-base', checked ? 'start-7' : 'start-1')} />
+      <span
+        aria-hidden="true"
+        className={cx('relative h-8 w-14 shrink-0 rounded-full transition-colors duration-base', checked ? 'bg-pink-ink' : 'bg-[#B7C2D3]')}
+      >
+        <span
+          className={cx(
+            'switch-knob absolute top-1 h-6 w-6 rounded-full bg-surface shadow transition-all duration-base',
+            checked ? 'start-7' : 'start-1',
+          )}
+        />
       </span>
     </button>
   );
@@ -503,7 +535,16 @@ export function CheckRow({
         )}
       >
         {checked && (
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path className="check-draw" d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         )}

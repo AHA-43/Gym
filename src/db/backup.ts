@@ -32,7 +32,11 @@ export async function exportAll(): Promise<BackupFile> {
     const rows = await db.table(t).toArray();
     if (t === 'photos') {
       data[t] = await Promise.all(
-        (rows as { id: string; date: string; blob: Blob }[]).map(async (ph) => ({ id: ph.id, date: ph.date, blob: await blobToDataUrl(ph.blob) })),
+        (rows as { id: string; date: string; blob: Blob }[]).map(async (ph) => ({
+          id: ph.id,
+          date: ph.date,
+          blob: await blobToDataUrl(ph.blob),
+        })),
       );
     } else if (t === 'machineSettings') {
       data[t] = await Promise.all(
@@ -46,9 +50,7 @@ export async function exportAll(): Promise<BackupFile> {
   return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data };
 }
 
-export type ValidationResult =
-  | { ok: true; file: BackupFile; counts: Record<TableName, number> }
-  | { ok: false; errorAr: string };
+export type ValidationResult = { ok: true; file: BackupFile; counts: Record<TableName, number> } | { ok: false; errorAr: string };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -65,8 +67,7 @@ export function validateBackup(raw: unknown): ValidationResult {
     counts[t] = rows.length;
   }
   const settings = raw.data.settings as Record<string, unknown>[] | undefined;
-  if (settings?.length && typeof settings[0]?.startDate !== 'string')
-    return { ok: false, errorAr: 'الملف ناقص أو خربان.' };
+  if (settings?.length && typeof settings[0]?.startDate !== 'string') return { ok: false, errorAr: 'الملف ناقص أو خربان.' };
   for (const s of (raw.data.sets ?? []) as Record<string, unknown>[]) {
     if (typeof s.id !== 'string' || typeof s.weight !== 'number' || typeof s.reps !== 'number')
       return { ok: false, errorAr: 'فيه جولات غير صحيحة بالملف.' };
@@ -83,21 +84,32 @@ export async function importAll(file: BackupFile): Promise<void> {
     }),
   );
   const photos = await Promise.all(
-    ((file.data.photos ?? []) as { id: string; date: string; blob: string }[]).map(async (ph) => ({ ...ph, blob: await dataUrlToBlob(ph.blob) })),
+    ((file.data.photos ?? []) as { id: string; date: string; blob: string }[]).map(async (ph) => ({
+      ...ph,
+      blob: await dataUrlToBlob(ph.blob),
+    })),
   );
-  await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
-    for (const t of TABLES) {
-      await db.table(t).clear();
-      const rows = t === 'machineSettings' ? machine : t === 'photos' ? photos : (file.data[t] ?? []);
-      if (rows.length) await db.table(t).bulkPut(rows);
-    }
-  });
+  await db.transaction(
+    'rw',
+    TABLES.map((t) => db.table(t)),
+    async () => {
+      for (const t of TABLES) {
+        await db.table(t).clear();
+        const rows = t === 'machineSettings' ? machine : t === 'photos' ? photos : (file.data[t] ?? []);
+        if (rows.length) await db.table(t).bulkPut(rows);
+      }
+    },
+  );
 }
 
 export async function clearAll(): Promise<void> {
-  await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
-    for (const t of TABLES) await db.table(t).clear();
-  });
+  await db.transaction(
+    'rw',
+    TABLES.map((t) => db.table(t)),
+    async () => {
+      for (const t of TABLES) await db.table(t).clear();
+    },
+  );
 }
 
 /**

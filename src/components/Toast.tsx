@@ -36,14 +36,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       setDx(0);
     }, wait);
   }, []);
-  const show = useCallback((o: ToastOptions) => {
-    window.clearTimeout(timer.current);
-    const t = { ...o, id: Date.now() };
-    setLeaving(false);
-    setDx(0);
-    setToast(t);
-    timer.current = window.setTimeout(() => dismiss(t.id), o.durationMs ?? 4000);
-  }, [dismiss]);
+  const show = useCallback(
+    (o: ToastOptions) => {
+      window.clearTimeout(timer.current);
+      const t = { ...o, id: Date.now() };
+      setLeaving(false);
+      setDx(0);
+      setToast(t);
+      timer.current = window.setTimeout(() => dismiss(t.id), o.durationMs ?? 4000);
+    },
+    [dismiss],
+  );
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // Sheets and overlays ask the toast to step aside so it never covers their options.
   useEffect(() => {
@@ -66,7 +69,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role="status"
             className={`anim-toast pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-lg bg-ink px-4 py-2 text-white shadow-lift${leaving ? ' is-leaving' : ''}`}
-            style={{ translate: dx ? `${dx}px` : undefined, opacity: dx ? 1 - Math.min(0.6, Math.abs(dx) / 200) : undefined, touchAction: 'pan-y' }}
+            style={{
+              translate: dx ? `${dx}px` : undefined,
+              opacity: dx ? 1 - Math.min(0.6, Math.abs(dx) / 200) : undefined,
+              touchAction: 'pan-y',
+            }}
             onPointerDown={(e) => {
               if ((e.target as HTMLElement).closest('button')) return;
               drag.current = e.clientX;

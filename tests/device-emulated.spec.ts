@@ -42,7 +42,11 @@ test('rest timer is timestamp-based: time passing in the background is reflected
         const tx = db.transaction('sessions', 'readwrite');
         const st = tx.objectStore('sessions');
         st.getAll().onsuccess = (e) => {
-          for (const s of (e.target as IDBRequest).result as { restEndsAt?: number }[]) if (s.restEndsAt) { s.restEndsAt -= 600_000; st.put(s); }
+          for (const s of (e.target as IDBRequest).result as { restEndsAt?: number }[])
+            if (s.restEndsAt) {
+              s.restEndsAt -= 600_000;
+              st.put(s);
+            }
         };
         tx.oncomplete = () => res();
         tx.onerror = () => rej(tx.error);
@@ -59,7 +63,10 @@ test('rest timer is timestamp-based: time passing in the background is reflected
 
 test('storage: persistence API is queried and the settings page never crashes without it', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'storage', { configurable: true, value: { persist: async () => false, persisted: async () => false, estimate: async () => ({ usage: 1024, quota: 10_000_000 }) } });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { persist: async () => false, persisted: async () => false, estimate: async () => ({ usage: 1024, quota: 10_000_000 }) },
+    });
   });
   await setup(page);
   await page.goto('/more/settings');

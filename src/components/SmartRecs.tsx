@@ -38,7 +38,12 @@ function RecCard({ r, onApply, onSnooze, onIgnore }: { r: Rec } & Pick<SmartRecs
       <p className="mt-0.5 text-muted">{r.body}</p>
       {r.why && (
         <>
-          <button type="button" className="min-h-tap text-caption font-semibold text-blue-ink underline" aria-expanded={why} onClick={() => setWhy((v) => !v)}>
+          <button
+            type="button"
+            className="min-h-tap text-caption font-semibold text-blue-ink underline"
+            aria-expanded={why}
+            onClick={() => setWhy((v) => !v)}
+          >
             ليش اقترحتي لي كذا؟
           </button>
           {why && (

@@ -1,4 +1,3 @@
-
 ## Swap options (added after user feedback)
 
 - Every main exercise has 2+ swap options and each abs exercise has 1 (`alternativeId` + `moreAlternativeIds`, resolved by `alternativesOf`). A unit test enforces this.

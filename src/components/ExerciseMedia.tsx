@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { IllustrationKey } from '../data/types';
 import { photosFor } from '../data/exercisePhotos';
-import { Illustration } from './Illustration';
+import { Illustration } from '../archive/Illustration';
 
 const FRAME_MS = 1000;
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

@@ -1,5 +1,8 @@
 /** Real photos: src/assets/exercises/<id>/0.jpg (start) and 1.jpg (end). Bundled, so they work offline. */
-const files = import.meta.glob('../assets/exercises/*/*.{jpg,jpeg,webp,png}', { eager: true, import: 'default', query: '?url' }) as Record<string, string>;
+const files = import.meta.glob('../assets/exercises/*/*.{jpg,jpeg,webp,png}', { eager: true, import: 'default', query: '?url' }) as Record<
+  string,
+  string
+>;
 
 const byId = new Map<string, [string?, string?]>();
 for (const [path, url] of Object.entries(files)) {

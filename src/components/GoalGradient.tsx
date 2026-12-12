@@ -23,11 +23,7 @@ export function GoalGradient({ list, onOpen }: { list: readonly MilestoneLike<Ac
   const close = n.pct >= 50;
   return (
     <Card className="mt-3">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="pressable block w-full rounded-lg text-start"
-      >
+      <button type="button" onClick={onOpen} className="pressable block w-full rounded-lg text-start">
         <div className="flex items-center gap-3">
           <span className="gradient-tile inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-navy">
             <DuoIcon name={DUO[n.a.icon]} tone={close ? 'sun' : 'blue'} size={28} />

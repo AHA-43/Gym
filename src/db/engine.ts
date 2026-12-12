@@ -135,18 +135,36 @@ export function computeRecs(data: EngineData, ctx: EngineContext, opts: { includ
   // 3: calories
   const weights = data.habits.filter((h) => h.weightKg).map((h) => ({ date: h.date, kg: h.weightKg! }));
   const kcalDays = data.habits.filter((h) => h.kcal && daysBetween(h.date, ctx.today) >= 0 && daysBetween(h.date, ctx.today) < 14).length;
-  const cal = calorieAdvice({ goal: settings.goal ?? 'cut', today: ctx.today, weights, kcalLoggedDays: kcalDays, target: settings.kcalTarget });
-  if (cal) recs.push(settings.kcalTarget || cal.action.type !== 'kcal' ? cal : { ...cal, actionLabel: 'حددي هدف سعراتك أول', action: { type: 'goto', to: '/habits' } });
+  const cal = calorieAdvice({
+    goal: settings.goal ?? 'cut',
+    today: ctx.today,
+    weights,
+    kcalLoggedDays: kcalDays,
+    target: settings.kcalTarget,
+  });
+  if (cal)
+    recs.push(
+      settings.kcalTarget || cal.action.type !== 'kcal'
+        ? cal
+        : { ...cal, actionLabel: 'حددي هدف سعراتك أول', action: { type: 'goto', to: '/habits' } },
+    );
 
   // 4: deload
   const strainDates = new Set<string>();
-  for (const h of data.habits) if (h.energy === 'low' && daysBetween(h.date, ctx.today) >= 0 && daysBetween(h.date, ctx.today) < 7) strainDates.add(h.date);
+  for (const h of data.habits)
+    if (h.energy === 'low' && daysBetween(h.date, ctx.today) >= 0 && daysBetween(h.date, ctx.today) < 7) strainDates.add(h.date);
   for (const t of data.painTimestamps) {
     const d = new Date(t);
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     if (daysBetween(iso, ctx.today) >= 0 && daysBetween(iso, ctx.today) < 7) strainDates.add(iso);
   }
-  const d = deloadAdvice({ week: ctx.week, lastDeloadWeek: settings.lastDeloadWeek, activeDeloadWeek: settings.deloadWeek, volumes: vols, strainDays7: strainDates.size });
+  const d = deloadAdvice({
+    week: ctx.week,
+    lastDeloadWeek: settings.lastDeloadWeek,
+    activeDeloadWeek: settings.deloadWeek,
+    volumes: vols,
+    strainDays7: strainDates.size,
+  });
   if (d) recs.push(d);
 
   // 5: recovery guard
@@ -165,7 +183,11 @@ export function computeRecs(data: EngineData, ctx: EngineContext, opts: { includ
   // 6: radar (full-template weeks only: from week 5 on)
   const w1 = ctx.week - 2;
   const complete = (w: number) => sessionsInWeek(data, w) >= 3;
-  const stretch = data.sessions.filter((s) => s.stretchDone).map((s) => s.date).sort().at(-1);
+  const stretch = data.sessions
+    .filter((s) => s.stretchDone)
+    .map((s) => s.date)
+    .sort()
+    .at(-1);
   recs.push(
     ...volumeRadar({
       today: ctx.today,
@@ -176,7 +198,9 @@ export function computeRecs(data: EngineData, ctx: EngineContext, opts: { includ
   );
 
   // 7–10: the predictive coach (SFR fingerprint, cross-domain patterns, early stall/fatigue forecast)
-  recs.push(...predictiveAnalysis(data, { week: ctx.week, lastDeloadWeek: settings.lastDeloadWeek, activeDeloadWeek: settings.deloadWeek }).recs);
+  recs.push(
+    ...predictiveAnalysis(data, { week: ctx.week, lastDeloadWeek: settings.lastDeloadWeek, activeDeloadWeek: settings.deloadWeek }).recs,
+  );
 
   const painByExercise: Record<string, number> = {};
   let pain7 = 0;

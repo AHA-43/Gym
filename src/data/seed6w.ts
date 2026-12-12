@@ -33,7 +33,7 @@ interface Prog {
 const E3: Effort = '3+';
 const E2: Effort = '1-2';
 const E0: Effort = '0';
-const same = <T,>(x: T): readonly T[] => Array<T>(WEEKS).fill(x);
+const same = <T>(x: T): readonly T[] => Array<T>(WEEKS).fill(x);
 
 const PROG: Record<string, Prog> = {
   'hip-thrust': { w: [40, 42.5, 45, 47.5, 50, 52.5], reps: [12, 11, 12, 11, 12, 11], eff: [E3, E3, E2, E3, E3, E3] },
@@ -107,7 +107,21 @@ export function seed6Weeks(today = '2026-12-14'): Seed6 {
             },
       );
       const startedAt = dt(date);
-      sessions.push({ id, date, dayId, week: wk + 1, startedAt, finishedAt: startedAt + 3_000_000, status: 'done', light: false, blocks, blockIndex: blocks.length, cursor: 0, warmupDone: true, stretchDone: wk % 2 === 0 });
+      sessions.push({
+        id,
+        date,
+        dayId,
+        week: wk + 1,
+        startedAt,
+        finishedAt: startedAt + 3_000_000,
+        status: 'done',
+        light: false,
+        blocks,
+        blockIndex: blocks.length,
+        cursor: 0,
+        warmupDone: true,
+        stretchDone: wk % 2 === 0,
+      });
       if (dayId === 'D') continue;
 
       // deterministic: ~40% of lifting days follow a low-carb day

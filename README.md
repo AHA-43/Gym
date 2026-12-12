@@ -8,6 +8,7 @@ The core training experience stores records on the device via IndexedDB. The app
 - **Privacy:** workout records are stored locally. Optional web push uses a server to manage subscriptions and deliver reminders.
 
 ## Commands
+
 ```bash
 npm install
 npm run dev          # http://localhost:5173  (add ?date=2026-11-29 to preview another day)
@@ -21,6 +22,7 @@ node scripts/gen-icons.mjs          # regenerate PWA icons + iOS splash screens
 ```
 
 ## Folders
+
 ```
 src/data/       PDF content as typed data (exercises, days, program, InBody, nutrition, guide)
 src/logic/      Pure coaching logic + tests (phases, progression, honesty test, stats, session model)
@@ -32,22 +34,27 @@ docs/           Discovery, decisions, design/HCI notes, Arabic user guide
 ```
 
 ## Common changes
+
 - **Change a weight, rep range or text:** edit `src/data/*.ts`. Tests in `src/data/data.test.ts` guard integrity.
 - **Change a progression rule:** edit `src/logic/progression.ts` and add a case in `progression.test.ts`.
 - **Change the data schema:** add `this.version(2).stores({...}).upgrade(...)` in `src/db/schema.ts`. Never edit version 1.
 - **Add a cloud sync later:** wrap the functions in `src/db/repo.ts`. Screens only use the repository.
-- **Add an exercise illustration:** add a key to `IllustrationKey` and a scene in `src/components/Illustration.tsx`, posed with `SideFigure` / `FrontFigure`.
+- **Add an exercise illustration:** add a key to `IllustrationKey` and a scene in `src/archive/Illustration.tsx`, posed with `SideFigure` / `FrontFigure`.
 
 ## Font licence
+
 Thmanyah Sans is used with the owner's permission (licence: `src/assets/fonts/THMANYAH-LICENSE.pdf`).
+
 - It may only ship inside the compiled app.
 - Keep this repository **private**.
 - Never publish or share the font files on their own.
 
 ## Deploy (Vercel)
+
 The project `khotati` is linked to this repo and deploys on every push to the production branch (`claude/khotati-gym-pwa-f0da12`). Settings are in `vercel.json`.
 
 To set it up again from scratch:
+
 1. Go to vercel.com → **Add New… → Project** → import `AHA-43/Gym`.
 2. Set Framework to **Vite**, Build to `npm run build`, Output to `dist`. These are read from `vercel.json`.
 3. Click **Deploy**.
@@ -60,6 +67,7 @@ To set it up again from scratch:
 Docs: `docs/01-discovery.md`, `docs/02-content-and-coach-decisions.md`, `docs/03-design-ux-a11y.md`, `docs/how-to-ar.md` (the guide to send to Asmaa).
 
 ## Daily reminders (Web Push)
+
 - **Client:** `src/lib/push.ts`, `src/components/Reminders.tsx`; push handlers are in `public/push-sw.js` (imported into the Workbox SW).
 - **Server (Vercel Functions):**
   - `api/push/key`, `subscribe`, `unsubscribe`, `done` (skip today after training), `test`.

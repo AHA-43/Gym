@@ -65,7 +65,8 @@ export function App() {
   const reminder = settings?.reminder;
   const movedReminder = useRef(false);
   useEffect(() => {
-    if (!settings || !reminder?.enabled || (reminder.hour === 6 && reminder.minute === 30) || movedReminder.current || settings.pause) return;
+    if (!settings || !reminder?.enabled || (reminder.hour === 6 && reminder.minute === 30) || movedReminder.current || settings.pause)
+      return;
     movedReminder.current = true;
     void enableReminders({ hour: 6, minute: 30, days: reminder.days, name: settings.name?.trim() || 'اسما' }).then((res) => {
       if (res === 'ok') void updateSettings({ reminder: { ...reminder, hour: 6, minute: 30 } });
@@ -154,7 +155,14 @@ export function App() {
 
   const hideTabs = FULLSCREEN.some((p) => loc.pathname.startsWith(p));
   const inSession = loc.pathname.startsWith('/workout') || loc.pathname.startsWith('/cardio') || loc.pathname.startsWith('/home-workout');
-  const showWelcome = welcome && !alreadyWelcomed() && settings.onboarded && !free && !loc.pathname.startsWith('/workout') && !loc.pathname.startsWith('/cardio') && !loc.pathname.startsWith('/home-workout');
+  const showWelcome =
+    welcome &&
+    !alreadyWelcomed() &&
+    settings.onboarded &&
+    !free &&
+    !loc.pathname.startsWith('/workout') &&
+    !loc.pathname.startsWith('/cardio') &&
+    !loc.pathname.startsWith('/home-workout');
   const showTour = settings.onboarded && !settings.tourSeen && !showWelcome && !free && !inSession;
   return (
     <SyncContext.Provider value={{ status: sync.status, run: sync.run, signOut: sync.signOut }}>
@@ -166,7 +174,10 @@ export function App() {
           </button>
         </div>
       )}
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-surface focus:p-3">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-surface focus:p-3"
+      >
         تخطي إلى المحتوى
       </a>
       <Suspense fallback={<Loading />}>
@@ -213,7 +224,8 @@ export function App() {
         }
       >
         <p className="text-muted" data-testid="sync-conflict">
-          حسابك فيه بيانات محفوظة، وهالجوال فيه بيانات مختلفة. ما نبدّل شي بدون اختيارك. أي اختيار ما يضيّع شي: النسخة اللي ما اخترتيها تنحفظ في السيرفر كنسخة قديمة.
+          حسابك فيه بيانات محفوظة، وهالجوال فيه بيانات مختلفة. ما نبدّل شي بدون اختيارك. أي اختيار ما يضيّع شي: النسخة اللي ما اخترتيها تنحفظ
+          في السيرفر كنسخة قديمة.
         </p>
       </BottomSheet>
     </SyncContext.Provider>

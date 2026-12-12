@@ -17,7 +17,19 @@ function hintsOff(): boolean {
  * Just-in-time coach-mark: a small card shown once, right where the feature lives,
  * instead of explaining everything up front in a tour. Dismissal is remembered.
  */
-export function Hint({ id, icon = 'sparkle', title, children, className }: { id: string; icon?: DuoName; title?: string; children: string; className?: string }) {
+export function Hint({
+  id,
+  icon = 'sparkle',
+  title,
+  children,
+  className,
+}: {
+  id: string;
+  icon?: DuoName;
+  title?: string;
+  children: string;
+  className?: string;
+}) {
   const settings = useSettings();
   const [leaving, setLeaving] = useState(false);
   if (!settings || !settings.onboarded || hintsOff()) return null;

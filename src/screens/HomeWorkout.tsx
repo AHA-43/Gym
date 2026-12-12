@@ -78,7 +78,21 @@ export default function HomeWorkout() {
   );
 }
 
-function HomeFlow({ today, week, nextDay, sound, lowDay, history }: { today: string; week: number; nextDay: DayId; sound: boolean; lowDay: boolean; history: HomeSession[] }) {
+function HomeFlow({
+  today,
+  week,
+  nextDay,
+  sound,
+  lowDay,
+  history,
+}: {
+  today: string;
+  week: number;
+  nextDay: DayId;
+  sound: boolean;
+  lowDay: boolean;
+  history: HomeSession[];
+}) {
   const nav = useNavigate();
   const toast = useToast();
   const [draft, setDraft] = useState<Draft | null>(() => loadDraft(today));
@@ -196,11 +210,7 @@ function HomeFlow({ today, week, nextDay, sound, lowDay, history }: { today: str
                 <p className="text-caption text-muted">{w.focusAr}</p>
               </div>
               <div className="flex flex-col items-end gap-1">
-                {w.id === suggested.id && (
-                  <Badge tone="pink">
-                    {`يناسب ${DAYS[nextDay].nameAr}`}
-                  </Badge>
-                )}
+                {w.id === suggested.id && <Badge tone="pink">{`يناسب ${DAYS[nextDay].nameAr}`}</Badge>}
                 <Badge tone="blue" icon="clock">
                   ~<Num>{homeMinutes(w, week, light)}</Num> د
                 </Badge>
@@ -216,7 +226,10 @@ function HomeFlow({ today, week, nextDay, sound, lowDay, history }: { today: str
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{ex.nameAr}</p>
                       <p className="text-caption text-muted">
-                        <Num>{rx.sets} × {repsLabel(...rx.target)}</Num> {rx.unit === 'secs' ? 'ثانية' : ''} {rx.perSide ? 'لكل جهة' : ''}
+                        <Num>
+                          {rx.sets} × {repsLabel(...rx.target)}
+                        </Num>{' '}
+                        {rx.unit === 'secs' ? 'ثانية' : ''} {rx.perSide ? 'لكل جهة' : ''}
                         {ex.equipment === 'chair' && ' · كرسي'}
                       </p>
                     </div>
@@ -224,7 +237,14 @@ function HomeFlow({ today, week, nextDay, sound, lowDay, history }: { today: str
                 );
               })}
             </ul>
-            <Button size="lg" block className="mt-3" variant={w.id === suggested.id ? 'primary' : 'secondary'} iconEnd="next" onClick={() => start(w)}>
+            <Button
+              size="lg"
+              block
+              className="mt-3"
+              variant={w.id === suggested.id ? 'primary' : 'secondary'}
+              iconEnd="next"
+              onClick={() => start(w)}
+            >
               ابدئي {w.nameAr}
             </Button>
           </Card>
@@ -295,7 +315,10 @@ function HomeRun({
             {workout.nameAr} · تمرين <Num>{draft.idx + 1}</Num> من <Num>{total}</Num>
           </p>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-pink-100" role="img" aria-label={`تمرين ${draft.idx + 1} من ${total}`}>
-            <div className="journey-fill h-full rounded-full transition-all duration-slow" style={{ width: `${((draft.idx + draft.setIdx / rx.sets) / total) * 100}%` }} />
+            <div
+              className="journey-fill h-full rounded-full transition-all duration-slow"
+              style={{ width: `${((draft.idx + draft.setIdx / rx.sets) / total) * 100}%` }}
+            />
           </div>
         </div>
       </div>
@@ -315,11 +338,14 @@ function HomeRun({
 
       <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-blue-100 p-3">
         <p className="font-semibold text-blue-ink">
-          الجولة <Num>{draft.setIdx + 1}</Num> من <Num>{rx.sets}</Num> · الهدف <Num>{repsLabel(...rx.target)}</Num> {ex.mode === 'hold' ? 'ثانية' : 'تكرار'}
+          الجولة <Num>{draft.setIdx + 1}</Num> من <Num>{rx.sets}</Num> · الهدف <Num>{repsLabel(...rx.target)}</Num>{' '}
+          {ex.mode === 'hold' ? 'ثانية' : 'تكرار'}
         </p>
         <ProgressDots total={rx.sets} done={draft.setIdx} label={`الجولة ${draft.setIdx + 1} من ${rx.sets}`} />
       </div>
-      {hint === 'progress' && <p className="mt-2 rounded-lg bg-success-bg p-2 text-success">وصلتي أعلى عدد المرة اللي فاتت! جربي: {ex.harder}</p>}
+      {hint === 'progress' && (
+        <p className="mt-2 rounded-lg bg-success-bg p-2 text-success">وصلتي أعلى عدد المرة اللي فاتت! جربي: {ex.harder}</p>
+      )}
       {hint === 'first' && <p className="mt-2 text-caption text-muted">أول مرة؟ ابدئي بالعدد الأقل وركزي على الشكل الصح.</p>}
 
       <details className="mt-2 rounded-xl bg-surface p-3 shadow-soft" open={hint === 'first'}>
@@ -347,7 +373,24 @@ function HomeRun({
           <Stepper label={rx.perSide ? 'التكرارات (لكل جهة)' : 'التكرارات'} value={value} onChange={setValue} step={1} min={1} max={60} />
         </div>
       ) : (
-        <HoldTimer value={value} onChange={setValue} holdEnd={holdEnd} onStart={() => { unlockAudio(); holdStart.current = Date.now(); setHoldEnd(Date.now() + value * 1000); }} onStop={() => { const secs = Math.max(1, Math.round((Date.now() - holdStart.current) / 1000)); logSet(Math.min(secs, value)); }} onDone={() => { playTimerEnd(sound); logSet(value); }} />
+        <HoldTimer
+          value={value}
+          onChange={setValue}
+          holdEnd={holdEnd}
+          onStart={() => {
+            unlockAudio();
+            holdStart.current = Date.now();
+            setHoldEnd(Date.now() + value * 1000);
+          }}
+          onStop={() => {
+            const secs = Math.max(1, Math.round((Date.now() - holdStart.current) / 1000));
+            logSet(Math.min(secs, value));
+          }}
+          onDone={() => {
+            playTimerEnd(sound);
+            logSet(value);
+          }}
+        />
       )}
 
       <div className="flex-1" />
@@ -474,9 +517,21 @@ function HomeRest({
     return undefined;
   }, [left, sound, onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label="وقت الراحة" className="anim-overlay fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg px-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="وقت الراحة"
+      className="anim-overlay fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg px-4"
+    >
       <p className="text-heading">{left === 0 ? 'يلا نكمل!' : 'خذي راحتك'}</p>
-      <Ring timer value={total ? Math.min(1, left / total) : 0} size={200} stroke={14} color={left === 0 ? colors.success.DEFAULT : colors.pink.ink} label={`باقي ${left} ثانية`}>
+      <Ring
+        timer
+        value={total ? Math.min(1, left / total) : 0}
+        size={200}
+        stroke={14}
+        color={left === 0 ? colors.success.DEFAULT : colors.pink.ink}
+        label={`باقي ${left} ثانية`}
+      >
         <span className="num text-[3rem] font-bold leading-none">{left}</span>
         <span className="text-caption text-muted">ثانية</span>
       </Ring>

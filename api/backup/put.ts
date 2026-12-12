@@ -6,7 +6,8 @@ import { readJson } from '../_lib/store.js';
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).end();
   const body = readJson(req.body) as { id?: unknown; payload?: unknown } | null;
-  if (!validId(body?.id) || typeof body.payload !== 'string' || body.payload.length > MAX_BYTES) return res.status(400).json({ error: 'invalid' });
+  if (!validId(body?.id) || typeof body.payload !== 'string' || body.payload.length > MAX_BYTES)
+    return res.status(400).json({ error: 'invalid' });
   let enc: { app?: unknown; v?: unknown } | null = null;
   try {
     enc = JSON.parse(body.payload) as { app?: unknown; v?: unknown };

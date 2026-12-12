@@ -77,7 +77,13 @@ export function seededRng(seed: number): () => number {
  * Permutation p-value for a statistic that may include a SEARCH (e.g. best split):
  * `stat(scores)` is recomputed on shuffled scores; p = (1 + #{perm ≥ observed}) / (1 + perms).
  */
-export function permutationP(scores: readonly number[], stat: (scores: readonly number[]) => number, observed: number, perms = 400, seed = 7): number {
+export function permutationP(
+  scores: readonly number[],
+  stat: (scores: readonly number[]) => number,
+  observed: number,
+  perms = 400,
+  seed = 7,
+): number {
   const rnd = seededRng(seed);
   const arr = [...scores];
   let ge = 0;

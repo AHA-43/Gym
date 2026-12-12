@@ -36,7 +36,11 @@ export function avgCycleLength(ps: readonly Period[]): number {
 
 /** Average period length from finished periods (2–8 days, default 5). */
 export function avgPeriodLength(ps: readonly Period[]): number {
-  const lens = ps.filter((p) => p.end).map((p) => daysBetween(p.start, p.end!) + 1).filter((n) => n >= 1 && n <= 12).slice(-6);
+  const lens = ps
+    .filter((p) => p.end)
+    .map((p) => daysBetween(p.start, p.end!) + 1)
+    .filter((n) => n >= 1 && n <= 12)
+    .slice(-6);
   return lens.length ? Math.round(clamp(avg(lens), 2, 8)) : DEFAULT_PERIOD;
 }
 
@@ -72,7 +76,18 @@ export function cycleStatus(ps: readonly Period[], today: ISODate): CycleStatus 
   const periodLength = avgPeriodLength(ps);
   const last = s.at(-1);
   if (!last) {
-    return { day: null, phase: null, onPeriod: false, openPeriod: null, nextStart: null, daysUntilNext: null, cycleLength, periodLength, nextRange: null, daysLate: 0 };
+    return {
+      day: null,
+      phase: null,
+      onPeriod: false,
+      openPeriod: null,
+      nextStart: null,
+      daysUntilNext: null,
+      cycleLength,
+      periodLength,
+      nextRange: null,
+      daysLate: 0,
+    };
   }
   const day = daysBetween(last.start, today) + 1;
   const open = !last.end && day <= 10 ? last : null;
@@ -80,13 +95,7 @@ export function cycleStatus(ps: readonly Period[], today: ISODate): CycleStatus 
   let nextStart = addDays(last.start, cycleLength);
   while (nextStart <= today && !onPeriod) nextStart = addDays(nextStart, cycleLength);
   const ovulationDay = cycleLength - 14;
-  const phase: CyclePhase = onPeriod
-    ? 'period'
-    : day < ovulationDay - 1
-      ? 'follicular'
-      : day <= ovulationDay + 1
-        ? 'ovulation'
-        : 'luteal';
+  const phase: CyclePhase = onPeriod ? 'period' : day < ovulationDay - 1 ? 'follicular' : day <= ovulationDay + 1 ? 'ovulation' : 'luteal';
   const half = clamp(Math.round(cycleSpread(ps) / 2), 1, 4);
   const expected = addDays(last.start, cycleLength);
   const daysLate = !onPeriod && today > expected ? daysBetween(expected, today) : 0;

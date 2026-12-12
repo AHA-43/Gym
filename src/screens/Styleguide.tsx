@@ -4,7 +4,7 @@ import { LineChart, Sparkline } from '../components/Chart';
 import { Icon, type IconName } from '../components/Icon';
 import { ALL_DUO, DuoTile, type DuoTone } from '../components/DuoIcon';
 import { ExerciseMedia } from '../components/ExerciseMedia';
-import { Illustration } from '../components/Illustration';
+import { Illustration } from '../archive/Illustration';
 import exerciseMap from '../../exercise-map.json';
 import { Ring } from '../components/Ring';
 import { Stepper } from '../components/Stepper';
@@ -35,7 +35,9 @@ import { HOME_EXERCISES } from '../data/home';
 
 function contrast(a: string, b: string): number {
   const lum = (h: string) => {
-    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    const [r, g, bl] = [1, 3, 5]
+      .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
   };
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
@@ -60,15 +62,70 @@ const SWATCHES: { name: string; hex: string; text?: boolean }[] = [
 ];
 
 const ILLUS: IllustrationKey[] = [
-  'hip-thrust', 'leg-curl', 'lat-pulldown', 'chest-press', 'triceps-pushdown', 'seated-cable-row', 'shoulder-press', 'lateral-raise',
-  'biceps-curl', 'leg-press', 'hip-abduction', 'close-grip-pulldown', 'ab-crunch', 'pallof-press', 'high-foot-leg-press', 'leg-curl-other',
-  'seated-row-machine', 'pec-deck', 'reverse-pec-deck', 'seated-dip', 'cable-lateral-raise', 'cable-curl', 'leg-extension', 'cable-hip-abduction', 'treadmill', 'elliptical', 'bike',
-  'home-glute-bridge', 'home-squat', 'home-lunge', 'home-leg-raise', 'home-donkey-kick', 'home-pushup', 'home-plank', 'home-bird-dog', 'home-dead-bug', 'home-superman',
+  'hip-thrust',
+  'leg-curl',
+  'lat-pulldown',
+  'chest-press',
+  'triceps-pushdown',
+  'seated-cable-row',
+  'shoulder-press',
+  'lateral-raise',
+  'biceps-curl',
+  'leg-press',
+  'hip-abduction',
+  'close-grip-pulldown',
+  'ab-crunch',
+  'pallof-press',
+  'high-foot-leg-press',
+  'leg-curl-other',
+  'seated-row-machine',
+  'pec-deck',
+  'reverse-pec-deck',
+  'seated-dip',
+  'cable-lateral-raise',
+  'cable-curl',
+  'leg-extension',
+  'cable-hip-abduction',
+  'treadmill',
+  'elliptical',
+  'bike',
+  'home-glute-bridge',
+  'home-squat',
+  'home-lunge',
+  'home-leg-raise',
+  'home-donkey-kick',
+  'home-pushup',
+  'home-plank',
+  'home-bird-dog',
+  'home-dead-bug',
+  'home-superman',
 ];
 
-const illustrationOf = (id: string): IllustrationKey => (HOME_EXERCISES[id]?.illustration ?? findExercise(id)?.illustration ?? (id as IllustrationKey));
+const illustrationOf = (id: string): IllustrationKey =>
+  HOME_EXERCISES[id]?.illustration ?? findExercise(id)?.illustration ?? (id as IllustrationKey);
 
-const ICONS: IconName[] = ['next', 'back', 'check', 'play', 'close', 'plus', 'minus', 'clock', 'info', 'alert', 'list', 'settings', 'swap', 'later', 'feather', 'heart', 'trophy', 'star', 'camera', 'ruler'];
+const ICONS: IconName[] = [
+  'next',
+  'back',
+  'check',
+  'play',
+  'close',
+  'plus',
+  'minus',
+  'clock',
+  'info',
+  'alert',
+  'list',
+  'settings',
+  'swap',
+  'later',
+  'feather',
+  'heart',
+  'trophy',
+  'star',
+  'camera',
+  'ruler',
+];
 
 export default function Styleguide() {
   const toast = useToast();
@@ -116,7 +173,9 @@ export default function Styleguide() {
       </Card>
 
       <SectionTitle duo="sparkle">أيقونات خطتي (Duotone)</SectionTitle>
-      <p className="mb-2 text-caption text-muted">مرسومة خصيصًا: خط كحلي 1.8 + لمسة لون (وردي، أزرق، نعناعي، شمسي). <bdi dir="ltr">{ALL_DUO.length}</bdi> أيقونة.</p>
+      <p className="mb-2 text-caption text-muted">
+        مرسومة خصيصًا: خط كحلي 1.8 + لمسة لون (وردي، أزرق، نعناعي، شمسي). <bdi dir="ltr">{ALL_DUO.length}</bdi> أيقونة.
+      </p>
       <ul className="grid grid-cols-6 gap-2" aria-label="مجموعة الأيقونات">
         {ALL_DUO.map((n, i) => (
           <li key={n} className="flex justify-center" title={n}>
@@ -148,14 +207,27 @@ export default function Styleguide() {
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         <Badge>أزرق</Badge>
-        <Badge tone="pink" icon="trophy">رقم جديد</Badge>
-        <Badge tone="success" icon="check">خلص</Badge>
+        <Badge tone="pink" icon="trophy">
+          رقم جديد
+        </Badge>
+        <Badge tone="success" icon="check">
+          خلص
+        </Badge>
         <Badge tone="warning">تقريبي</Badge>
         <Badge tone="neutral">محايد</Badge>
       </div>
 
       <SectionTitle>التحكم</SectionTitle>
-      <SegmentedControl label="مثال" value={seg} onChange={setSeg} options={[{ value: 'a', label: 'القوة' }, { value: 'b', label: 'الجسم' }, { value: 'c', label: 'ثالث' }]} />
+      <SegmentedControl
+        label="مثال"
+        value={seg}
+        onChange={setSeg}
+        options={[
+          { value: 'a', label: 'القوة' },
+          { value: 'b', label: 'الجسم' },
+          { value: 'c', label: 'ثالث' },
+        ]}
+      />
       <div className="mt-3">
         <Stepper label="الوزن" unit="كجم" value={w} onChange={setW} step={2.5} />
       </div>
@@ -173,13 +245,26 @@ export default function Styleguide() {
         <Sparkline values={[10, 12.5, 12.5, 15, 17.5]} label="مثال" />
       </Card>
       <Card className="mt-3">
-        <LineChart title="مثال" unit="كجم" points={[{ label: '1 ديسمبر', value: 15 }, { label: '8 ديسمبر', value: 17.5 }, { label: '15 ديسمبر', value: 17.5 }, { label: '22 ديسمبر', value: 20 }]} />
+        <LineChart
+          title="مثال"
+          unit="كجم"
+          points={[
+            { label: '1 ديسمبر', value: 15 },
+            { label: '8 ديسمبر', value: 17.5 },
+            { label: '15 ديسمبر', value: 17.5 },
+            { label: '22 ديسمبر', value: 20 },
+          ]}
+        />
       </Card>
 
       <SectionTitle>الطبقات</SectionTitle>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={() => setSheet(true)}>ورقة سفلية</Button>
-        <Button variant="secondary" onClick={() => toast({ message: 'انحفظت الجولة', actionLabel: 'تراجعي', onAction: () => {} })}>تنبيه مع تراجع</Button>
+        <Button variant="secondary" onClick={() => setSheet(true)}>
+          ورقة سفلية
+        </Button>
+        <Button variant="secondary" onClick={() => toast({ message: 'انحفظت الجولة', actionLabel: 'تراجعي', onAction: () => {} })}>
+          تنبيه مع تراجع
+        </Button>
       </div>
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="ورقة سفلية">
         <p>الإجراءات الثانوية تكون هنا (قانون هيك).</p>

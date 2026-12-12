@@ -88,7 +88,12 @@ export default function SettingsScreen() {
     const r = await uploadCloud(code);
     setCloudBusy(false);
     if (r === 'ok') await updateSettings({ cloudBackup: { code, lastAt: new Date().toISOString() } });
-    else setCloudMsg(r === 'too-big' ? 'حجم بياناتك أكبر من الحد للنسخة السحابية. استخدمي النسخة بالملف.' : 'ما قدرنا نرفع الحين. تأكدي من النت وجرّبي بعد شوي.');
+    else
+      setCloudMsg(
+        r === 'too-big'
+          ? 'حجم بياناتك أكبر من الحد للنسخة السحابية. استخدمي النسخة بالملف.'
+          : 'ما قدرنا نرفع الحين. تأكدي من النت وجرّبي بعد شوي.',
+      );
   };
   const uploadNow = async () => {
     if (!cloud) return;
@@ -113,7 +118,13 @@ export default function SettingsScreen() {
     const r = await downloadCloud(codeIn);
     setCloudBusy(false);
     if (typeof r === 'string') {
-      setCloudMsg(r === 'not-found' ? 'ما لقينا نسخة بهالرمز. تأكدي من الرمز.' : r === 'bad-code' ? 'الرمز غير صحيح أو الملف تالف.' : 'ما قدرنا نتصل. تأكدي من النت.');
+      setCloudMsg(
+        r === 'not-found'
+          ? 'ما لقينا نسخة بهالرمز. تأكدي من الرمز.'
+          : r === 'bad-code'
+            ? 'الرمز غير صحيح أو الملف تالف.'
+            : 'ما قدرنا نتصل. تأكدي من النت.',
+      );
       return;
     }
     setRestoreOpen(false);
@@ -190,12 +201,16 @@ export default function SettingsScreen() {
         <h1 className="text-title">الإعدادات</h1>
       </div>
 
-      <SectionTitle duo="bell" tone="sun">التذكير اليومي</SectionTitle>
+      <SectionTitle duo="bell" tone="sun">
+        التذكير اليومي
+      </SectionTitle>
       <div id="reminders">
         <RemindersCard settings={s} />
       </div>
 
-      <SectionTitle duo="calendar" tone="blue">البرنامج</SectionTitle>
+      <SectionTitle duo="calendar" tone="blue">
+        البرنامج
+      </SectionTitle>
       <Card>
         <label className="mb-3 block font-semibold">
           اسمك (للترحيب)
@@ -323,17 +338,32 @@ export default function SettingsScreen() {
         </p>
       </Card>
 
-      <SectionTitle duo="lock" tone="blue">بياناتك</SectionTitle>
+      <SectionTitle duo="lock" tone="blue">
+        بياناتك
+      </SectionTitle>
       <div className="mb-3" data-testid="account-card">
         <AccountCard settings={s} />
       </div>
       {!cloud && !s.account && (s.lastBackupAt === undefined || (backupAgeDays(s.lastBackupAt) ?? 0) >= 7) && (
         <Callout tone="pink" outlined className="mb-3" role="note" data-testid="delete-warning">
           <p className="font-bold text-pink-ink">قبل أي حذف للتطبيق ⚠️</p>
-          <p className="mt-1 text-navy">حذف التطبيق من الشاشة الرئيسية يمسح كل تمارينك وأوزانك. ما عندك نسخة حديثة، فخذي نسخة الحين، أو فعّلي النسخة السحابية المشفّرة.</p>
+          <p className="mt-1 text-navy">
+            حذف التطبيق من الشاشة الرئيسية يمسح كل تمارينك وأوزانك. ما عندك نسخة حديثة، فخذي نسخة الحين، أو فعّلي النسخة السحابية المشفّرة.
+          </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button icon="download" onClick={() => void doPlainExport()}>خذي نسخة بملف</Button>
-            <Button variant="secondary" icon="lock" onClick={() => { setCloudMsg(null); setCloudOpen(true); }}>السحابة المشفّرة</Button>
+            <Button icon="download" onClick={() => void doPlainExport()}>
+              خذي نسخة بملف
+            </Button>
+            <Button
+              variant="secondary"
+              icon="lock"
+              onClick={() => {
+                setCloudMsg(null);
+                setCloudOpen(true);
+              }}
+            >
+              السحابة المشفّرة
+            </Button>
           </div>
         </Callout>
       )}
@@ -348,27 +378,76 @@ export default function SettingsScreen() {
           }
           onClick={() => void doPlainExport()}
         />
-        <RowLink icon="lock" title="نسخة مشفّرة بكلمة سر" subtitle="لو نسيتي الكلمة ما نقدر نرجّعها" onClick={() => { setPw(''); setPwErr(null); setEncOut(true); }} />
+        <RowLink
+          icon="lock"
+          title="نسخة مشفّرة بكلمة سر"
+          subtitle="لو نسيتي الكلمة ما نقدر نرجّعها"
+          onClick={() => {
+            setPw('');
+            setPwErr(null);
+            setEncOut(true);
+          }}
+        />
         {health && (
           <p className="m-2 rounded-lg bg-bg p-3 text-caption text-muted" data-testid="storage-health">
-            {health.persisted === true ? 'التخزين محمي من المسح التلقائي.' : health.persisted === false ? 'المتصفح ممكن يمسح البيانات لو ضاق المكان — خذي نسخة بين فترة وفترة.' : 'حالة حماية التخزين غير معروفة في هذا المتصفح.'}
-            {health.usageBytes != null && health.quotaBytes != null && ` المستخدم ${formatBytes(health.usageBytes)} من ${formatBytes(health.quotaBytes)}.`}
+            {health.persisted === true
+              ? 'التخزين محمي من المسح التلقائي.'
+              : health.persisted === false
+                ? 'المتصفح ممكن يمسح البيانات لو ضاق المكان — خذي نسخة بين فترة وفترة.'
+                : 'حالة حماية التخزين غير معروفة في هذا المتصفح.'}
+            {health.usageBytes != null &&
+              health.quotaBytes != null &&
+              ` المستخدم ${formatBytes(health.usageBytes)} من ${formatBytes(health.quotaBytes)}.`}
             {' النسخة تنحفظ في ملفات جوالك ولا ترتفع لأي مكان تلقائيًا.'}
-            <strong className="block text-navy">انتبهي: حذف التطبيق من الشاشة الرئيسية يمسح كل بياناتك. خذي نسخة قبل أي حذف، وحدّثي بدون حذف.</strong>
+            <strong className="block text-navy">
+              انتبهي: حذف التطبيق من الشاشة الرئيسية يمسح كل بياناتك. خذي نسخة قبل أي حذف، وحدّثي بدون حذف.
+            </strong>
           </p>
         )}
         <RowLink
           icon="lock"
           title="نسخة سحابية مشفّرة (اختياري)"
-          subtitle={cloud ? `مفعّلة${cloud.lastAt ? ` — آخر رفع ${cloud.lastAt.slice(0, 10)}` : ''}` : 'نسخة تلقائية مشفّرة تحميك لو انحذف التطبيق'}
-          onClick={() => { setCloudMsg(null); setCloudOpen(true); }}
+          subtitle={
+            cloud ? `مفعّلة${cloud.lastAt ? ` — آخر رفع ${cloud.lastAt.slice(0, 10)}` : ''}` : 'نسخة تلقائية مشفّرة تحميك لو انحذف التطبيق'
+          }
+          onClick={() => {
+            setCloudMsg(null);
+            setCloudOpen(true);
+          }}
         />
-        <RowLink icon="upload" title="استرجاع برمز السحابة" subtitle="لو ضاعت بياناتك وعندك الرمز" onClick={() => { setCloudMsg(null); setCodeIn(''); setRestoreOpen(true); }} />
+        <RowLink
+          icon="upload"
+          title="استرجاع برمز السحابة"
+          subtitle="لو ضاعت بياناتك وعندك الرمز"
+          onClick={() => {
+            setCloudMsg(null);
+            setCodeIn('');
+            setRestoreOpen(true);
+          }}
+        />
         <RowLink icon="upload" title="استرجاع من نسخة" subtitle="نشوف الملف قبل ما نبدّل شي" onClick={() => fileRef.current?.click()} />
-        <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e.target.files?.[0])} />
-        {importError && <p role="alert" className="m-2 rounded-lg bg-danger-bg p-3 text-danger">{importError}</p>}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => void onFile(e.target.files?.[0])}
+        />
+        {importError && (
+          <p role="alert" className="m-2 rounded-lg bg-danger-bg p-3 text-danger">
+            {importError}
+          </p>
+        )}
         <div className="p-1">
-          <HoldButton title="مسح كل البيانات" body="تقدرين تتراجعين خلال 10 ثواني" icon="trash" holdMs={1400} onConfirm={() => void doReset()} />
+          <HoldButton
+            title="مسح كل البيانات"
+            body="تقدرين تتراجعين خلال 10 ثواني"
+            icon="trash"
+            holdMs={1400}
+            onConfirm={() => void doReset()}
+          />
         </div>
       </Card>
 
@@ -387,8 +466,12 @@ export default function SettingsScreen() {
         footer={
           cloud ? (
             <div className="flex w-full flex-col gap-2">
-              <Button size="lg" className="w-full" disabled={cloudBusy} onClick={() => void uploadNow()}>ارفعي الحين</Button>
-              <Button variant="ghost" className="w-full" onClick={() => void disableCloud()}>أوقفي واحذفي نسختي من السيرفر</Button>
+              <Button size="lg" className="w-full" disabled={cloudBusy} onClick={() => void uploadNow()}>
+                ارفعي الحين
+              </Button>
+              <Button variant="ghost" className="w-full" onClick={() => void disableCloud()}>
+                أوقفي واحذفي نسختي من السيرفر
+              </Button>
             </div>
           ) : (
             <Button size="lg" className="w-full" disabled={cloudBusy} onClick={() => void enableCloud()}>
@@ -404,11 +487,17 @@ export default function SettingsScreen() {
           {cloud && (
             <div className="rounded-xl bg-pink-100 p-3 text-navy">
               <p className="font-semibold">رمز الاسترجاع (احفظيه في مكان آمن، مثل «ملاحظات»):</p>
-              <p dir="ltr" className="mt-1 select-all text-center text-title font-bold tracking-wider" data-testid="recovery-code">{cloud.code}</p>
+              <p dir="ltr" className="mt-1 select-all text-center text-title font-bold tracking-wider" data-testid="recovery-code">
+                {cloud.code}
+              </p>
               <p className="mt-1 text-caption">لو ضاع الرمز وانحذف التطبيق، ما نقدر نرجّع النسخة.</p>
             </div>
           )}
-          {cloudMsg && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-danger">{cloudMsg}</p>}
+          {cloudMsg && (
+            <p role="alert" className="rounded-lg bg-danger-bg p-3 text-danger">
+              {cloudMsg}
+            </p>
+          )}
         </div>
       </BottomSheet>
       <BottomSheet
@@ -416,7 +505,12 @@ export default function SettingsScreen() {
         onClose={() => setRestoreOpen(false)}
         title="استرجاع برمز السحابة"
         footer={
-          <Button size="lg" className="w-full" disabled={cloudBusy || normalizeCode(codeIn).length < 16} onClick={() => void doCloudRestore()}>
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={cloudBusy || normalizeCode(codeIn).length < 16}
+            onClick={() => void doCloudRestore()}
+          >
             {cloudBusy ? 'ثواني…' : 'ابحثي عن نسختي'}
           </Button>
         }
@@ -432,11 +526,19 @@ export default function SettingsScreen() {
           placeholder="XXXX-XXXX-XXXX-XXXX"
           className="min-h-tap w-full rounded-lg border-2 border-line bg-surface px-3 text-center tracking-wider"
         />
-        {cloudMsg && <p role="alert" className="mt-2 rounded-lg bg-danger-bg p-3 text-danger">{cloudMsg}</p>}
+        {cloudMsg && (
+          <p role="alert" className="mt-2 rounded-lg bg-danger-bg p-3 text-danger">
+            {cloudMsg}
+          </p>
+        )}
       </BottomSheet>
       <BottomSheet
         open={encOut || !!encFile}
-        onClose={() => { setEncOut(false); setEncFile(null); setPw(''); }}
+        onClose={() => {
+          setEncOut(false);
+          setEncFile(null);
+          setPw('');
+        }}
         title={encOut ? 'نسخة مشفّرة' : 'الملف مشفّر'}
         footer={
           <Button size="lg" className="w-full" onClick={() => void (encOut ? doEncExport() : doDecrypt())}>
@@ -456,7 +558,11 @@ export default function SettingsScreen() {
           onChange={(e) => setPw(e.target.value)}
           className="min-h-tap w-full rounded-lg border border-line bg-surface px-3"
         />
-        {pwErr && <p role="alert" className="mt-2 text-danger">{pwErr}</p>}
+        {pwErr && (
+          <p role="alert" className="mt-2 text-danger">
+            {pwErr}
+          </p>
+        )}
       </BottomSheet>
 
       <BottomSheet

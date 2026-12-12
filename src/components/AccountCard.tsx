@@ -40,7 +40,9 @@ export function AccountCard({ settings, initialMode = 'up' }: { settings: Settin
           <DuoIcon name="lock" tone="mint" size={28} className="text-navy" />
           حسابك
         </p>
-        <p className="mt-1 text-muted" dir="ltr" style={{ textAlign: 'right' }}>{acc.email}</p>
+        <p className="mt-1 text-muted" dir="ltr" style={{ textAlign: 'right' }}>
+          {acc.email}
+        </p>
         <p className="mt-1" data-testid="sync-status">
           {status === 'signed-out'
             ? 'انتهت جلسة الدخول. سجّلي دخول من جديد.'
@@ -69,7 +71,9 @@ export function AccountCard({ settings, initialMode = 'up' }: { settings: Settin
         <DuoIcon name="lock" tone="mint" size={28} className="text-navy" />
         حساب يحفظ بياناتك
       </p>
-      <p className="mt-1 text-muted">سجّلي بإيميلك مرة وحدة، وبياناتك تنحفظ في قاعدة بيانات وتنزل لجوالك الجديد. حتى لو انحذف التطبيق ما يضيع شي.</p>
+      <p className="mt-1 text-muted">
+        سجّلي بإيميلك مرة وحدة، وبياناتك تنحفظ في قاعدة بيانات وتنزل لجوالك الجديد. حتى لو انحذف التطبيق ما يضيع شي.
+      </p>
       <div className="mt-3">
         <SegmentedControl
           label="نوع الدخول"
@@ -83,23 +87,46 @@ export function AccountCard({ settings, initialMode = 'up' }: { settings: Settin
       </div>
       <label className="mt-3 block font-semibold">
         الإيميل
-        <input type="email" dir="ltr" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 block min-h-tap w-full rounded-lg border-2 border-line bg-surface px-3" />
+        <input
+          type="email"
+          dir="ltr"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="mt-1 block min-h-tap w-full rounded-lg border-2 border-line bg-surface px-3"
+        />
       </label>
       <label className="mt-3 block font-semibold">
         كلمة السر (8 أحرف أو أكثر)
-        <input type="password" dir="ltr" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} className="mt-1 block min-h-tap w-full rounded-lg border-2 border-line bg-surface px-3" />
+        <input
+          type="password"
+          dir="ltr"
+          autoComplete={mode === 'up' ? 'new-password' : 'current-password'}
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+          className="mt-1 block min-h-tap w-full rounded-lg border-2 border-line bg-surface px-3"
+        />
       </label>
       {mode === 'up' && (
         <label className="mt-3 flex items-start gap-2 text-caption text-muted">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-5 w-5" />
-          <span>أوافق إن بياناتي (التمارين والأوزان والتغذية والدورة والإعدادات، بدون الصور) تنحفظ في قاعدة بيانات خاصة بحسابي، ما يشوفها غيري، وتنحذف لو حذفت الحساب.</span>
+          <span>
+            أوافق إن بياناتي (التمارين والأوزان والتغذية والدورة والإعدادات، بدون الصور) تنحفظ في قاعدة بيانات خاصة بحسابي، ما يشوفها غيري،
+            وتنحذف لو حذفت الحساب.
+          </span>
         </label>
       )}
-      {err && <Callout tone="pink" className="mt-3 text-navy" role="alert">{err}</Callout>}
+      {err && (
+        <Callout tone="pink" className="mt-3 text-navy" role="alert">
+          {err}
+        </Callout>
+      )}
       <Button size="lg" className="mt-3 w-full" disabled={busy || (mode === 'up' && !agree) || !email || !pw} onClick={() => void submit()}>
         {busy ? 'ثواني…' : mode === 'up' ? 'سوّي الحساب' : 'دخول'}
       </Button>
-      <p className="mt-2 text-caption text-muted">اختاري كلمة سر تتذكرينها. ما نقدر نسترجعها بالإيميل، لكن بياناتك تبقى محفوظة وتقدرين تسوين حساب جديد وتنقلينها بنسخة احتياطية.</p>
+      <p className="mt-2 text-caption text-muted">
+        اختاري كلمة سر تتذكرينها. ما نقدر نسترجعها بالإيميل، لكن بياناتك تبقى محفوظة وتقدرين تسوين حساب جديد وتنقلينها بنسخة احتياطية.
+      </p>
     </Card>
   );
 }

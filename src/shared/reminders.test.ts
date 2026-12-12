@@ -17,7 +17,12 @@ describe('reminders', () => {
     // 2026-12-13 14:30 UTC = 17:30 Riyadh, Sunday
     expect(localNow(new Date('2026-12-13T14:30:00Z'), 'Asia/Riyadh')).toEqual({ date: '2026-12-13', hour: 17, minute: 30, weekday: 0 });
     // 22:30 UTC Saturday = 01:30 Sunday in Riyadh
-    expect(localNow(new Date('2026-12-12T22:30:00Z'), 'Asia/Riyadh')).toMatchObject({ date: '2026-12-13', hour: 1, minute: 30, weekday: 0 });
+    expect(localNow(new Date('2026-12-12T22:30:00Z'), 'Asia/Riyadh')).toMatchObject({
+      date: '2026-12-13',
+      hour: 1,
+      minute: 30,
+      weekday: 0,
+    });
   });
   it('no fixed weekdays: every day is a training nudge', () => {
     expect([0, 1, 2, 3, 4, 5, 6].map(dayKind)).toEqual(Array(7).fill('train'));
@@ -52,7 +57,13 @@ describe('reminders', () => {
     expect(daySeed('2026-12-14') - daySeed('2026-12-13')).toBe(1);
   });
   it('validates subscription input', () => {
-    const ok = { subscription: { endpoint: 'https://web.push.apple.com/x', keys: { p256dh: 'p', auth: 'a' } }, hour: 17, tz: 'Asia/Riyadh', name: 'اسما', days: 'all' };
+    const ok = {
+      subscription: { endpoint: 'https://web.push.apple.com/x', keys: { p256dh: 'p', auth: 'a' } },
+      hour: 17,
+      tz: 'Asia/Riyadh',
+      name: 'اسما',
+      days: 'all',
+    };
     expect(validRecordInput(ok)).toBe(true);
     expect(validRecordInput({ ...ok, hour: 24 })).toBe(false);
     expect(validRecordInput({ ...ok, hour: 6, minute: 30 })).toBe(true);

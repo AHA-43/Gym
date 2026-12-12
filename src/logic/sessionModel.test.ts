@@ -40,7 +40,14 @@ describe('session model', () => {
     const b = block();
     expect(nextIncompleteCursor(b, 0, [set(0, 0), set(0, 1)], 0)).toBe(1);
     expect(nextIncompleteCursor(b, 0, [set(1, 0), set(1, 1), set(2, 0), set(2, 1)], 2)).toBe(0);
-    expect(nextIncompleteCursor(b, 0, [0, 1, 2].flatMap((i) => [set(i, 0), set(i, 1)]), 0)).toBe(-1);
+    expect(
+      nextIncompleteCursor(
+        b,
+        0,
+        [0, 1, 2].flatMap((i) => [set(i, 0), set(i, 1)]),
+        0,
+      ),
+    ).toBe(-1);
   });
   it('skipped / pain-stopped slots count as complete', () => {
     const b = block();

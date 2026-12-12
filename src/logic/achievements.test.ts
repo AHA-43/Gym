@@ -26,7 +26,12 @@ describe('achievements', () => {
   it('first step, full week, light day and cardio target', () => {
     const i = {
       ...base,
-      doneSessions: [sess(1, 'A'), sess(1, 'B', { light: true }), sess(1, 'C', { cardioMinutes: 15 }), sess(1, 'D', { cardioMinutes: 140 })],
+      doneSessions: [
+        sess(1, 'A'),
+        sess(1, 'B', { light: true }),
+        sess(1, 'C', { cardioMinutes: 15 }),
+        sess(1, 'D', { cardioMinutes: 140 }),
+      ],
     };
     const ids = unlockedIds(i);
     expect(ids).toEqual(expect.arrayContaining(['first-step', 'three', 'full-week', 'listen', 'cardio-150']));

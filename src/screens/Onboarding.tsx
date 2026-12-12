@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
-import { Illustration } from '../components/Illustration';
+import { Illustration } from '../archive/Illustration';
 import { AccountCard } from '../components/AccountCard';
 import { BottomSheet } from '../components/BottomSheet';
 import { Button } from '../components/ui';
@@ -77,12 +77,16 @@ export default function Onboarding() {
             <ol className="space-y-2">
               {(['الأول', 'الثاني', 'الثالث', 'الرابع'] as const).map((o, i) => (
                 <li key={o} className="flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-ink">{i + 1}</span>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-ink">
+                    {i + 1}
+                  </span>
                   <span className="font-semibold">يوم التمرين {o}</span>
                 </li>
               ))}
             </ol>
-            <p className="rounded-lg bg-blue-100 p-3 text-blue-ink">بعد الرابع تبدين أسبوع جديد. 12 أسبوع على 3 مراحل، وأسبوع 13 خفيف. المهم تكملين.</p>
+            <p className="rounded-lg bg-blue-100 p-3 text-blue-ink">
+              بعد الرابع تبدين أسبوع جديد. 12 أسبوع على 3 مراحل، وأسبوع 13 خفيف. المهم تكملين.
+            </p>
           </>
         )}
         {step === 'install' && (
@@ -148,7 +152,9 @@ function Line({ icon, text }: { icon: IconName; text: string }) {
 function InstallStep({ n, icon, text }: { n: number; icon: IconName; text: string }) {
   return (
     <li className="flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
-      <span className="num inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-ink">{n}</span>
+      <span className="num inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-ink">
+        {n}
+      </span>
       <span className="flex-1 font-semibold">{text}</span>
       <Icon name={icon} className="text-blue-ink" />
     </li>

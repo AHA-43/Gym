@@ -18,10 +18,11 @@ describe('food table', () => {
   });
   it('no keyword is claimed by two different foods', () => {
     const seen = new Map<string, string>();
-    for (const f of FOODS) for (const k of f.k) {
-      const o = seen.get(k);
-      expect(o === undefined || o === f.name, `${k}: ${o} vs ${f.name}`).toBe(true);
-      seen.set(k, f.name);
-    }
+    for (const f of FOODS)
+      for (const k of f.k) {
+        const o = seen.get(k);
+        expect(o === undefined || o === f.name, `${k}: ${o} vs ${f.name}`).toBe(true);
+        seen.set(k, f.name);
+      }
   });
 });

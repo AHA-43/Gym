@@ -4,7 +4,12 @@ import { addDays } from '../logic/dates';
 import { planSession } from '../logic/program';
 import type { DayId } from './types';
 
-const OFFSETS: readonly [DayId, number][] = [['A', 0], ['B', 1], ['C', 3], ['D', 5]];
+const OFFSETS: readonly [DayId, number][] = [
+  ['A', 0],
+  ['B', 1],
+  ['C', 3],
+  ['D', 5],
+];
 
 /**
  * Deterministic long-run fixture (1 week … 1 year): steady 4 sessions/week, slow progression that
@@ -45,7 +50,21 @@ export function seedLongRun(weeks: number, today = '2027-12-14'): { data: Engine
             },
       );
       const startedAt = Date.parse(`${date}T10:00:00`);
-      sessions.push({ id, date, dayId, week: wk + 1, startedAt, finishedAt: startedAt + 3_000_000, status: 'done', light: false, blocks, blockIndex: blocks.length, cursor: 0, warmupDone: true, stretchDone: false });
+      sessions.push({
+        id,
+        date,
+        dayId,
+        week: wk + 1,
+        startedAt,
+        finishedAt: startedAt + 3_000_000,
+        status: 'done',
+        light: false,
+        blocks,
+        blockIndex: blocks.length,
+        cursor: 0,
+        warmupDone: true,
+        stretchDone: false,
+      });
       blocks.forEach((b, bi) => {
         if (b.type !== 'lift') return;
         b.slots.forEach((sl, si) => {
@@ -75,7 +94,27 @@ export function seedLongRun(weeks: number, today = '2027-12-14'): { data: Engine
   }
   const habits: HabitLog[] = [];
   for (let d = 0; d < 7 * weeks; d++) {
-    habits.push({ date: addDays(start, d), weightKg: 62 + ((d * 7) % 5) / 10, kcal: 1700 + ((d * 13) % 100), carbsG: 180, proteinG: 95, steps: 7000, sleep: d % 6 !== 0, energy: 'ok' });
+    habits.push({
+      date: addDays(start, d),
+      weightKg: 62 + ((d * 7) % 5) / 10,
+      kcal: 1700 + ((d * 13) % 100),
+      carbsG: 180,
+      proteinG: 95,
+      steps: 7000,
+      sleep: d % 6 !== 0,
+      energy: 'ok',
+    });
   }
-  return { today, week: weeks + 1, data: { settings: { ...DEFAULT_SETTINGS, startDate: start, onboarded: true, goal: 'cut', kcalTarget: 1700 }, sessions, sets, habits, painTimestamps: [], machineJumps: {} } };
+  return {
+    today,
+    week: weeks + 1,
+    data: {
+      settings: { ...DEFAULT_SETTINGS, startDate: start, onboarded: true, goal: 'cut', kcalTarget: 1700 },
+      sessions,
+      sets,
+      habits,
+      painTimestamps: [],
+      machineJumps: {},
+    },
+  };
 }

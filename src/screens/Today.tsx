@@ -148,7 +148,10 @@ function TodayView({
       made.push(s.id);
     }
     toast({
-      message: count > 1 ? `حسبنا ${count} تمارين ✓` : `حسبناه ${first.ordinalAr === 'الأول' ? 'يوم التمرين الأول' : `يوم التمرين ${first.ordinalAr}`} ✓`,
+      message:
+        count > 1
+          ? `حسبنا ${count} تمارين ✓`
+          : `حسبناه ${first.ordinalAr === 'الأول' ? 'يوم التمرين الأول' : `يوم التمرين ${first.ordinalAr}`} ✓`,
       icon: 'check',
       actionLabel: 'تراجعي',
       onAction: () => void Promise.all(made.map((id) => deleteSession(id))),
@@ -189,9 +192,7 @@ function TodayView({
         </div>
         <div className="shrink-0 text-center" data-testid="week-ring">
           <Ring value={doneThisWeek / SESSIONS_PER_WEEK} size={72} stroke={8} label={`أنجزتي ${doneThisWeek} من 4 حصص هالأسبوع`}>
-            <span className="num text-heading font-bold">
-              {doneThisWeek}/4
-            </span>
+            <span className="num text-heading font-bold">{doneThisWeek}/4</span>
           </Ring>
           <p className="mt-0.5 text-caption font-semibold text-muted">هالأسبوع</p>
         </div>
@@ -206,7 +207,9 @@ function TodayView({
           <DuoTile name={PHASE_INFO[cyc.phase].icon} tone="pink" size="sm" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-pink-ink">{PHASE_INFO[cyc.phase].name}</span>
-            <span className="block text-caption text-navy">{cyc.onPeriod ? 'خذيها بهدوء — «يوم خفيف» موجود، والوزن ما يزيد هالأيام.' : PHASE_INFO[cyc.phase].train}</span>
+            <span className="block text-caption text-navy">
+              {cyc.onPeriod ? 'خذيها بهدوء — «يوم خفيف» موجود، والوزن ما يزيد هالأيام.' : PHASE_INFO[cyc.phase].train}
+            </span>
           </span>
           <Icon name="next" size={18} className="shrink-0 text-pink-ink" />
         </button>
@@ -263,7 +266,12 @@ function TodayView({
               {data.ready.reasons.join('، ')}. {data.ready.suggestionAr}
             </Callout>
           )}
-          <TrainingHero dayId={dayId} week={week} suggestLight={lowDay || data.ready?.level === 'low'} onStart={(l) => void start(dayId, l)} />
+          <TrainingHero
+            dayId={dayId}
+            week={week}
+            suggestLight={lowDay || data.ready?.level === 'low'}
+            onStart={(l) => void start(dayId, l)}
+          />
         </>
       ) : (
         <CardioHero week={week} arms={settings.saturdayArms} onStart={() => void start('D')} />
@@ -289,7 +297,9 @@ function TodayView({
           <DuoTile name="palm" tone="sun" size="sm" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{data.homeToday ? 'خلصتي تمرين البيت اليوم' : 'ما تقدرين تروحين النادي؟'}</span>
-            <span className="block text-caption text-muted">{data.homeToday ? 'تقدرين تسوين واحد ثاني لو بغيتي' : 'تمرين بيت خفيف بدون أجهزة، ما يضيع عليك عادتك'}</span>
+            <span className="block text-caption text-muted">
+              {data.homeToday ? 'تقدرين تسوين واحد ثاني لو بغيتي' : 'تمرين بيت خفيف بدون أجهزة، ما يضيع عليك عادتك'}
+            </span>
           </span>
           <Icon name="next" size={18} className="shrink-0 text-muted" />
         </button>
@@ -325,7 +335,13 @@ function TodayView({
           </Button>
         </div>
       )}
-      <EmergencySheet open={emergencyOpen} onClose={() => setEmergencyOpen(false)} week={week} nextDayId={dayId} aiEnabled={!!settings.aiEnabled} />
+      <EmergencySheet
+        open={emergencyOpen}
+        onClose={() => setEmergencyOpen(false)}
+        week={week}
+        nextDayId={dayId}
+        aiEnabled={!!settings.aiEnabled}
+      />
       {data.engine && !data.active && prog.done >= 1 && <BriefCard data={data.engine} today={today} week={week} />}
 
       {data.insight && !data.active && !doneToday && (
@@ -357,13 +373,16 @@ function TodayView({
             أسبوعك
           </h2>
           <p className="text-caption font-semibold text-muted">
-            <Num>{doneThisWeek}</Num> من <Num>4</Num> ·{' '}
-            {doneThisWeek === 0 ? 'عادي، نبدأ اليوم' : 'كل حصة تفرق'}
+            <Num>{doneThisWeek}</Num> من <Num>4</Num> · {doneThisWeek === 0 ? 'عادي، نبدأ اليوم' : 'كل حصة تفرق'}
           </p>
         </div>
         <SessionStrip doneInWeek={doneThisWeek} />
         {!data.active && (
-          <button type="button" onClick={() => setMarkOpen(true)} className="pressable mt-3 min-h-tap w-full rounded-lg bg-bg px-3 text-caption font-semibold text-pink-ink">
+          <button
+            type="button"
+            onClick={() => setMarkOpen(true)}
+            className="pressable mt-3 min-h-tap w-full rounded-lg bg-bg px-3 text-caption font-semibold text-pink-ink"
+          >
             رحتي النادي وما سجلتي؟
           </button>
         )}
@@ -371,106 +390,130 @@ function TodayView({
       </Card>
 
       <div className="mt-3">
-        <Disclosure title="أهدافك وإنجازاتك والمزيد" icon="trophy" defaultOpen={prog.done === 0} hint={`إنجازاتك ${ach?.unlocked.length ?? 0} من ${ach?.list.length ?? 0} · الحصة ${prog.done} من 52`}>
-      {ach && <GoalGradient list={ach.list} onOpen={() => onNav('/progress?tab=badges')} />}
-      {<PlanCard settings={settings} />}
-
-      {(
-        <div className="mt-3">
-          <ChallengeCard weekStart={calStart} />
-        </div>
-      )}
-
-      {prog.done >= 1 && !settings.account && (!settings.lastBackupAt || (backupAgeDays(settings.lastBackupAt) ?? 0) >= 7) && (settings.backupNudgeUntil ?? '') <= today && (
-        <Callout tone="pink" className="mt-3" role="note" data-testid="backup-nudge">
-          <p className="font-bold text-pink-ink">احفظي بياناتك 💾</p>
-          <p className="mt-1 text-navy">
-            تمارينك محفوظة في جوالك بس. لو انحذف التطبيق أو تغيّر الجوال تضيع. نسخة وحدة بضغطة تحميك.
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Button icon="lock" onClick={() => onNav('/more/settings')}>
-              سوّي حساب (الأفضل)
-            </Button>
-            <Button
-              variant="secondary"
-              icon="download"
-              onClick={() =>
-                void exportAll().then(async (f) => {
-                  if (await shareOrDownload(f)) {
-                    await updateSettings({ lastBackupAt: new Date().toISOString() });
-                    toast({ message: 'تمام! احفظيها في «ملفات» أو iCloud', icon: 'check' });
-                  }
-                })
-              }
-            >
-              خذي نسخة الحين
-            </Button>
-            <Button variant="ghost" onClick={() => void updateSettings({ backupNudgeUntil: addDays(today, 7) })}>
-              ذكّريني بعد أسبوع
-            </Button>
-          </div>
-        </Callout>
-      )}
-
-      {!settings.reminder?.enabled && !settings.reminderPromptDismissed && (
-        <div className="mt-3">
-          <RemindersCard settings={settings} compact onDismiss={() => void updateSettings({ reminderPromptDismissed: true })} />
-        </div>
-      )}
-
-      {(status.kind === 'active' || status.kind === 'light-week') && (
-        <Card className="mt-3">
-          <Journey week={week} />
-        </Card>
-      )}
-
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => onNav('/progress?tab=badges')}
-          className="pressable flex flex-col items-center gap-1 rounded-xl bg-surface p-3 text-center shadow-soft"
+        <Disclosure
+          title="أهدافك وإنجازاتك والمزيد"
+          icon="trophy"
+          defaultOpen={prog.done === 0}
+          hint={`إنجازاتك ${ach?.unlocked.length ?? 0} من ${ach?.list.length ?? 0} · الحصة ${prog.done} من 52`}
         >
-          {latest ? (
-            <>
-              <span className="medal inline-flex h-12 w-12 items-center justify-center rounded-full text-white">
-                <DuoIcon name="trophy" tone="sun" size={28} />
-              </span>
-              <p className="font-semibold">{latest.a.title}</p>
-              <p className="text-caption text-muted">
-                إنجازاتك: <Num>{ach?.unlocked.length ?? 0}</Num> من <Num>{ach?.list.length ?? 0}</Num>
-              </p>
-            </>
-          ) : (
-            nextGoal && (
-              <div className="w-full">
-                <AchievementTile a={nextGoal.a} unlocked={false} current={nextGoal.current} target={nextGoal.target} />
-              </div>
-            )
-          )}
-        </button>
-        <button type="button" onClick={() => onNav('/progress?tab=body')} className="pressable rounded-xl bg-surface p-4 text-start shadow-soft">
-          <DuoTile name="scale" tone="blue" size="sm" />
-          <p className="mt-1 font-semibold">فحص InBody</p>
-          <p className="text-caption text-muted">
-            {nextInBody ? (
-              <>
-                الجاي: أسبوع <Num>{nextInBody}</Num>
-                {nextInBody === Math.max(1, week) && <Badge tone="pink" className="ms-1">هالأسبوع</Badge>}
-              </>
-            ) : (
-              'خلصت فحوصات البرنامج'
+          {ach && <GoalGradient list={ach.list} onOpen={() => onNav('/progress?tab=badges')} />}
+          {<PlanCard settings={settings} />}
+
+          {
+            <div className="mt-3">
+              <ChallengeCard weekStart={calStart} />
+            </div>
+          }
+
+          {prog.done >= 1 &&
+            !settings.account &&
+            (!settings.lastBackupAt || (backupAgeDays(settings.lastBackupAt) ?? 0) >= 7) &&
+            (settings.backupNudgeUntil ?? '') <= today && (
+              <Callout tone="pink" className="mt-3" role="note" data-testid="backup-nudge">
+                <p className="font-bold text-pink-ink">احفظي بياناتك 💾</p>
+                <p className="mt-1 text-navy">تمارينك محفوظة في جوالك بس. لو انحذف التطبيق أو تغيّر الجوال تضيع. نسخة وحدة بضغطة تحميك.</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button icon="lock" onClick={() => onNav('/more/settings')}>
+                    سوّي حساب (الأفضل)
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    icon="download"
+                    onClick={() =>
+                      void exportAll().then(async (f) => {
+                        if (await shareOrDownload(f)) {
+                          await updateSettings({ lastBackupAt: new Date().toISOString() });
+                          toast({ message: 'تمام! احفظيها في «ملفات» أو iCloud', icon: 'check' });
+                        }
+                      })
+                    }
+                  >
+                    خذي نسخة الحين
+                  </Button>
+                  <Button variant="ghost" onClick={() => void updateSettings({ backupNudgeUntil: addDays(today, 7) })}>
+                    ذكّريني بعد أسبوع
+                  </Button>
+                </div>
+              </Callout>
             )}
-          </p>
-          {wd === 0 && <p className="mt-1 text-caption font-semibold text-pink-ink">اليوم الأحد: قيسي الخصر</p>}
-        </button>
-      </div>
+
+          {!settings.reminder?.enabled && !settings.reminderPromptDismissed && (
+            <div className="mt-3">
+              <RemindersCard settings={settings} compact onDismiss={() => void updateSettings({ reminderPromptDismissed: true })} />
+            </div>
+          )}
+
+          {(status.kind === 'active' || status.kind === 'light-week') && (
+            <Card className="mt-3">
+              <Journey week={week} />
+            </Card>
+          )}
+
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => onNav('/progress?tab=badges')}
+              className="pressable flex flex-col items-center gap-1 rounded-xl bg-surface p-3 text-center shadow-soft"
+            >
+              {latest ? (
+                <>
+                  <span className="medal inline-flex h-12 w-12 items-center justify-center rounded-full text-white">
+                    <DuoIcon name="trophy" tone="sun" size={28} />
+                  </span>
+                  <p className="font-semibold">{latest.a.title}</p>
+                  <p className="text-caption text-muted">
+                    إنجازاتك: <Num>{ach?.unlocked.length ?? 0}</Num> من <Num>{ach?.list.length ?? 0}</Num>
+                  </p>
+                </>
+              ) : (
+                nextGoal && (
+                  <div className="w-full">
+                    <AchievementTile a={nextGoal.a} unlocked={false} current={nextGoal.current} target={nextGoal.target} />
+                  </div>
+                )
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNav('/progress?tab=body')}
+              className="pressable rounded-xl bg-surface p-4 text-start shadow-soft"
+            >
+              <DuoTile name="scale" tone="blue" size="sm" />
+              <p className="mt-1 font-semibold">فحص InBody</p>
+              <p className="text-caption text-muted">
+                {nextInBody ? (
+                  <>
+                    الجاي: أسبوع <Num>{nextInBody}</Num>
+                    {nextInBody === Math.max(1, week) && (
+                      <Badge tone="pink" className="ms-1">
+                        هالأسبوع
+                      </Badge>
+                    )}
+                  </>
+                ) : (
+                  'خلصت فحوصات البرنامج'
+                )}
+              </p>
+              {wd === 0 && <p className="mt-1 text-caption font-semibold text-pink-ink">اليوم الأحد: قيسي الخصر</p>}
+            </button>
+          </div>
         </Disclosure>
       </div>
     </Screen>
   );
 }
 
-function TrainingHero({ dayId, week, onStart, suggestLight }: { dayId: DayId; week: number; onStart: (light: boolean) => void; suggestLight?: boolean }) {
+function TrainingHero({
+  dayId,
+  week,
+  onStart,
+  suggestLight,
+}: {
+  dayId: DayId;
+  week: number;
+  onStart: (light: boolean) => void;
+  suggestLight?: boolean;
+}) {
   const day = DAYS[dayId];
   return (
     <Card className="p-0">
@@ -591,7 +634,9 @@ function StepsAndTip({
         </p>
         <div className="mt-2 flex items-center gap-4">
           <Ring value={steps / goal} size={120} stroke={12} color={colors.blue.ink} label={`${steps} من ${goal} خطوة`}>
-            <span className="num text-heading font-bold"><CountUp value={steps} group /></span>
+            <span className="num text-heading font-bold">
+              <CountUp value={steps} group />
+            </span>
             <span className="text-caption text-muted">
               من <Num>{goal.toLocaleString('en-US')}</Num>
             </span>

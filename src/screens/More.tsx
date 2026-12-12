@@ -35,24 +35,72 @@ export default function More() {
       <SectionTitle duo="heart">لك</SectionTitle>
       <Card className="mb-4 p-2">
         {FOR_YOU_PAGES.map((p) => (
-          <RowLink key={p.slug} duo={p.icon} tone={p.tone} title={p.title} subtitle={p.subtitle} onClick={() => nav(`/more/info/${p.slug}`)} />
+          <RowLink
+            key={p.slug}
+            duo={p.icon}
+            tone={p.tone}
+            title={p.title}
+            subtitle={p.subtitle}
+            onClick={() => nav(`/more/info/${p.slug}`)}
+          />
         ))}
-        <RowLink duo="map" tone="pink" title="الجولة السريعة" subtitle="شوفي جولة التطبيق مرة ثانية" onClick={() => void updateSettings({ tourSeen: false })} />
+        <RowLink
+          duo="map"
+          tone="pink"
+          title="الجولة السريعة"
+          subtitle="شوفي جولة التطبيق مرة ثانية"
+          onClick={() => void updateSettings({ tourSeen: false })}
+        />
       </Card>
       <Card className="p-2">
-        <RowLink duo="palm" tone="sun" title="تمرين البيت" subtitle="بدون أجهزة، للأيام اللي ما تروحين فيها النادي" onClick={() => nav('/home-workout')} />
-        <RowLink duo="muscle" tone="pink" title="كل التمارين والبدائل" subtitle="الشرح والأوزان والأهداف" onClick={() => nav('/more/exercises')} />
+        <RowLink
+          duo="palm"
+          tone="sun"
+          title="تمرين البيت"
+          subtitle="بدون أجهزة، للأيام اللي ما تروحين فيها النادي"
+          onClick={() => nav('/home-workout')}
+        />
+        <RowLink
+          duo="muscle"
+          tone="pink"
+          title="كل التمارين والبدائل"
+          subtitle="الشرح والأوزان والأهداف"
+          onClick={() => nav('/more/exercises')}
+        />
       </Card>
-      <SectionTitle duo="book" tone="blue">اقري في البيت</SectionTitle>
+      <SectionTitle duo="book" tone="blue">
+        اقري في البيت
+      </SectionTitle>
       <Card className="p-2">
         {INFO_PAGES.map((p) => (
-          <RowLink key={p.slug} duo={p.icon} tone={p.tone} title={p.title} subtitle={p.subtitle} onClick={() => nav(`/more/info/${p.slug}`)} />
+          <RowLink
+            key={p.slug}
+            duo={p.icon}
+            tone={p.tone}
+            title={p.title}
+            subtitle={p.subtitle}
+            onClick={() => nav(`/more/info/${p.slug}`)}
+          />
         ))}
       </Card>
-      <SectionTitle duo="phone" tone="blue">التطبيق</SectionTitle>
+      <SectionTitle duo="phone" tone="blue">
+        التطبيق
+      </SectionTitle>
       <Card className="p-2">
-        <RowLink duo="sparkle" tone="sun" title="التحليلات الذكية" subtitle="اكتشافات من بياناتك، ومحاكاة «لو غيّرتي…»" onClick={() => nav('/more/analytics')} />
-        <RowLink duo="map" tone="blue" title="مختبر الذكاء" subtitle="جرّبي قرارات المحرك ببيانات تجريبية" onClick={() => nav('/more/smart-lab')} />
+        <RowLink
+          duo="sparkle"
+          tone="sun"
+          title="التحليلات الذكية"
+          subtitle="اكتشافات من بياناتك، ومحاكاة «لو غيّرتي…»"
+          onClick={() => nav('/more/analytics')}
+        />
+        <RowLink
+          duo="map"
+          tone="blue"
+          title="مختبر الذكاء"
+          subtitle="جرّبي قرارات المحرك ببيانات تجريبية"
+          onClick={() => nav('/more/smart-lab')}
+        />
         <RowLink duo="gear" title="الإعدادات" subtitle="تاريخ البداية، الأصوات، النسخة الاحتياطية" onClick={() => nav('/more/settings')} />
       </Card>
       <p className="mt-6 text-center text-caption text-muted" data-testid="credits">

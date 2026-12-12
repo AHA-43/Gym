@@ -19,11 +19,51 @@ export interface Challenge {
 }
 
 export const CHALLENGES: readonly Challenge[] = [
-  { id: 'water', title: 'أسبوع الموية', emoji: '💧', icon: 'water', goal: '8 أكواب موية في 5 أيام', target: 5, progress: (i) => i.days.filter((d) => d.waterOk).length },
-  { id: 'steps', title: 'تحدي الخطوات', emoji: '🚶‍♀️', icon: 'sneaker', goal: '8000 خطوة في 4 أيام', target: 4, progress: (i) => i.days.filter((d) => d.steps >= 8000).length },
-  { id: 'protein', title: 'بروتين البطلة', emoji: '🍗', icon: 'protein', goal: 'بروتين مع كل وجبة في 5 أيام', target: 5, progress: (i) => i.days.filter((d) => d.protein).length },
-  { id: 'full-week', title: 'أسبوع كامل', emoji: '👑', icon: 'crown', goal: 'الأيام الأربعة: A و B و C والكارديو', target: 4, progress: (i) => i.trainingDays },
-  { id: 'sleep', title: 'النوم الذهبي', emoji: '😴', icon: 'sleep', goal: '7 ساعات نوم أو أكثر في 5 أيام', target: 5, progress: (i) => i.days.filter((d) => d.sleep).length },
+  {
+    id: 'water',
+    title: 'أسبوع الموية',
+    emoji: '💧',
+    icon: 'water',
+    goal: '8 أكواب موية في 5 أيام',
+    target: 5,
+    progress: (i) => i.days.filter((d) => d.waterOk).length,
+  },
+  {
+    id: 'steps',
+    title: 'تحدي الخطوات',
+    emoji: '🚶‍♀️',
+    icon: 'sneaker',
+    goal: '8000 خطوة في 4 أيام',
+    target: 4,
+    progress: (i) => i.days.filter((d) => d.steps >= 8000).length,
+  },
+  {
+    id: 'protein',
+    title: 'بروتين البطلة',
+    emoji: '🍗',
+    icon: 'protein',
+    goal: 'بروتين مع كل وجبة في 5 أيام',
+    target: 5,
+    progress: (i) => i.days.filter((d) => d.protein).length,
+  },
+  {
+    id: 'full-week',
+    title: 'أسبوع كامل',
+    emoji: '👑',
+    icon: 'crown',
+    goal: 'الأيام الأربعة: A و B و C والكارديو',
+    target: 4,
+    progress: (i) => i.trainingDays,
+  },
+  {
+    id: 'sleep',
+    title: 'النوم الذهبي',
+    emoji: '😴',
+    icon: 'sleep',
+    goal: '7 ساعات نوم أو أكثر في 5 أيام',
+    target: 5,
+    progress: (i) => i.days.filter((d) => d.sleep).length,
+  },
   { id: 'pr', title: 'القوة تتكلم', emoji: '🏆', icon: 'trophy', goal: 'رقم جديد واحد على الأقل', target: 1, progress: (i) => i.prs },
 ];
 

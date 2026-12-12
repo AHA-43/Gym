@@ -26,7 +26,8 @@ export function Caution({ ex }: { ex: ExerciseDef }) {
     <p className="flex gap-2 rounded-lg bg-pink-100 p-3 font-semibold text-pink-ink">
       <Icon name="alert" size={20} className="mt-0.5 shrink-0" />
       <span>
-        انتبهي: <span className="font-normal text-navy">
+        انتبهي:{' '}
+        <span className="font-normal text-navy">
           <T>{ex.caution}</T>
         </span>
       </span>

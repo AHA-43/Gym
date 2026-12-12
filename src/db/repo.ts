@@ -80,10 +80,7 @@ export async function getActiveSession(): Promise<Session | undefined> {
 
 async function honestyDoneInWeek(week: number): Promise<boolean> {
   const sessions = await db.sessions.where('week').equals(week).toArray();
-  return sessions.some(
-    (s) =>
-      s.blocks.some((b) => b.type === 'lift' && b.slots.some((sl) => sl.honesty && !sl.skipped)),
-  );
+  return sessions.some((s) => s.blocks.some((b) => b.type === 'lift' && b.slots.some((sl) => sl.honesty && !sl.skipped)));
 }
 
 export interface CreateSessionInput {
@@ -122,7 +119,13 @@ export async function createSession(i: CreateSessionInput): Promise<Session> {
       // Accepted smart decisions: one extra set, the alternative machine, or a 40% lighter deload week.
       const addSet = !deload && b.label === 'main' && extra.has(sl.exerciseId);
       if (addSet) used.extra.push(sl.exerciseId);
-      const altId = !deload && preferAlt.has(sl.exerciseId) ? (alternativesOf(getExercise(sl.exerciseId)).find((a) => a.id === machines.get(sl.exerciseId)) ?? alternativesOf(getExercise(sl.exerciseId))[0])?.id : undefined;
+      const altId =
+        !deload && preferAlt.has(sl.exerciseId)
+          ? (
+              alternativesOf(getExercise(sl.exerciseId)).find((a) => a.id === machines.get(sl.exerciseId)) ??
+              alternativesOf(getExercise(sl.exerciseId))[0]
+            )?.id
+          : undefined;
       if (altId) used.alt.push(sl.exerciseId);
       const trimIt = !deload && !addSet && b.label === 'main' && trim.has(sl.exerciseId) && sl.prescription.sets > 2;
       if (trimIt) used.trim.push(sl.exerciseId);

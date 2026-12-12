@@ -23,15 +23,7 @@ export interface SessionPerf {
 }
 
 export type SuggestionKind =
-  | 'first-time'
-  | 'increase'
-  | 'reps-first'
-  | 'hold'
-  | 'hold-effort'
-  | 'hold-light'
-  | 'back'
-  | 'deload'
-  | 'honesty-up';
+  'first-time' | 'increase' | 'reps-first' | 'hold' | 'hold-effort' | 'hold-light' | 'back' | 'deload' | 'honesty-up';
 
 export interface Suggestion {
   kind: SuggestionKind;

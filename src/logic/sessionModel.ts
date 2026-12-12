@@ -53,9 +53,7 @@ export function updateSlot(s: Session, blockIndex: number, slotIndex: number, pa
   return {
     ...s,
     blocks: s.blocks.map((b, bi) =>
-      bi !== blockIndex || b.type !== 'lift'
-        ? b
-        : { ...b, slots: b.slots.map((sl, si) => (si === slotIndex ? { ...sl, ...patch } : sl)) },
+      bi !== blockIndex || b.type !== 'lift' ? b : { ...b, slots: b.slots.map((sl, si) => (si === slotIndex ? { ...sl, ...patch } : sl)) },
     ),
   };
 }

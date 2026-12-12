@@ -58,7 +58,11 @@ async function authErr(res: Response): Promise<AuthError> {
 
 export async function signIn(email: string, password: string): Promise<CloudAccount | AuthError> {
   try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, { method: 'POST', headers: headers(), body: JSON.stringify({ email, password }) });
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ email, password }),
+    });
     if (!res.ok) return authErr(res);
     return toAccount((await res.json()) as TokenResponse, email);
   } catch {
@@ -69,7 +73,11 @@ export async function signIn(email: string, password: string): Promise<CloudAcco
 /** Creates the account (usable immediately) and signs in. */
 export async function signUp(email: string, password: string): Promise<CloudAccount | AuthError> {
   try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, { method: 'POST', headers: headers(), body: JSON.stringify({ email, password }) });
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ email, password }),
+    });
     if (!res.ok) return authErr(res);
     return signIn(email, password);
   } catch {
@@ -81,7 +89,11 @@ export async function signUp(email: string, password: string): Promise<CloudAcco
 export async function freshAccount(acc: CloudAccount, now = Date.now()): Promise<CloudAccount | null | 'offline'> {
   if (acc.expiresAt - 60 > now / 1000) return acc;
   try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', headers: headers(), body: JSON.stringify({ refresh_token: acc.refreshToken }) });
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ refresh_token: acc.refreshToken }),
+    });
     if (res.status === 400 || res.status === 401) return null;
     if (!res.ok) return 'offline';
     const next = toAccount((await res.json()) as TokenResponse, acc.email, acc);
@@ -110,7 +122,9 @@ export async function exportForAccount(): Promise<BackupFile> {
 
 export async function pullSnapshot(acc: CloudAccount): Promise<CloudCopy | null | 'error'> {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/snapshots?select=payload,updated_at&user_id=eq.${acc.userId}`, { headers: headers(acc.accessToken) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/snapshots?select=payload,updated_at&user_id=eq.${acc.userId}`, {
+      headers: headers(acc.accessToken),
+    });
     if (!res.ok) return 'error';
     const rows = (await res.json()) as { payload: unknown; updated_at: string }[];
     const row = rows[0];
@@ -175,7 +189,8 @@ export async function restoreCopy(acc: CloudAccount, copy: CloudCopy): Promise<v
   await updateSettings({ account: { ...acc, lastCloudAt: copy.updatedAt, lastFingerprint: fp, lastSyncAt: new Date().toISOString() } });
 }
 
-export type SyncOutcome = { kind: 'noop' | 'pushed' | 'pulled' | 'error' | 'signed-out' | 'offline' } | { kind: 'conflict'; copy: CloudCopy };
+export type SyncOutcome =
+  { kind: 'noop' | 'pushed' | 'pulled' | 'error' | 'signed-out' | 'offline' } | { kind: 'conflict'; copy: CloudCopy };
 
 /** One sync pass. Safe to call often. */
 export async function syncOnce(account: CloudAccount): Promise<SyncOutcome> {
@@ -194,7 +209,12 @@ async function syncUnsafe(account: CloudAccount): Promise<SyncOutcome> {
   const cloud = await pullSnapshot(acc);
   if (cloud === 'error') return { kind: 'error' };
   const fp = await fingerprint();
-  const d = decideSync({ localEmpty: await localIsEmpty(), cloudAt: cloud?.updatedAt ?? null, lastCloudAt: acc.lastCloudAt, localChanged: fp !== acc.lastFingerprint });
+  const d = decideSync({
+    localEmpty: await localIsEmpty(),
+    cloudAt: cloud?.updatedAt ?? null,
+    lastCloudAt: acc.lastCloudAt,
+    localChanged: fp !== acc.lastFingerprint,
+  });
   if (d === 'noop') return { kind: 'noop' };
   if (d === 'conflict' && cloud) return { kind: 'conflict', copy: cloud };
   if (d === 'pull' && cloud) {

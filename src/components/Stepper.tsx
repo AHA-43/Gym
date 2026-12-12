@@ -118,7 +118,10 @@ export function Stepper({
       </div>
       <div
         key={invalid ? `bad-${invalid}` : 'ok'}
-        className={cx('flex items-center justify-between gap-2 rounded-xl bg-surface p-2 shadow-soft', invalid && 'anim-shake outline outline-2 outline-danger')}
+        className={cx(
+          'flex items-center justify-between gap-2 rounded-xl bg-surface p-2 shadow-soft',
+          invalid && 'anim-shake outline outline-2 outline-danger',
+        )}
       >
         <button
           type="button"

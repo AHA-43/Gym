@@ -48,7 +48,12 @@ export function LiftHeader({
         <div className="flex min-w-0 flex-1 flex-col items-center">
           <p className="font-semibold" aria-live="polite">
             {position}
-            {leftExercises > 0 && <span className="font-normal text-muted"> · {leftExercises === 1 ? 'باقي تمرين وحد' : leftExercises === 2 ? 'باقي تمرينين' : `باقي ${leftExercises} تمارين`}</span>}
+            {leftExercises > 0 && (
+              <span className="font-normal text-muted">
+                {' '}
+                · {leftExercises === 1 ? 'باقي تمرين وحد' : leftExercises === 2 ? 'باقي تمرينين' : `باقي ${leftExercises} تمارين`}
+              </span>
+            )}
           </p>
           <ProgressDots
             total={slot.sets}
@@ -108,7 +113,10 @@ export function ExerciseHead({
         className="pressable relative w-[38%] max-w-[144px] shrink-0 rounded-lg"
       >
         <ExerciseMedia id={ex.id} name={ex.illustration} className="wipe-in h-auto w-full rounded-lg" animate={firstTime} loop inert />
-        <span className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-blue-ink shadow-soft" aria-hidden="true">
+        <span
+          className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-blue-ink shadow-soft"
+          aria-hidden="true"
+        >
           <Icon name="plus" size={14} />
         </span>
       </button>
@@ -121,7 +129,11 @@ export function ExerciseHead({
         )}
         <p className="text-caption text-muted">{ex.muscles}</p>
         <div className="mt-1 flex flex-wrap gap-1">
-          {slot.useAlt && <Badge tone="warning" icon="swap">البديل</Badge>}
+          {slot.useAlt && (
+            <Badge tone="warning" icon="swap">
+              البديل
+            </Badge>
+          )}
           {slot.later && <Badge tone="neutral">من «بعدين»</Badge>}
           {slot.heavy && <Badge tone="pink">أثقل · 8–10</Badge>}
         </div>
@@ -160,7 +172,17 @@ export function MachineChip({ text, photo, onOpen }: { text: string | null | und
 }
 
 /** Plan + last time. `loaded` = the history query has resolved. */
-export function PlanLine({ ex, slot, last, loaded }: { ex: ExerciseDef; slot: SlotState; last?: { weight: number; reps: number } | null; loaded: boolean }) {
+export function PlanLine({
+  ex,
+  slot,
+  last,
+  loaded,
+}: {
+  ex: ExerciseDef;
+  slot: SlotState;
+  last?: { weight: number; reps: number } | null;
+  loaded: boolean;
+}) {
   return (
     <>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -229,7 +251,15 @@ export function PivotCard({ pivot, onApply, onDismiss }: { pivot: LivePivot; onA
   );
 }
 
-export function SmartCard({ smart, onApplyWeight, onApplyOther }: { smart: Rec; onApplyWeight: (weight: number, reps: number) => void; onApplyOther: () => void }) {
+export function SmartCard({
+  smart,
+  onApplyWeight,
+  onApplyOther,
+}: {
+  smart: Rec;
+  onApplyWeight: (weight: number, reps: number) => void;
+  onApplyOther: () => void;
+}) {
   return (
     <Callout tone="pink" outlined className="mt-3 text-navy" role="note" data-smart={smart.kind}>
       <p className="flex items-center gap-2 font-bold text-pink-ink">
@@ -239,7 +269,13 @@ export function SmartCard({ smart, onApplyWeight, onApplyOther }: { smart: Rec; 
         <T>{smart.body}</T>
       </p>
       {smart.action.type === 'weight' ? (
-        <Button className="mt-2" icon="check" onClick={() => onApplyWeight(smart.action.type === 'weight' ? smart.action.weight : 0, smart.action.type === 'weight' ? smart.action.reps : 0)}>
+        <Button
+          className="mt-2"
+          icon="check"
+          onClick={() =>
+            onApplyWeight(smart.action.type === 'weight' ? smart.action.weight : 0, smart.action.type === 'weight' ? smart.action.reps : 0)
+          }
+        >
           {smart.kind === 'progress' ? 'تطبيق الوزن المقترح' : smart.actionLabel}
         </Button>
       ) : (
@@ -255,7 +291,11 @@ export function SuggestionCard({ sug }: { sug: Suggestion }) {
   return (
     <Callout className="mt-3 text-navy" role="note">
       <p className="flex items-start gap-2">
-        <Icon name={sug.kind === 'increase' || sug.kind === 'honesty-up' ? 'star' : 'info'} size={20} className="mt-0.5 shrink-0 text-blue-ink" />
+        <Icon
+          name={sug.kind === 'increase' || sug.kind === 'honesty-up' ? 'star' : 'info'}
+          size={20}
+          className="mt-0.5 shrink-0 text-blue-ink"
+        />
         <span>
           <T>{sug.messageAr}</T>
         </span>
@@ -276,7 +316,10 @@ export function SetHistory({ done, onRemoveLast }: { done: SetLog[]; onRemoveLas
           <div className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-caption font-semibold shadow-soft">
             <Icon name="check" size={16} className="text-success" />
             <span className="flex-1">
-              جولة {i + 1}: <Num>{fmtKg(d.weight)} × {d.reps}</Num>
+              جولة {i + 1}:{' '}
+              <Num>
+                {fmtKg(d.weight)} × {d.reps}
+              </Num>
             </span>
             {d.isPR && <Icon name="trophy" size={16} className="text-pink-ink" aria-label="رقم جديد" />}
             {last && <IconButton icon="trash" label={`احذفي جولة ${i + 1}`} onClick={() => onRemoveLast(d)} />}

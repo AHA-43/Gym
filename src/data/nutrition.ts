@@ -1,8 +1,7 @@
 /** «ملف البيت» pages 9–12: calories, macros, hand portions, meals, substitutions. */
 
 export const NUTRITION = {
-  basis:
-    'محسوبة على الطول 158–159 سم، والوزن 60.3، والحرق الأساسي من الفحص، ونشاط يومي قليل مع 3–4 أيام تمرين.',
+  basis: 'محسوبة على الطول 158–159 سم، والوزن 60.3، والحرق الأساسي من الفحص، ونشاط يومي قليل مع 3–4 أيام تمرين.',
   calories: { range: '1450–1550', floorNote: 'سعرة باليوم · لا تنزلين تحت 1400' },
   macros: [
     { key: 'protein', labelAr: 'بروتين', grams: '100–110', mid: 105, note: '4 وجبات', pct: 27 },

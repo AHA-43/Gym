@@ -17,7 +17,8 @@ describe('adherence (flexible, no fixed weekdays)', () => {
   });
   it('4 sessions a week for 8 weeks → all good weeks', () => {
     const dates: string[] = [];
-    for (let w = 0; w < 8; w++) for (let k = 0; k < 4; k++) dates.push(new Date(Date.UTC(2026, 9, 20 + w * 7 + k)).toISOString().slice(0, 10));
+    for (let w = 0; w < 8; w++)
+      for (let k = 0; k < 4; k++) dates.push(new Date(Date.UTC(2026, 9, 20 + w * 7 + k)).toISOString().slice(0, 10));
     const a = adherence(dates, '2026-12-14', 8);
     expect(a.goodWeeks).toBeGreaterThanOrEqual(6);
   });

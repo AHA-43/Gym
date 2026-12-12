@@ -21,7 +21,12 @@ export function ChallengeCard({ weekStart }: { weekStart: string }) {
     ]);
     const done = sessions.filter((s) => s.status === 'done');
     const pr = challengeProgress(c, {
-      days: habits.map((h) => ({ waterOk: !!h.water || (h.waterCups ?? 0) >= 8, steps: h.steps ?? 0, protein: !!h.protein, sleep: !!h.sleep })),
+      days: habits.map((h) => ({
+        waterOk: !!h.water || (h.waterCups ?? 0) >= 8,
+        steps: h.steps ?? 0,
+        protein: !!h.protein,
+        sleep: !!h.sleep,
+      })),
       trainingDays: new Set(done.map((s) => s.dayId)).size,
       prs: sets.filter((s) => s.kind === 'work' && s.isPR).length,
     });

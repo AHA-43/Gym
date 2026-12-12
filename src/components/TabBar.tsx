@@ -29,7 +29,9 @@ export function TabBar() {
   return (
     <nav aria-label="التنقل الرئيسي" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur">
       <ul className="tab-track mx-auto flex max-w-xl items-stretch justify-between pt-1">
-        {active >= 0 && <li aria-hidden="true" className={cx('tab-glide', moving && 'is-moving')} style={{ ['--tab-i' as string]: active }} />}
+        {active >= 0 && (
+          <li aria-hidden="true" className={cx('tab-glide', moving && 'is-moving')} style={{ ['--tab-i' as string]: active }} />
+        )}
         {TABS.map((t) => (
           <li key={t.to} className="flex-1">
             <NavLink

@@ -53,7 +53,15 @@ export function RestOverlay({
 }) {
   const now = useNow(250);
   // Stable while the overlay is open (the +15 s button moves endsAt); skips lines that repeat «رقم جديد».
-  const prWord = useMemo(() => pickFresh(PRAISE_PR.filter((w) => !w.includes('رقم جديد')), [], Date.now() / 1000).replace('!', ''), []);
+  const prWord = useMemo(
+    () =>
+      pickFresh(
+        PRAISE_PR.filter((w) => !w.includes('رقم جديد')),
+        [],
+        Date.now() / 1000,
+      ).replace('!', ''),
+    [],
+  );
   const left = Math.max(0, Math.ceil((endsAt - now) / 1000));
   const finished = left === 0;
   const fired = useRef(false);

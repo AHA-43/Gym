@@ -54,5 +54,4 @@ export function evaluateHonesty(reps: number, topOfRange: number, weightKg: numb
   };
 }
 
-export const HONESTY_INTRO =
-  'اختبار صغير: في هالجولة الأخيرة كمّلي لين ما تقدرين تسوين تكرار واحد صح. وقفي لو الحركة بدت تخرب.';
+export const HONESTY_INTRO = 'اختبار صغير: في هالجولة الأخيرة كمّلي لين ما تقدرين تسوين تكرار واحد صح. وقفي لو الحركة بدت تخرب.';

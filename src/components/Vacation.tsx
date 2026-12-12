@@ -44,7 +44,16 @@ export function VacationCard({ settings, today }: { settings: Settings; today: s
       </span>
       <h2 className="mt-2 text-title">وضع الإجازة</h2>
       <p className="text-muted">
-        {n === 0 ? 'بدأت إجازتك اليوم.' : n === 1 ? 'يوم واحد من الراحة.' : <>راحة من <Num>{n}</Num> أيام.</>} تقدمك وإنجازاتك محفوظة، والتذكيرات واقفة، وما فيه شي فاتك.
+        {n === 0 ? (
+          'بدأت إجازتك اليوم.'
+        ) : n === 1 ? (
+          'يوم واحد من الراحة.'
+        ) : (
+          <>
+            راحة من <Num>{n}</Num> أيام.
+          </>
+        )}{' '}
+        تقدمك وإنجازاتك محفوظة، والتذكيرات واقفة، وما فيه شي فاتك.
       </p>
       <p className="mt-1 text-muted">لما ترجعين، نكمل من نفس الأسبوع بالضبط.</p>
       <Button size="lg" block className="mt-3" icon="check" onClick={() => void end()}>

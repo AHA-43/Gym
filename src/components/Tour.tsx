@@ -110,7 +110,10 @@ export function Tour({ name, onDone }: { name: string; onDone: () => void }) {
       <div className="safe-top mx-auto flex w-full max-w-xl items-center justify-between px-4 pt-2">
         <div className="flex gap-1.5" role="img" aria-label={`الخطوة ${i + 1} من ${slides.length}`}>
           {slides.map((_, k) => (
-            <span key={k} className={cx('h-2 rounded-full transition-all duration-base', k === i ? 'w-6 bg-pink-ink' : 'w-2 bg-[#E7C5D1]')} />
+            <span
+              key={k}
+              className={cx('h-2 rounded-full transition-all duration-base', k === i ? 'w-6 bg-pink-ink' : 'w-2 bg-[#E7C5D1]')}
+            />
           ))}
         </div>
         <Button variant="ghost" onClick={onDone}>
@@ -118,7 +121,12 @@ export function Tour({ name, onDone }: { name: string; onDone: () => void }) {
         </Button>
       </div>
 
-      <div key={i} tabIndex={0} aria-label={s.title} className="anim-screen mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-3 overflow-y-auto px-6 pb-2 text-center outline-none">
+      <div
+        key={i}
+        tabIndex={0}
+        aria-label={s.title}
+        className="anim-screen mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-3 overflow-y-auto px-6 pb-2 text-center outline-none"
+      >
         {s.img ? (
           <img
             src={s.img}
@@ -142,7 +150,11 @@ export function Tour({ name, onDone }: { name: string; onDone: () => void }) {
         {s.points && (
           <ul className="mt-1 w-full space-y-2 text-start">
             {s.points.map(([ic, tn, pt], k) => (
-              <li key={pt} className="tour-point flex items-center gap-3 rounded-xl bg-surface p-3 font-semibold shadow-soft" style={{ animationDelay: `${120 + k * 90}ms` }}>
+              <li
+                key={pt}
+                className="tour-point flex items-center gap-3 rounded-xl bg-surface p-3 font-semibold shadow-soft"
+                style={{ animationDelay: `${120 + k * 90}ms` }}
+              >
                 <DuoTile name={ic} tone={tn} size="sm" />
                 {pt}
               </li>

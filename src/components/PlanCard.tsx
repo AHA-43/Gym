@@ -36,7 +36,8 @@ export function PlanCard({ settings }: { settings: Settings }) {
       await updateSettings({ reminder: { enabled: true, hour: plan.hour, minute: 0, days: 'training' } });
       toast({ message: `بنذكرك الساعة ${hourLabel(plan.hour)} في أيام التمرين 🔔`, icon: 'check' });
     } else if (res === 'needs-install') toast({ message: 'ثبّتي التطبيق على الشاشة الرئيسية أول 📲', icon: 'info' });
-    else if (res === 'denied') toast({ message: 'الإشعارات مقفلة. فعّليها من إعدادات الآيفون ← خطتي ← الإشعارات', icon: 'info', durationMs: 7000 });
+    else if (res === 'denied')
+      toast({ message: 'الإشعارات مقفلة. فعّليها من إعدادات الآيفون ← خطتي ← الإشعارات', icon: 'info', durationMs: 7000 });
     else toast({ message: 'ما ضبط الحين، جربي بعد شوي', icon: 'info' });
   };
 
@@ -49,12 +50,28 @@ export function PlanCard({ settings }: { settings: Settings }) {
             <p className="text-caption font-semibold text-muted">خطتك</p>
             <p className="font-semibold">{planSentence(plan)}</p>
           </div>
-          <button type="button" aria-label="عدّلي الخطة" onClick={() => { setDraft(plan); setEditing(true); }} className="pressable inline-flex min-h-tap min-w-tap items-center justify-center rounded-full text-blue-ink">
+          <button
+            type="button"
+            aria-label="عدّلي الخطة"
+            onClick={() => {
+              setDraft(plan);
+              setEditing(true);
+            }}
+            className="pressable inline-flex min-h-tap min-w-tap items-center justify-center rounded-full text-blue-ink"
+          >
             <Icon name="settings" size={20} />
           </button>
         </div>
         {!settings.reminder?.enabled && (
-          <Button variant="secondary" block className="mt-3" icon="clock" loading={remindState === 'loading'} success={remindState === 'done'} onClick={() => void remind()}>
+          <Button
+            variant="secondary"
+            block
+            className="mt-3"
+            icon="clock"
+            loading={remindState === 'loading'}
+            success={remindState === 'done'}
+            onClick={() => void remind()}
+          >
             ذكّريني الساعة {hourAr(plan.hour)}
           </Button>
         )}

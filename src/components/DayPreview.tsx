@@ -40,7 +40,10 @@ export function ExerciseList({ dayId, week, saturdayArms }: { dayId: DayId; week
               <p className="truncate font-semibold">{ex.nameAr}</p>
               <p className="text-caption text-muted">
                 <Num>
-                  {s.prescription.sets} × {s.prescription.reps[0] === s.prescription.reps[1] ? s.prescription.reps[0] : `${s.prescription.reps[0]}–${s.prescription.reps[1]}`}
+                  {s.prescription.sets} ×{' '}
+                  {s.prescription.reps[0] === s.prescription.reps[1]
+                    ? s.prescription.reps[0]
+                    : `${s.prescription.reps[0]}–${s.prescription.reps[1]}`}
                 </Num>
                 {s.label === 'abs' && ' · بعد الكارديو'}
                 {s.label === 'arms' && ' · ذراع قبل الكارديو'}

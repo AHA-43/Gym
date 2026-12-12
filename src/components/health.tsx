@@ -52,7 +52,9 @@ export function EnergyCheckin({ log, compact }: { log: HabitLog; compact?: boole
           ولا يهمك 💗 «يوم خفيف» موجود لك، أو اكتفي بالمشي اليوم. المهم ما توقفين بالكامل.
         </p>
       )}
-      {log.energy === 'high' && <p className="anim-cheer mt-2 rounded-lg bg-success-bg p-3 text-success">يا سلام! يوم حلو تكسرين فيه الحديد 💪</p>}
+      {log.energy === 'high' && (
+        <p className="anim-cheer mt-2 rounded-lg bg-success-bg p-3 text-success">يا سلام! يوم حلو تكسرين فيه الحديد 💪</p>
+      )}
     </div>
   );
 }
@@ -86,7 +88,13 @@ export function WaterCups({ log }: { log: HabitLog }) {
               className="pressable flex min-h-tap items-end justify-center rounded-lg"
             >
               <svg viewBox="0 0 24 32" className="h-10 w-7" aria-hidden="true">
-                <path d="M3 3 H21 L18.5 29 H5.5 Z" style={{ fill: 'rgb(var(--c-surface))' }} stroke={full ? colors.blue.ink : '#C9D2E0'} strokeWidth="1.8" strokeLinejoin="round" />
+                <path
+                  d="M3 3 H21 L18.5 29 H5.5 Z"
+                  style={{ fill: 'rgb(var(--c-surface))' }}
+                  stroke={full ? colors.blue.ink : '#C9D2E0'}
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
                 {full && <path className="cup-fill" d="M4.3 12 H19.7 L18.5 29 H5.5 Z" fill={colors.blue[500]} opacity="0.85" />}
               </svg>
             </button>
@@ -103,7 +111,10 @@ export function WaterCups({ log }: { log: HabitLog }) {
 export function CycleCard({ today, enabled }: { today: string; enabled: boolean }) {
   const toast = useToast();
   const [pastDate, setPastDate] = useState('');
-  const data = useLiveQuery(async () => ({ periods: await db.periods.toArray(), log: (await db.habits.get(today)) ?? { date: today } }), [today]);
+  const data = useLiveQuery(
+    async () => ({ periods: await db.periods.toArray(), log: (await db.habits.get(today)) ?? { date: today } }),
+    [today],
+  );
   if (!enabled) {
     return (
       <Card className="hero-glow">
@@ -112,7 +123,8 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
           دورتي
         </p>
         <p className="mt-1 text-muted">
-          تابعي دورتك بخصوصية تامة — كل شي يبقى في جوالك. التطبيق يخفف عليك التمرين في أيامها، وما يزيد الوزن فيها، ويذكرك ما تسوين فحص InBody وقتها.
+          تابعي دورتك بخصوصية تامة — كل شي يبقى في جوالك. التطبيق يخفف عليك التمرين في أيامها، وما يزيد الوزن فيها، ويذكرك ما تسوين فحص
+          InBody وقتها.
         </p>
         <Button className="mt-3" icon="heart" onClick={() => void updateSettings({ cycleTracking: true })}>
           فعّلي متابعة الدورة
@@ -151,15 +163,21 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
         </Ring>
         <div className="min-w-0 flex-1">
           <p className="text-heading">دورتي</p>
-          {info ? <p className="font-semibold text-pink-ink">{info.name}</p> : <p className="text-muted">سجلي أول يوم من دورتك عشان نحسب.</p>}
+          {info ? (
+            <p className="font-semibold text-pink-ink">{info.name}</p>
+          ) : (
+            <p className="text-muted">سجلي أول يوم من دورتك عشان نحسب.</p>
+          )}
           {st.nextStart && !st.onPeriod && st.daysUntilNext !== null && (
             <p className="text-caption text-muted">
-              الجاية تقريبًا بين {formatDayMonthAr(st.nextRange![0])} و{formatDayMonthAr(st.nextRange![1])} (بعد <Num>{st.daysUntilNext}</Num> {st.daysUntilNext === 1 ? 'يوم' : 'أيام'})
+              الجاية تقريبًا بين {formatDayMonthAr(st.nextRange![0])} و{formatDayMonthAr(st.nextRange![1])} (بعد{' '}
+              <Num>{st.daysUntilNext}</Num> {st.daysUntilNext === 1 ? 'يوم' : 'أيام'})
             </p>
           )}
           {st.daysLate > 0 && (
             <p className="text-caption text-muted" data-testid="cycle-late">
-              عدّى الموعد المتوقع بـ <Num>{st.daysLate}</Num> {st.daysLate === 1 ? 'يوم' : 'أيام'}. هذا يصير كثير (النوم والتوتر والسفر يأثرون). إذا بدأت سجليها، وإذا تكرر أو قلقتي راجعي الطبيبة.
+              عدّى الموعد المتوقع بـ <Num>{st.daysLate}</Num> {st.daysLate === 1 ? 'يوم' : 'أيام'}. هذا يصير كثير (النوم والتوتر والسفر
+              يأثرون). إذا بدأت سجليها، وإذا تكرر أو قلقتي راجعي الطبيبة.
             </p>
           )}
         </div>
@@ -195,9 +213,13 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
 
       {!st.openPeriod && (
         <details className="mt-2">
-          <summary className="min-h-tap cursor-pointer py-2 text-caption font-semibold text-blue-ink">نسيتي تسجلين؟ سجليها بتاريخ سابق</summary>
+          <summary className="min-h-tap cursor-pointer py-2 text-caption font-semibold text-blue-ink">
+            نسيتي تسجلين؟ سجليها بتاريخ سابق
+          </summary>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="sr-only" htmlFor="past-period">تاريخ أول يوم من الدورة</label>
+            <label className="sr-only" htmlFor="past-period">
+              تاريخ أول يوم من الدورة
+            </label>
             <input
               id="past-period"
               type="date"
@@ -237,7 +259,9 @@ export function CycleCard({ today, enabled }: { today: string; enabled: boolean 
 
       {(st.onPeriod || st.phase === 'luteal') && (
         <div className="mt-3">
-          <p className="mb-2 font-semibold">وش تحسين اليوم؟ <span className="text-caption font-normal text-muted">(اختياري)</span></p>
+          <p className="mb-2 font-semibold">
+            وش تحسين اليوم؟ <span className="text-caption font-normal text-muted">(اختياري)</span>
+          </p>
           <div className="flex flex-wrap gap-2">
             {SYMPTOMS.map((s) => (
               <Chip key={s} tone="pink" selected={(data.log.symptoms ?? []).includes(s)} onClick={() => toggleSymptom(s)}>

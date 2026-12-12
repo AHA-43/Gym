@@ -150,3 +150,72 @@ test('exercise detail: photos loop with labels, info panel has an EN switch; SVG
   await expect(page.getByRole('heading', { name: 'جهاز الهيب ثرست' })).toBeVisible();
   await expect(page.getByText('طريقة الأداء')).toBeVisible();
 });
+
+test('ready-to-raise card on the summary when every set hit the top of the range', async ({ page }) => {
+  await setup(page);
+  await page.evaluate(async () => {
+    const open = indexedDB.open('khotati');
+    const idb: IDBDatabase = await new Promise((res, rej) => {
+      open.onsuccess = () => res(open.result);
+      open.onerror = () => rej(open.error);
+    });
+    const tx = idb.transaction(['sessions', 'sets'], 'readwrite');
+    const slot = {
+      exerciseId: 'hip-thrust',
+      position: 0,
+      baseSets: 3,
+      sets: 3,
+      reps: [10, 12],
+      effort: 'moderate',
+      heavy: false,
+      useAlt: false,
+      skipped: false,
+      later: false,
+      painStopped: false,
+      learnDone: true,
+      honesty: false,
+      honestyEligible: false,
+    };
+    tx.objectStore('sessions').put({
+      id: 'rr-1',
+      date: '2026-11-02',
+      dayId: 'A',
+      week: 1,
+      startedAt: 5000,
+      finishedAt: 6000,
+      status: 'done',
+      light: false,
+      blocks: [{ type: 'lift', label: 'main', slots: [slot], order: [0] }],
+      blockIndex: 0,
+      cursor: 0,
+      warmupDone: true,
+    });
+    for (let i = 0; i < 3; i++) {
+      tx.objectStore('sets').put({
+        id: `rr-set-${i}`,
+        sessionId: 'rr-1',
+        date: '2026-11-02',
+        exerciseId: 'hip-thrust',
+        slotExerciseId: 'hip-thrust',
+        blockIndex: 0,
+        slotIndex: 0,
+        setIndex: i,
+        weight: 20,
+        reps: 12,
+        effort: '2',
+        isAlternative: false,
+        kind: 'work',
+        timestamp: 5100 + i,
+      });
+    }
+    await new Promise((res) => (tx.oncomplete = res));
+    idb.close();
+  });
+  await page.goto('/summary/rr-1?date=2026-11-30&hints=0');
+  const card = page.getByTestId('ready-to-raise');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('جاهزة ترفعين الوزن');
+  await expect(card).toContainText('كجم');
+  await card.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: '/tmp/ready-to-raise.png' });
+});

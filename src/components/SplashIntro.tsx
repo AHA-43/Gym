@@ -51,7 +51,10 @@ export function SplashIntro() {
           <span className="si-grad" />
           <svg viewBox="0 0 64 64" width="76" height="76" className="si-art">
             <g className="si-heart">
-              <path d="M32 52C14 40 10 29 10 22.5 10 16 15 12 20.5 12c4.5 0 8 2.6 11.5 7 3.5-4.4 7-7 11.5-7C49 12 54 16 54 22.5 54 29 50 40 32 52Z" fill="#fff" />
+              <path
+                d="M32 52C14 40 10 29 10 22.5 10 16 15 12 20.5 12c4.5 0 8 2.6 11.5 7 3.5-4.4 7-7 11.5-7C49 12 54 16 54 22.5 54 29 50 40 32 52Z"
+                fill="#fff"
+              />
             </g>
             <g className="si-weight" stroke="#2E3A59" strokeWidth="4.5" strokeLinecap="round">
               <path d="M16 30h32" />

@@ -84,13 +84,13 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
   }
 
   return (
-    <Card className="hero-glow" >
+    <Card className="hero-glow">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="flex items-center gap-2 text-heading">
-          <DuoIcon name="bell" tone="sun" size={28} className="anim-ring text-navy" />
-          تذكير يومي بالنادي
-        </p>
+            <DuoIcon name="bell" tone="sun" size={28} className="anim-ring text-navy" />
+            تذكير يومي بالنادي
+          </p>
           <p className="text-muted">{r?.enabled ? 'مفعّل — بنحمّسك كل يوم 💪' : 'رسالة خفيفة دم تحمسك تقومين النادي 😄'}</p>
         </div>
         {r?.enabled && (
@@ -130,7 +130,11 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
               variant="ghost"
               disabled={busy}
               onClick={() =>
-                void disableReminders().then(() => updateSettings({ reminder: { enabled: false, hour: Math.floor(at / 60), minute: at % 60, days } }).then(() => toast({ message: 'وقفنا التذكير' })))
+                void disableReminders().then(() =>
+                  updateSettings({ reminder: { enabled: false, hour: Math.floor(at / 60), minute: at % 60, days } }).then(() =>
+                    toast({ message: 'وقفنا التذكير' }),
+                  ),
+                )
               }
             >
               إيقاف التذكير
@@ -149,7 +153,9 @@ export function RemindersCard({ settings, compact, onDismiss }: { settings: Sett
           </>
         )}
       </div>
-      <p className="mt-2 text-caption text-muted">للتذكير بس نحفظ في الخادم: الساعة، واسمك الأول، وعنوان الإشعار. تمارينك وصحتك تبقى في جوالك.</p>
+      <p className="mt-2 text-caption text-muted">
+        للتذكير بس نحفظ في الخادم: الساعة، واسمك الأول، وعنوان الإشعار. تمارينك وصحتك تبقى في جوالك.
+      </p>
     </Card>
   );
 }

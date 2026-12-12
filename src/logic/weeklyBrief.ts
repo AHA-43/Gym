@@ -42,7 +42,8 @@ export function summarizeWeek(data: PredictiveData, today: string, week: number)
   }
 
   const vol = muscleVolume(sets);
-  const musclesUnderMev = sess.length >= 3 ? (Object.keys(MEV) as MuscleId[]).filter((m) => (vol[m] ?? 0) < MEV[m]).map((m) => MUSCLE_AR[m]) : [];
+  const musclesUnderMev =
+    sess.length >= 3 ? (Object.keys(MEV) as MuscleId[]).filter((m) => (vol[m] ?? 0) < MEV[m]).map((m) => MUSCLE_AR[m]) : [];
 
   const hab = data.habits.filter((h) => inWin(h.date));
   const kcals = hab.filter((h) => h.kcal).map((h) => h.kcal!);
@@ -63,7 +64,9 @@ export function summarizeWeek(data: PredictiveData, today: string, week: number)
     avgKcal: avg(kcals),
     avgProteinG: avg(prot),
     weightMaChangeKg: now && before && daysBetween(before.date, now.date) >= 6 ? Math.round((now.kg - before.kg) * 10) / 10 : undefined,
-    fatigueWarnings: stallForecast(exerciseRecords(data)).slice(0, 2).map((f) => f.nameAr),
+    fatigueWarnings: stallForecast(exerciseRecords(data))
+      .slice(0, 2)
+      .map((f) => f.nameAr),
   };
 }
 
@@ -73,12 +76,14 @@ export function localBrief(s: WeeklySummary): Brief {
   if (s.sessionsDone > 0) wins.push(`خلصتي ${s.sessionsDone} من ${s.sessionsPlanned} حصص هالأسبوع`);
   if (s.prs.length) wins.push(`رقم جديد في ${s.prs.join(' و')}`);
   if (s.topGain) wins.push(`أكبر تحسّن: ${s.topGain.name} (قوتك التقديرية +${s.topGain.pct}%)`);
-  if (s.weightMaChangeKg !== undefined && Math.abs(s.weightMaChangeKg) >= 0.1) wins.push(`متوسط وزنك تغيّر ${s.weightMaChangeKg > 0 ? '+' : ''}${s.weightMaChangeKg} كجم`);
+  if (s.weightMaChangeKg !== undefined && Math.abs(s.weightMaChangeKg) >= 0.1)
+    wins.push(`متوسط وزنك تغيّر ${s.weightMaChangeKg > 0 ? '+' : ''}${s.weightMaChangeKg} كجم`);
 
   let fixes: string;
   if (s.fatigueWarnings.length) fixes = `${s.fatigueWarnings.join(' و')}: جهدك يرتفع وقوتك ما تزيد، وهذي إشارة تعب بدري.`;
   else if (s.musclesUnderMev.length) fixes = `حجم ${s.musclesUnderMev.slice(0, 2).join(' و')} هالأسبوع أقل من الحد الأدنى المفيد.`;
-  else if (s.nutritionDaysLogged < 4 && s.sessionsDone > 0) fixes = `سجّلتي سعراتك ${s.nutritionDaysLogged} أيام بس، وبدون تسجيل ما أقدر أضبط لك الأكل بدقة.`;
+  else if (s.nutritionDaysLogged < 4 && s.sessionsDone > 0)
+    fixes = `سجّلتي سعراتك ${s.nutritionDaysLogged} أيام بس، وبدون تسجيل ما أقدر أضبط لك الأكل بدقة.`;
   else fixes = 'ما فيه شي يحتاج تعديل هالأسبوع، كملي على نفس النمط.';
 
   let decision: string;

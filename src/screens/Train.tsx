@@ -22,7 +22,18 @@ export function Train() {
         <Skeleton className="h-64" />
       </Screen>
     );
-  return <TrainView settings={settings} today={today} week={prog.week} nextDay={prog.next.dayId} active={!!active} onResume={() => nav('/workout')} onLib={() => nav('/more/exercises')} onHome={() => nav('/home-workout')} />;
+  return (
+    <TrainView
+      settings={settings}
+      today={today}
+      week={prog.week}
+      nextDay={prog.next.dayId}
+      active={!!active}
+      onResume={() => nav('/workout')}
+      onLib={() => nav('/more/exercises')}
+      onHome={() => nav('/home-workout')}
+    />
+  );
 }
 
 function TrainView({
@@ -61,14 +72,25 @@ function TrainView({
       <p className="mb-3 text-muted">{WEEKLY_SCHEDULE_INTRO}</p>
       <div className="stagger-list space-y-3">
         {ordered.map((id) => (
-          <Disclosure key={id} title={`${DAYS[id].ordinalAr} — ${DAYS[id].nameAr}${id === todayId ? ' (الجاي)' : ''}`} defaultOpen={id === todayId}>
+          <Disclosure
+            key={id}
+            title={`${DAYS[id].ordinalAr} — ${DAYS[id].nameAr}${id === todayId ? ' (الجاي)' : ''}`}
+            defaultOpen={id === todayId}
+          >
             <DayHeader dayId={id} />
             <div className="mt-2">
               <Duration dayId={id} week={week} />
             </div>
             <ExerciseList dayId={id} week={week} saturdayArms={settings.saturdayArms && week >= 9} />
             {!active && (
-              <Button size="lg" block className="mt-3" variant={id === todayId ? 'primary' : 'secondary'} iconEnd="next" onClick={() => void start(id)}>
+              <Button
+                size="lg"
+                block
+                className="mt-3"
+                variant={id === todayId ? 'primary' : 'secondary'}
+                iconEnd="next"
+                onClick={() => void start(id)}
+              >
                 {id === 'D' ? 'ابدئي الكارديو' : `ابدئي ${DAYS[id].nameAr}`}
               </Button>
             )}

@@ -25,12 +25,38 @@ let seq = 0;
 function session(daysAgo: number, week: number, dayId: DayId = 'A', o: Partial<Session> = {}): Session {
   const date = day(daysAgo);
   const t = Date.parse(`${date}T10:00:00`);
-  return { id: `sc-${++seq}`, date, dayId, week, startedAt: t, finishedAt: t + 3_000_000, status: 'done', light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true, ...o };
+  return {
+    id: `sc-${++seq}`,
+    date,
+    dayId,
+    week,
+    startedAt: t,
+    finishedAt: t + 3_000_000,
+    status: 'done',
+    light: false,
+    blocks: [],
+    blockIndex: 0,
+    cursor: 0,
+    warmupDone: true,
+    ...o,
+  };
 }
 function sets(s: Session, exerciseId: string, n: number, weight: number, reps: number, effort?: Effort): SetLog[] {
   return Array.from({ length: n }, (_, i) => ({
-    id: `${s.id}-${exerciseId}-${i}`, sessionId: s.id, date: s.date, exerciseId, slotExerciseId: exerciseId, blockIndex: 0, slotIndex: 0, setIndex: i,
-    weight, reps, effort, isAlternative: false, kind: 'work' as const, timestamp: s.startedAt + i * 60_000,
+    id: `${s.id}-${exerciseId}-${i}`,
+    sessionId: s.id,
+    date: s.date,
+    exerciseId,
+    slotExerciseId: exerciseId,
+    blockIndex: 0,
+    slotIndex: 0,
+    setIndex: i,
+    weight,
+    reps,
+    effort,
+    isAlternative: false,
+    kind: 'work' as const,
+    timestamp: s.startedAt + i * 60_000,
   }));
 }
 const settings = (o: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, startDate: day(60), onboarded: true, ...o });
@@ -47,7 +73,8 @@ export const SCENARIOS: readonly Scenario[] = [
     description: 'هيب ثرست: نفس الوزن ونفس التكرارات حصتين، وكل جولة باقي فيها 2 أو أكثر.',
     expects: 'plateau:hip-thrust',
     build: () => {
-      const a = session(10, 3), b = session(3, 4);
+      const a = session(10, 3),
+        b = session(3, 4);
       return base({ sessions: [a, b], sets: [...sets(a, 'hip-thrust', 3, 40, 10, '3+'), ...sets(b, 'hip-thrust', 3, 40, 10, '3+')] }, 4);
     },
   },
@@ -57,7 +84,9 @@ export const SCENARIOS: readonly Scenario[] = [
     description: 'ضغط الصدر: ثلاث حصص نفس الوزن والتكرارات، وبأقصى جهد (ما باقي ولا تكرار).',
     expects: 'plateau:chest-press',
     build: () => {
-      const a = session(17, 3, 'B'), b = session(10, 4, 'B'), c = session(3, 5, 'B');
+      const a = session(17, 3, 'B'),
+        b = session(10, 4, 'B'),
+        c = session(3, 5, 'B');
       return base({ sessions: [a, b, c], sets: [a, b, c].flatMap((s) => sets(s, 'chest-press', 3, 20, 9, '0')) }, 6);
     },
   },
@@ -80,7 +109,10 @@ export const SCENARIOS: readonly Scenario[] = [
       base(
         {
           settings: settings({ goal: 'cut', kcalTarget: 1700 }),
-          habits: [...weights([60, 60.1, 59.9, 60, 60, 60.1, 59.9, 60, 60, 59.9]), ...Array.from({ length: 12 }, (_, i) => ({ date: day(i), kcal: 1700 }))].reduce<EngineData['habits']>((m, h) => {
+          habits: [
+            ...weights([60, 60.1, 59.9, 60, 60, 60.1, 59.9, 60, 60, 59.9]),
+            ...Array.from({ length: 12 }, (_, i) => ({ date: day(i), kcal: 1700 })),
+          ].reduce<EngineData['habits']>((m, h) => {
             const e = m.find((x) => x.date === h.date);
             if (e) Object.assign(e, h);
             else m.push({ ...h });
@@ -110,7 +142,8 @@ export const SCENARIOS: readonly Scenario[] = [
     description: 'حجم ثلاثة تمارين نزل عن الحصة اللي قبلها → اقتراح أسبوع تخفيف الحمل.',
     expects: 'deload',
     build: () => {
-      const a = session(8, 4), b = session(2, 5);
+      const a = session(8, 4),
+        b = session(2, 5);
       const ex = ['hip-thrust', 'leg-curl', 'lat-pulldown'];
       return base({ sessions: [a, b], sets: ex.flatMap((e) => [...sets(a, e, 3, 40, 12, '1-2'), ...sets(b, e, 3, 40, 9, '0')]) }, 5);
     },
@@ -122,7 +155,14 @@ export const SCENARIOS: readonly Scenario[] = [
     expects: 'recovery',
     build: () => {
       const a = session(0, 4, 'C', { startedAt: NOW - 14 * 3_600_000, finishedAt: NOW - 12 * 3_600_000 });
-      return base({ sessions: [a], sets: [...sets(a, 'leg-press', 3, 80, 10), ...sets(a, 'hip-thrust', 3, 50, 10), ...sets(a, 'leg-curl', 3, 25, 12)] }, 4, 'D');
+      return base(
+        {
+          sessions: [a],
+          sets: [...sets(a, 'leg-press', 3, 80, 10), ...sets(a, 'hip-thrust', 3, 50, 10), ...sets(a, 'leg-curl', 3, 25, 12)],
+        },
+        4,
+        'D',
+      );
     },
   },
   {
@@ -132,9 +172,26 @@ export const SCENARIOS: readonly Scenario[] = [
     expects: 'volume:',
     build: () => {
       const ss = [session(22, 6), session(20, 6, 'B'), session(18, 6, 'C'), session(15, 7), session(13, 7, 'B'), session(11, 7, 'C')];
-      const lifts = ['hip-thrust', 'leg-curl', 'lat-pulldown', 'chest-press', 'triceps-pushdown', 'seated-cable-row', 'shoulder-press', 'lateral-raise', 'biceps-curl', 'hip-abduction', 'close-grip-pulldown', 'ab-crunch'];
+      const lifts = [
+        'hip-thrust',
+        'leg-curl',
+        'lat-pulldown',
+        'chest-press',
+        'triceps-pushdown',
+        'seated-cable-row',
+        'shoulder-press',
+        'lateral-raise',
+        'biceps-curl',
+        'hip-abduction',
+        'close-grip-pulldown',
+        'ab-crunch',
+      ];
       return base(
-        { sessions: ss, sets: ss.flatMap((s) => lifts.flatMap((e) => sets(s, e, 3, 20, 10, '1-2'))), habits: [{ date: day(9), energy: 'ok' }] },
+        {
+          sessions: ss,
+          sets: ss.flatMap((s) => lifts.flatMap((e) => sets(s, e, 3, 20, 10, '1-2'))),
+          habits: [{ date: day(9), energy: 'ok' }],
+        },
         8,
       );
     },

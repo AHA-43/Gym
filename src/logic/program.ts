@@ -3,9 +3,7 @@ import { LIGHT_WEEK, PHASES, PROGRAM_WEEKS, type Phase } from '../data/program';
 import type { DayId, RepRange, TemplateExercise } from '../data/types';
 
 export type ProgramStatus =
-  | { kind: 'active'; week: number; phase: Phase }
-  | { kind: 'light-week'; week: typeof LIGHT_WEEK }
-  | { kind: 'finished'; week: number };
+  { kind: 'active'; week: number; phase: Phase } | { kind: 'light-week'; week: typeof LIGHT_WEEK } | { kind: 'finished'; week: number };
 
 export const SESSIONS_PER_WEEK = 4;
 const ORDER: readonly DayId[] = ['A', 'B', 'C', 'D'];
@@ -135,8 +133,7 @@ export interface PlannedSlot {
 }
 
 export type PlannedBlock =
-  | { type: 'lift'; label: 'main' | 'arms' | 'abs'; slots: PlannedSlot[] }
-  | { type: 'cardio'; label: 'post' | 'main' };
+  { type: 'lift'; label: 'main' | 'arms' | 'abs'; slots: PlannedSlot[] } | { type: 'cardio'; label: 'post' | 'main' };
 
 export interface PlanOptions extends PrescribeOptions {
   /** Saturday optional arm work (only from week 9). */

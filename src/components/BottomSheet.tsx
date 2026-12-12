@@ -107,7 +107,10 @@ export function BottomSheet({
 
   if (!open && !lingering) return null;
   return createPortal(
-    <div className={`fixed inset-0 z-50 flex flex-col justify-end${open ? '' : ' is-closing pointer-events-none'}`} {...(open ? {} : ({ inert: '' } as Record<string, string>))}>
+    <div
+      className={`fixed inset-0 z-50 flex flex-col justify-end${open ? '' : ' is-closing pointer-events-none'}`}
+      {...(open ? {} : ({ inert: '' } as Record<string, string>))}
+    >
       <div className="anim-backdrop absolute inset-0 bg-ink/50" onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}

@@ -44,7 +44,8 @@ export function WeeklyRecap({ weekStart, title }: { weekStart: string; title: st
     [String(r.waterDays), 'أيام موية كاملة', 'water', 'blue'],
     [r.steps.toLocaleString('en-US'), 'خطوة', 'sneaker', 'mint'],
   ];
-  const headIcon: DuoName = ({ '👑': 'crown', '🏆': 'trophy', '💪': 'muscle', '🌷': 'leaf' } as Record<string, DuoName>)[r.emoji] ?? 'flower';
+  const headIcon: DuoName =
+    ({ '👑': 'crown', '🏆': 'trophy', '💪': 'muscle', '🌷': 'leaf' } as Record<string, DuoName>)[r.emoji] ?? 'flower';
   return (
     <Card className="hero-glow">
       <p className="text-caption font-semibold text-muted">

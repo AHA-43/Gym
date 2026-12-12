@@ -21,7 +21,9 @@ export default function ExerciseProgress() {
   const series = bestByDate(sets);
   const bySession = new Map<string, typeof sets>();
   for (const s of sets) bySession.set(s.sessionId, [...(bySession.get(s.sessionId) ?? []), s]);
-  const sessions = [...bySession.values()].map((ss) => ss.sort((a, b) => a.setIndex - b.setIndex)).sort((a, b) => b[0]!.timestamp - a[0]!.timestamp);
+  const sessions = [...bySession.values()]
+    .map((ss) => ss.sort((a, b) => a.setIndex - b.setIndex))
+    .sort((a, b) => b[0]!.timestamp - a[0]!.timestamp);
   const first = series[0]?.weight;
   const latest = series.at(-1)?.weight;
 
@@ -34,13 +36,18 @@ export default function ExerciseProgress() {
       <ExerciseMedia id={ex.id} name={ex.illustration} className="mt-2 w-full rounded-xl" title={ex.nameAr} />
       {first !== undefined && latest !== undefined && latest > first && (
         <p className="mt-3 rounded-lg bg-success-bg p-3 font-semibold text-success">
-          زدتي من <Num>{fmt(first)}</Num> إلى <Num>{fmt(latest)}</Num> كجم — قوتك زادت <Num>{Math.round(((latest - first) / first) * 100)}%</Num>
+          زدتي من <Num>{fmt(first)}</Num> إلى <Num>{fmt(latest)}</Num> كجم — قوتك زادت{' '}
+          <Num>{Math.round(((latest - first) / first) * 100)}%</Num>
         </p>
       )}
       {series.length > 1 && (
         <Card className="mt-3">
           <h2 className="mb-1 text-heading">أعلى وزن بكل حصة</h2>
-          <LineChart title={`أعلى وزن — ${ex.nameAr}`} unit="كجم" points={series.map((s) => ({ label: formatDayMonthAr(s.date), value: s.weight }))} />
+          <LineChart
+            title={`أعلى وزن — ${ex.nameAr}`}
+            unit="كجم"
+            points={series.map((s) => ({ label: formatDayMonthAr(s.date), value: s.weight }))}
+          />
         </Card>
       )}
       {ex.targets && (

@@ -35,15 +35,30 @@ export function parseSituation(text: string): ParsedSituation {
 export function localEmergencyPlan(text: string, ctx: EmergencyContext): EmergencyPlan {
   const s = parseSituation(text);
   if (s.noEquipment) {
-    const w = ctx.nextDayId === 'B' ? HOME_WORKOUTS.find((x) => x.id === 'upper')! : ctx.nextDayId === 'D' || s.minutes <= 20 ? HOME_WORKOUTS.find((x) => x.id === 'quick')! : HOME_WORKOUTS.find((x) => x.id === 'legs')!;
+    const w =
+      ctx.nextDayId === 'B'
+        ? HOME_WORKOUTS.find((x) => x.id === 'upper')!
+        : ctx.nextDayId === 'D' || s.minutes <= 20
+          ? HOME_WORKOUTS.find((x) => x.id === 'quick')!
+          : HOME_WORKOUTS.find((x) => x.id === 'legs')!;
     const perEx = s.minutes >= 30 ? 6 : 4;
     const n = Math.max(2, Math.min(w.exerciseIds.length, Math.floor((s.minutes - 4) / perEx)));
     const items = w.exerciseIds.slice(0, n).map((id) => {
       const ex = HOME_EXERCISES[id]!;
       const rx = homePrescription(ex, ctx.week);
-      return { nameAr: ex.nameAr, sets: rx.sets, repsAr: ex.mode === 'hold' ? `${rx.target[0]}–${rx.target[1]} ثانية` : `${rx.target[0]}–${rx.target[1]}`, noteAr: ex.perSide ? 'لكل جهة' : undefined };
+      return {
+        nameAr: ex.nameAr,
+        sets: rx.sets,
+        repsAr: ex.mode === 'hold' ? `${rx.target[0]}–${rx.target[1]} ثانية` : `${rx.target[0]}–${rx.target[1]}`,
+        noteAr: ex.perSide ? 'لكل جهة' : undefined,
+      };
     });
-    return { titleAr: `${w.nameAr} بدون أجهزة`, minutes: s.minutes, items, tipAr: 'حصة مؤقتة. ما تغيّر جدولك الأساسي ولا تُحسب من أيام التمرين.' };
+    return {
+      titleAr: `${w.nameAr} بدون أجهزة`,
+      minutes: s.minutes,
+      items,
+      tipAr: 'حصة مؤقتة. ما تغيّر جدولك الأساسي ولا تُحسب من أيام التمرين.',
+    };
   }
   const day = DAYS[ctx.nextDayId];
   const order = day.exercises.filter((e) => getExercise(e.exerciseId).compound);
@@ -52,6 +67,13 @@ export function localEmergencyPlan(text: string, ctx: EmergencyContext): Emergen
   const perEx = s.minutes <= 25 ? 4 : 6;
   const n = Math.max(2, Math.min(pool.length, Math.floor((s.minutes - 5) / perEx)));
   const sets = s.minutes <= 25 ? 2 : 3;
-  const items = pool.slice(0, n).map((e) => ({ nameAr: getExercise(e.exerciseId).nameAr, sets, repsAr: `${e.reps[0]}–${e.reps[1]}`, noteAr: 'بنفس أوزانك المعتادة' }));
-  return { titleAr: `نسخة ${s.minutes} دقيقة من ${day.nameAr}`, minutes: s.minutes, items, tipAr: 'أهم التمارين أول شي، وتخطّي الباقي بدون ذنب. هالحصة ما تغيّر جدولك الأساسي.' };
+  const items = pool
+    .slice(0, n)
+    .map((e) => ({ nameAr: getExercise(e.exerciseId).nameAr, sets, repsAr: `${e.reps[0]}–${e.reps[1]}`, noteAr: 'بنفس أوزانك المعتادة' }));
+  return {
+    titleAr: `نسخة ${s.minutes} دقيقة من ${day.nameAr}`,
+    minutes: s.minutes,
+    items,
+    tipAr: 'أهم التمارين أول شي، وتخطّي الباقي بدون ذنب. هالحصة ما تغيّر جدولك الأساسي.',
+  };
 }

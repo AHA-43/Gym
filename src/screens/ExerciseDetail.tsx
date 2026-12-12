@@ -22,7 +22,10 @@ export function Targets({ ex, current }: { ex: ExerciseDef; current?: number }) 
     <div>
       <div className="grid grid-cols-4 gap-2">
         {cells.map((c, i) => (
-          <div key={c.label} className={cx('rounded-lg p-2 text-center', i === 3 ? 'bg-pink-100' : i === 0 ? 'bg-blue-100' : 'bg-surface shadow-soft')}>
+          <div
+            key={c.label}
+            className={cx('rounded-lg p-2 text-center', i === 3 ? 'bg-pink-100' : i === 0 ? 'bg-blue-100' : 'bg-surface shadow-soft')}
+          >
             <p className="num font-bold">{c.value}</p>
             <p className="text-caption text-muted">{c.label}</p>
           </div>
@@ -32,7 +35,8 @@ export function Targets({ ex, current }: { ex: ExerciseDef; current?: number }) 
         الأوزان بالكجم · الزيادة: <Num>+{ex.stepKg}</Num> كجم
         {current !== undefined && (
           <>
-            {' '}· وزنك الحين <Num className="font-semibold text-navy">{fmtKg(current)}</Num> كجم
+            {' '}
+            · وزنك الحين <Num className="font-semibold text-navy">{fmtKg(current)}</Num> كجم
           </>
         )}
       </p>
@@ -59,7 +63,14 @@ export default function ExerciseDetail() {
           </p>
         </div>
       </div>
-      <ExerciseMedia id={ex.id} name={ex.illustration} className="mt-2 w-full rounded-xl" title={`رسمة متحركة: ${ex.nameAr}`} animate muscles />
+      <ExerciseMedia
+        id={ex.id}
+        name={ex.illustration}
+        className="mt-2 w-full rounded-xl"
+        title={`رسمة متحركة: ${ex.nameAr}`}
+        animate
+        muscles
+      />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Badge>{ex.muscles}</Badge>
         {ex.kind === 'alternative' && <Badge tone="warning">بديل</Badge>}
@@ -89,7 +100,12 @@ export default function ExerciseDetail() {
           <SectionTitle>الجهاز مشغول؟ البدائل</SectionTitle>
           <Card className="p-2">
             {alts.map((a, i) => (
-              <RowLink key={a.id} title={a.nameAr} subtitle={i === 0 ? (ex.alternativeNote ?? a.nameEn) : a.nameEn} onClick={() => nav(`/more/exercises/${a.id}`)} />
+              <RowLink
+                key={a.id}
+                title={a.nameAr}
+                subtitle={i === 0 ? (ex.alternativeNote ?? a.nameEn) : a.nameEn}
+                onClick={() => nav(`/more/exercises/${a.id}`)}
+              />
             ))}
           </Card>
         </>

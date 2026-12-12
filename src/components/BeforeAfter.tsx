@@ -5,7 +5,17 @@ import { Icon } from './Icon';
  * Before/after slider. The AFTER photo sits on the left and the BEFORE on the right
  * (matches the RTL side-by-side order). Drag, or use the range input (keyboard / screen reader).
  */
-export function BeforeAfter({ before, after, beforeLabel, afterLabel }: { before: string; after: string; beforeLabel: string; afterLabel: string }) {
+export function BeforeAfter({
+  before,
+  after,
+  beforeLabel,
+  afterLabel,
+}: {
+  before: string;
+  after: string;
+  beforeLabel: string;
+  afterLabel: string;
+}) {
   const [pos, setPos] = useState(50);
   const box = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -38,8 +48,12 @@ export function BeforeAfter({ before, after, beforeLabel, afterLabel }: { before
           style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
           draggable={false}
         />
-        <span className="absolute start-2 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-caption font-semibold shadow-soft">الحين</span>
-        <span className="absolute end-2 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-caption font-semibold shadow-soft">البداية</span>
+        <span className="absolute start-2 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-caption font-semibold shadow-soft">
+          الحين
+        </span>
+        <span className="absolute end-2 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-caption font-semibold shadow-soft">
+          البداية
+        </span>
         <div className="ba-handle" style={{ left: `${pos}%` }} aria-hidden="true">
           <span className="ba-knob">
             <Icon name="swap" size={20} />

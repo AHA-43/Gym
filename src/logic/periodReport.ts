@@ -63,7 +63,8 @@ export function monthlyReport(data: PredictiveData, today: string, days = 30): M
   const weights = data.habits.filter((h) => h.weightKg).map((h) => ({ date: h.date, kg: h.weightKg! }));
   const now = movingAverage(weights, addDays(today, -1), addDays(today, -1)).at(-1);
   const before = movingAverage(weights, addDays(from, -1), addDays(from, -1)).at(-1);
-  const weightChangeKg = now && before && daysBetween(before.date, now.date) >= days - 5 ? Math.round((now.kg - before.kg) * 10) / 10 : undefined;
+  const weightChangeKg =
+    now && before && daysBetween(before.date, now.date) >= days - 5 ? Math.round((now.kg - before.kg) * 10) / 10 : undefined;
   const volumeKg = Math.round(volume(sets));
   const prevVolumeKg = Math.round(volume(prevSets));
   const headlineAr =

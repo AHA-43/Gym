@@ -46,20 +46,7 @@ export function weekStartSunday(s: ISODate): ISODate {
   return addDays(s, -weekdayOf(s));
 }
 
-const MONTHS_AR = [
-  'يناير',
-  'فبراير',
-  'مارس',
-  'أبريل',
-  'مايو',
-  'يونيو',
-  'يوليو',
-  'أغسطس',
-  'سبتمبر',
-  'أكتوبر',
-  'نوفمبر',
-  'ديسمبر',
-];
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 /** «29 نوفمبر» with Western digits. */
 export function formatDayMonthAr(s: ISODate): string {

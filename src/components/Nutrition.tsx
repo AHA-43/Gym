@@ -123,7 +123,12 @@ function MealLogger({ settings, log }: { settings: Settings; log: HabitLog }) {
       {!ans && favs && favs.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-2" data-testid="fav-meals">
           {favs.map(({ meal }) => (
-            <button key={meal.text} type="button" className="min-h-tap rounded-full bg-pink-100 px-3 text-caption font-semibold text-pink-ink" onClick={() => setText(meal.text)}>
+            <button
+              key={meal.text}
+              type="button"
+              className="min-h-tap rounded-full bg-pink-100 px-3 text-caption font-semibold text-pink-ink"
+              onClick={() => setText(meal.text)}
+            >
               {meal.text}
             </button>
           ))}

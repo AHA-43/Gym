@@ -315,7 +315,19 @@ export class KhotatiDB extends Dexie {
 
 export const db = new KhotatiDB();
 
-export const TABLES = ['settings', 'sessions', 'sets', 'machineSettings', 'measurements', 'inbody', 'habits', 'pain', 'periods', 'photos', 'homeSessions'] as const;
+export const TABLES = [
+  'settings',
+  'sessions',
+  'sets',
+  'machineSettings',
+  'measurements',
+  'inbody',
+  'habits',
+  'pain',
+  'periods',
+  'photos',
+  'homeSessions',
+] as const;
 export type TableName = (typeof TABLES)[number];
 
 export function uid(): string {

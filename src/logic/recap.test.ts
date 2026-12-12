@@ -26,7 +26,16 @@ describe('weekly recap', () => {
         { date: '2026-12-01', perfect: false, waterOk: true, steps: 3000 },
       ],
     });
-    expect(r).toMatchObject({ sessions: 4, trainingDays: 4, volumeKg: 120, prs: 1, cardioMinutes: 62, perfectDays: 1, waterDays: 2, steps: 8000 });
+    expect(r).toMatchObject({
+      sessions: 4,
+      trainingDays: 4,
+      volumeKg: 120,
+      prs: 1,
+      cardioMinutes: 62,
+      perfectDays: 1,
+      waterDays: 2,
+      steps: 8000,
+    });
     expect(r.headline).toBe('أسبوع كامل! أنتِ رهيبة');
   });
   it('PRs headline when not a full week', () => {

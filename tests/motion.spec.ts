@@ -8,7 +8,10 @@ test('screen transitions pick a direction: tab → fade/rise, drill-in → forwa
   await page.getByRole('link', { name: 'المزيد' }).click();
   await expect(page.getByRole('heading', { name: 'المزيد' })).toBeVisible();
   expect(await nav(page)).toBe('tab');
-  await page.getByRole('button', { name: /الإعدادات/ }).first().click();
+  await page
+    .getByRole('button', { name: /الإعدادات/ })
+    .first()
+    .click();
   await expect(page.getByRole('heading', { name: 'الإعدادات' })).toBeVisible();
   expect(await nav(page)).toBe('forward');
   await page.goBack(); // iOS/Safari animates swipe-back itself → we stay out of the way
@@ -25,7 +28,9 @@ test('tab bar: one glide indicator follows the active tab (RTL-aware)', async ({
   const box = await glide.boundingBox();
   const tab = await page.getByRole('link', { name: 'التقدم' }).boundingBox();
   // Wait for the (reduced-motion → instant) move, then the pill must sit over the active tab.
-  await expect.poll(async () => Math.abs(((await glide.boundingBox())!.x + (await glide.boundingBox())!.width / 2) - (tab!.x + tab!.width / 2))).toBeLessThan(4);
+  await expect
+    .poll(async () => Math.abs((await glide.boundingBox())!.x + (await glide.boundingBox())!.width / 2 - (tab!.x + tab!.width / 2)))
+    .toBeLessThan(4);
   expect(box).not.toBeNull();
 });
 
@@ -57,7 +62,9 @@ test.describe('with motion enabled', () => {
     await setup(page);
     await page.getByRole('link', { name: 'التقدم' }).click();
     await page.waitForTimeout(900);
-    const hidden = await page.evaluate(() => [...document.querySelectorAll('main > *')].filter((el) => getComputedStyle(el).opacity !== '1').length);
+    const hidden = await page.evaluate(
+      () => [...document.querySelectorAll('main > *')].filter((el) => getComputedStyle(el).opacity !== '1').length,
+    );
     expect(hidden).toBe(0);
   });
 });

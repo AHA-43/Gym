@@ -90,7 +90,14 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
   };
 
   const complete = async (skipped: boolean) => {
-    const b2: CardioBlock = { ...block, done: !skipped, skipped, minutes: skipped ? undefined : minutes, runningSince: undefined, accumMs: el };
+    const b2: CardioBlock = {
+      ...block,
+      done: !skipped,
+      skipped,
+      minutes: skipped ? undefined : minutes,
+      runningSince: undefined,
+      accumMs: el,
+    };
     let s2 = replaceBlock(session, session.blockIndex, b2);
     const sets = await setsForSession(session.id);
     const nb = firstIncompleteBlock(s2, sets, session.blockIndex + 1);
@@ -145,8 +152,7 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
   }
 
   const ringValue = phase ? (phase.fast ? phase.left / INTERVALS.fastSec : 0) : Math.min(1, sec / (targetMin * 60));
-  const steadyPart =
-    isMain && session.week <= 4 ? CARDIO_DAY.early.parts[sec < 15 * 60 ? 0 : 1] : undefined;
+  const steadyPart = isMain && session.week <= 4 ? CARDIO_DAY.early.parts[sec < 15 * 60 ? 0 : 1] : undefined;
 
   return (
     <main id="main" className="anim-screen safe-top mx-auto flex min-h-dvh max-w-xl flex-col px-4 pb-4">
@@ -158,13 +164,19 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
 
       <div className="mt-2 flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
         <ExerciseMedia
-          id={mode === 'intervals' ? 'bike' : steadyPart?.illustration ?? post?.illustration ?? 'treadmill'}
-          name={mode === 'intervals' ? 'bike' : steadyPart?.illustration ?? post?.illustration ?? 'treadmill'}
+          id={mode === 'intervals' ? 'bike' : (steadyPart?.illustration ?? post?.illustration ?? 'treadmill')}
+          name={mode === 'intervals' ? 'bike' : (steadyPart?.illustration ?? post?.illustration ?? 'treadmill')}
           className="h-16 w-24 shrink-0"
         />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
-            {mode === 'intervals' ? CARDIO_DAY.later.intervals.nameAr : steadyPart ? steadyPart.nameAr : isMain ? 'أي جهاز كارديو فاضي' : post?.nameAr}
+            {mode === 'intervals'
+              ? CARDIO_DAY.later.intervals.nameAr
+              : steadyPart
+                ? steadyPart.nameAr
+                : isMain
+                  ? 'أي جهاز كارديو فاضي'
+                  : post?.nameAr}
           </p>
           <p className="text-caption text-muted">
             {isMain ? (
@@ -227,12 +239,18 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
             <>
               <span className="num text-[3rem] font-bold leading-none">{fmtClock(sec)}</span>
               <span className="text-caption text-muted">
-                الهدف <Num>{isMain ? plan.minutesAr : post?.minutes ?? '10–15'}</Num> د
+                الهدف <Num>{isMain ? plan.minutesAr : (post?.minutes ?? '10–15')}</Num> د
               </span>
             </>
           )}
         </Ring>
-        <Button variant={running ? 'secondary' : 'accent'} size="lg" icon={running ? 'clock' : 'play'} onClick={toggle} className="min-w-[180px]">
+        <Button
+          variant={running ? 'secondary' : 'accent'}
+          size="lg"
+          icon={running ? 'clock' : 'play'}
+          onClick={toggle}
+          className="min-w-[180px]"
+        >
           {running ? 'إيقاف مؤقت' : sec > 0 ? 'كمّلي' : 'ابدئي المؤقت'}
         </Button>
       </div>

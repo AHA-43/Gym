@@ -98,7 +98,12 @@ export function WelcomeSplash({ settings, onClose }: { settings: Settings; onClo
       }}
     >
       {['💗', '✨', '🌸', '💕', '✨'].map((h, i) => (
-        <span key={i} aria-hidden="true" className="float-heart text-title" style={{ insetInlineStart: `${12 + i * 18}%`, animationDelay: `${i * 0.6}s` }}>
+        <span
+          key={i}
+          aria-hidden="true"
+          className="float-heart text-title"
+          style={{ insetInlineStart: `${12 + i * 18}%`, animationDelay: `${i * 0.6}s` }}
+        >
           {h}
         </span>
       ))}

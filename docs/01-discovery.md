@@ -8,7 +8,7 @@ Sources read in full: `ملف-النادي-نهائي-4.pdf` (gym file, 24 pages
 
 ## 1. Product brief
 
-**What it is.** A calm, kind coach in Asmaa's pocket. It turns the two PDFs into an app that always answers one question: *"What do I do right now, on which machine, with what weight, and how do I do it safely?"*
+**What it is.** A calm, kind coach in Asmaa's pocket. It turns the two PDFs into an app that always answers one question: _"What do I do right now, on which machine, with what weight, and how do I do it safely?"_
 
 **Who it's for.** Asmaa, 26. First time in a gym, at a women-only gym, using machines and cables. She uses an iPhone with Safari, in Arabic (Saudi). She checks the phone in 2–5 second glances between machines, maybe one-handed, maybe on weak Wi-Fi, maybe feeling self-conscious.
 
@@ -17,6 +17,7 @@ Sources read in full: `ملف-النادي-نهائي-4.pdf` (gym file, 24 pages
 **North star.** From opening the app to knowing the first set takes **≤ 2 taps**. Logging a set takes **1 tap**.
 
 **What's in scope (v1).**
+
 - Today screen that knows the day, week and phase.
 - Workout mode:
   - Pre-filled weight and reps, with 1-tap logging.
@@ -32,6 +33,7 @@ Sources read in full: `ملف-النادي-نهائي-4.pdf` (gym file, 24 pages
 - Offline PWA that can be installed to the iPhone home screen.
 
 **Not in scope.**
+
 - Accounts, cloud sync, analytics or trackers.
 - Dumbbells, free weights or supersets.
 - Food logging or calorie counting. Nutrition is information plus one "protein each meal" habit tick.
@@ -39,6 +41,7 @@ Sources read in full: `ملف-النادي-نهائي-4.pdf` (gym file, 24 pages
 - Medical advice.
 
 **Success = the Definition of Done in the brief.** That means:
+
 - All PDF content is in the app.
 - Logic tests are green.
 - The key flows work offline as an installed PWA on iPhone.
@@ -51,21 +54,21 @@ Sources read in full: `ملف-النادي-نهائي-4.pdf` (gym file, 24 pages
 
 ### 2.1 Exercises (13 unique main exercises; 3 are shared between days)
 
-| # | Arabic | English | Muscles | Start | Wk 4 | Wk 8 | Wk 12 | Step | Rest* |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | جهاز الهيب ثرست | Hip Thrust Machine | الأرداف | 10–20 | 20–25 | 30–35 | 40+ | +5 | 90–120 |
-| 2 | جهاز ثني الأرجل | Leg Curl Machine | خلفية الفخذ | 10–15 | 15 | 17.5 | 20+ | +2.5 | 60–90 |
-| 3 | السحب الأمامي | Lat Pulldown | الظهر · مقدمة الذراع | 15 | 17.5–20 | 22.5 | 25+ | +2.5 | 90–120 |
-| 4 | جهاز ضغط الصدر | Chest Press Machine | الصدر · خلفية الذراع | 10 | 12.5 | 15 | 17.5–20 | +2.5 | 90–120 |
-| 5 | تراي كيبل | Triceps Pushdown | خلفية الذراع | 5 | 7.5 | 10 | 12.5 | +2.5 | 60–90 |
-| 6 | سحب كيبل جالسة | Seated Cable Row | منتصف الظهر · الأكتاف | 15 | 17.5–20 | 22.5 | 25+ | +2.5 | 90–120 |
-| 7 | جهاز ضغط الأكتاف | Shoulder Press Machine | الأكتاف · خلفية الذراع | 5–10 | 7.5–10 | 10–12.5 | 12.5–15 | +2.5 | 60–90 |
-| 8 | جهاز الرفرفة الجانبي | Lateral Raise Machine | الأكتاف | 2.5–5 | 5 | 5–7.5 | 7.5 | +2.5 | 60–90 |
-| 9 | جهاز الباي | Biceps Curl Machine | مقدمة الذراع | 5 | 7.5 | 10 | 12.5 | +2.5 | 60–90 |
-| 10 | جهاز دفع الأرجل | Leg Press | الأرداف · الفخذ | 20–40 | 35–45 | 50–60 | 65+ | +5 | 90–120 |
-| 11 | جهاز فتح الأرجل | Hip Abduction Machine | جانب الأرداف | 20 | 25 | 30 | 35+ | +5 | 60–90 |
-| 12 | سحب أمامي قبضة ضيقة | Close-grip Pulldown | الظهر · مقدمة الذراع | 15 | 17.5 | 20 | 22.5+ | +2.5 | 90–120 |
-| 13 | (abs) جهاز البطن / تمرين ثبات البطن بالكيبل | Ab Crunch Machine / Pallof Press | البطن | — | — | — | — | — | — |
+| #   | Arabic                                      | English                          | Muscles                | Start | Wk 4    | Wk 8    | Wk 12   | Step | Rest*  |
+| --- | ------------------------------------------- | -------------------------------- | ---------------------- | ----- | ------- | ------- | ------- | ---- | ------ |
+| 1   | جهاز الهيب ثرست                             | Hip Thrust Machine               | الأرداف                | 10–20 | 20–25   | 30–35   | 40+     | +5   | 90–120 |
+| 2   | جهاز ثني الأرجل                             | Leg Curl Machine                 | خلفية الفخذ            | 10–15 | 15      | 17.5    | 20+     | +2.5 | 60–90  |
+| 3   | السحب الأمامي                               | Lat Pulldown                     | الظهر · مقدمة الذراع   | 15    | 17.5–20 | 22.5    | 25+     | +2.5 | 90–120 |
+| 4   | جهاز ضغط الصدر                              | Chest Press Machine              | الصدر · خلفية الذراع   | 10    | 12.5    | 15      | 17.5–20 | +2.5 | 90–120 |
+| 5   | تراي كيبل                                   | Triceps Pushdown                 | خلفية الذراع           | 5     | 7.5     | 10      | 12.5    | +2.5 | 60–90  |
+| 6   | سحب كيبل جالسة                              | Seated Cable Row                 | منتصف الظهر · الأكتاف  | 15    | 17.5–20 | 22.5    | 25+     | +2.5 | 90–120 |
+| 7   | جهاز ضغط الأكتاف                            | Shoulder Press Machine           | الأكتاف · خلفية الذراع | 5–10  | 7.5–10  | 10–12.5 | 12.5–15 | +2.5 | 60–90  |
+| 8   | جهاز الرفرفة الجانبي                        | Lateral Raise Machine            | الأكتاف                | 2.5–5 | 5       | 5–7.5   | 7.5     | +2.5 | 60–90  |
+| 9   | جهاز الباي                                  | Biceps Curl Machine              | مقدمة الذراع           | 5     | 7.5     | 10      | 12.5    | +2.5 | 60–90  |
+| 10  | جهاز دفع الأرجل                             | Leg Press                        | الأرداف · الفخذ        | 20–40 | 35–45   | 50–60   | 65+     | +5   | 90–120 |
+| 11  | جهاز فتح الأرجل                             | Hip Abduction Machine            | جانب الأرداف           | 20    | 25      | 30      | 35+     | +5   | 60–90  |
+| 12  | سحب أمامي قبضة ضيقة                         | Close-grip Pulldown              | الظهر · مقدمة الذراع   | 15    | 17.5    | 20      | 22.5+   | +2.5 | 90–120 |
+| 13  | (abs) جهاز البطن / تمرين ثبات البطن بالكيبل | Ab Crunch Machine / Pallof Press | البطن                  | —     | —       | —       | —       | —    | —      |
 
 All weights are in كجم.
 
@@ -74,6 +77,7 @@ All weights are in كجم.
 For each exercise I also have the benefit (الفائدة), the 3 steps (طريقة الأداء), the warning (انتبهي), the alternative with its note, and the increase step.
 
 **Alternatives:**
+
 - Hip Thrust → High-foot Leg Press, or Smith Machine Hip Thrust if the gym has one.
 - Leg Curl → the other type of leg curl machine (Seated / Lying).
 - Lat Pulldown → Seated Row Machine, or seated cable row.
@@ -89,15 +93,16 @@ For each exercise I also have the benefit (الفائدة), the 3 steps (طري�
 
 ### 2.2 Day templates
 
-| Day | Name | Exercises (sets × reps from week 5) | Cardio after |
-|---|---|---|---|
-| A · الأحد | يوم الأرداف والظهر | Hip Thrust 3×10–12 · Leg Curl 3×10–15 · Lat Pulldown 3×10–12 · Chest Press 3×10–12 · Triceps 3×12–15 | Incline walk on the treadmill (مشي بميلان على السير), 10–15 min |
-| B · الثلاثاء | يوم الجزء العلوي | Seated Cable Row 3×10–12 · Chest Press 3×10–12 · Shoulder Press 3×10–12 · Lateral Raise 3×12–15 · Biceps 3×12–15 | Elliptical (المشاية البيضاوية), 10–15 min |
-| C · الخميس | يوم الأرداف والرجل | Leg Press 3×10–12 · Hip Thrust 3×10–12 · Abduction 3×15–20 · Leg Curl 3×10–15 · Close-grip Pulldown 3×10–12 | Incline walk on the treadmill, 10–15 min |
-| D · السبت | يوم الكارديو | See below | — |
-| Mon / Wed / Fri | راحة + مشي | — | — |
+| Day             | Name               | Exercises (sets × reps from week 5)                                                                              | Cardio after                                                    |
+| --------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| A · الأحد       | يوم الأرداف والظهر | Hip Thrust 3×10–12 · Leg Curl 3×10–15 · Lat Pulldown 3×10–12 · Chest Press 3×10–12 · Triceps 3×12–15             | Incline walk on the treadmill (مشي بميلان على السير), 10–15 min |
+| B · الثلاثاء    | يوم الجزء العلوي   | Seated Cable Row 3×10–12 · Chest Press 3×10–12 · Shoulder Press 3×10–12 · Lateral Raise 3×12–15 · Biceps 3×12–15 | Elliptical (المشاية البيضاوية), 10–15 min                       |
+| C · الخميس      | يوم الأرداف والرجل | Leg Press 3×10–12 · Hip Thrust 3×10–12 · Abduction 3×15–20 · Leg Curl 3×10–15 · Close-grip Pulldown 3×10–12      | Incline walk on the treadmill, 10–15 min                        |
+| D · السبت       | يوم الكارديو       | See below                                                                                                        | —                                                               |
+| Mon / Wed / Fri | راحة + مشي         | —                                                                                                                | —                                                               |
 
 **Saturday (Day D):**
+
 - **Weeks 1–4:** 30 min at moderate effort: 15 min incline walk + 15 min elliptical. The intensity cue is «تقدرين تتكلمين بس ما تقدرين تغنين».
 - **From week 5:** 40–45 min. Alternatively, intervals on the bike once a week only: 5 min warm-up, then 30 s fast + 90 s easy × 6–8, then 5 min cool-down.
 - **After cardio, abs × 2 rounds:** ab crunch machine 12–15, and Pallof press 10 each side.
@@ -149,17 +154,20 @@ For each exercise I also have the benefit (الفائدة), the 3 steps (طري�
 ## 3. User flows
 
 **F1 — First run (≤ 4 screens, skippable)**
+
 1. Welcome: one line each for training, logging and progress → «يلا نبدأ».
 2. Start date: defaults to next Sunday (29 Nov 2026), changeable. If the date is in the past, the app computes the current week.
 3. Install guide: only if not already installed (`display-mode: standalone` false). Share → «إضافة إلى الشاشة الرئيسية».
 4. Privacy: «كل بياناتك تبقى في جوالك، ما فيه حسابات ولا تتبع.» → goes to Today.
 
 **F2 — Start today's workout (target: 1 tap, max 2)**
+
 - Open the app → Today shows «الأسبوع 3 من 12 — التأسيس» and the day's hero card.
 - Tap **«ابدئي التمرين»** → workout mode on exercise 1, with the warm-up card (5 min cardio + ½×10, ¾×5, weights auto-calculated).
 - If an unfinished session exists, the hero becomes **«نكمل من وين وقفتي؟»**, which resumes at the exact set.
 
 **F3 — Log a set (1 tap)**
+
 - Weight and reps are pre-filled: from the last session, or from the suggestion, or from the PDF start weight on the first session.
 - Tap **«تم ✓»**. In order:
   - The set is saved to IndexedDB, the dot fills, and «تم الحفظ» shows.
@@ -168,6 +176,7 @@ For each exercise I also have the benefit (الفائدة), the 3 steps (طري�
 - Timer ends → sound (if on) and a visual pulse → back to the next set.
 
 **F4 — First time on a machine** (no history for that exercise)
+
 - Shown before set 1 as the card «تعرّفي على الجهاز»:
   1. Adjust the seat.
   2. Do one very light set × 15.
@@ -176,20 +185,24 @@ For each exercise I also have the benefit (الفائدة), the 3 steps (طري�
 - The settings then show as a chip every time after.
 
 **F5 — Machine busy** («الجهاز مشغول؟» in the actions sheet)
+
 - **Use the alternative:** shows the alternative's name, illustration, note and video. It's logged as `isAlternative` with its own history.
 - **Do the next exercise first:** the current exercise moves to a «بعدين» slot at the end of the queue, which can be reordered.
 
 **F6 — Pain** («أحس بألم», always visible in the secondary row)
+
 - The current exercise stops.
 - A sheet shows the stop-signs: sharp or sudden joint pain, dizziness, unusual shortness of breath. Also: «لو حسيتي بأي وحدة منها، وقفي اليوم».
 - Options: try the alternative · skip this exercise · end the session.
 - A `PainEvent` is logged with no judgement. That session doesn't count toward progression.
 
 **F7 — Finish**
+
 - Summary: sets, time, PRs and «أحسنتي».
 - Then the day's cardio (simple timer + log minutes) → the 5-min stretch card → done. Wake lock is released.
 
 **F8 — Add a measurement**
+
 - Progress → Body → «أضيفي قياس»: waist (Sundays prompted), arm and hips.
 - InBody: a test-conditions checklist first, then weight, fat %, muscle and visceral fat.
 - The first scan is pre-filled and labelled «تقريبي — الطول كان خطأ».
@@ -203,40 +216,40 @@ These are places where the PDFs and the brief are unclear, contradict each other
 1. **Saturday arms (week 9+) back-to-back with Sunday Day A.**
    - Day A trains triceps, pulldown and chest press. Saturday arms trains triceps, pulldown and lateral raise.
    - Doing both means 2 days in a row on the same muscles. That contradicts the PDF's own rule «المهم يوم راحة بين أيام الأوزان».
-   - *Recommendation:* keep it optional as in the PDF, off by default, with a neutral one-liner when she turns it on: «لو حسيتي عضلك تعبان الأحد، خففي أو اكتفي بالكارديو».
+   - _Recommendation:_ keep it optional as in the PDF, off by default, with a neutral one-liner when she turns it on: «لو حسيتي عضلك تعبان الأحد، خففي أو اكتفي بالكارديو».
 2. **Honesty test: which exercise and which weeks?** The PDF only says "one machine, every 2 weeks".
-   - *Recommendation:* weeks 4, 6, 8, 10 and 12. Skip week 2: she's still learning, and phase 1 asks for 3–4 reps left in reserve.
+   - _Recommendation:_ weeks 4, 6, 8, 10 and 12. Skip week 2: she's still learning, and phase 1 asks for 3–4 reps left in reserve.
    - Only the last set. Rotate through Chest Press → Lat Pulldown → Leg Curl.
    - Never on leg press, hip thrust or shoulder press, where form breaks down near failure. Hidden on light days and in week 13.
 3. **Rep ranges by phase.**
-   - Weeks 1–2: *recommend* 12–15 for all, except abduction, which keeps 15–20.
-   - Weeks 9–12, "the rest 10–15": *recommend* each exercise keeps its own PDF range.
+   - Weeks 1–2: _recommend_ 12–15 for all, except abduction, which keeps 15–20.
+   - Weeks 9–12, "the rest 10–15": _recommend_ each exercise keeps its own PDF range.
 4. **Progression when the effort chip is «0».** She hit the top reps on all sets but had nothing left.
    - Your brief says to increase only at "1–2 or better".
-   - *Recommendation:* follow the brief. At «0» she holds the weight one more session. If the chip is skipped, it doesn't block the suggestion (logging is never blocked).
+   - _Recommendation:_ follow the brief. At «0» she holds the weight one more session. If the chip is skipped, it doesn't block the suggestion (logging is never blocked).
 5. **PDF rule 5 (no increase when tired, in pain, or on her period).**
-   - *Recommendation:* a session marked «يوم خفيف» or with a pain event never triggers an increase. It also doesn't count toward the plateau counters (2 sessions / 3 weeks).
+   - _Recommendation:_ a session marked «يوم خفيف» or with a pain event never triggers an increase. It also doesn't count toward the plateau counters (2 sessions / 3 weeks).
 6. **Content missing from the PDFs.**
    - The 12 alternatives, Ab Crunch Machine and Pallof Press have **no 3-step how-to, no starting weight and no targets**. Your brief asks for steps for alternatives.
    - Option A: show only the PDF note + video.
-   - Option B *(recommended):* I draft 3 short steps + a warning for each, flagged as "added content" in the data file, for your sign-off before release.
+   - Option B _(recommended):_ I draft 3 short steps + a warning for each, flagged as "added content" in the data file, for your sign-off before release.
    - Starting weights for these stay unset. Hint: «ابدئي أخف من الجهاز الأساسي».
 7. **Steps goal.**
    - The PDF says +1000/week to reach 8000 by week 6, then 8000–10000 from week 9. It doesn't give a starting number.
-   - *Recommendation:* goal = min(8000, 3000 + 1000×(week−1)), which reaches 8000 in week 6, and then 8000 (stretch 10000) from week 9. Editable in settings.
+   - _Recommendation:_ goal = min(8000, 3000 + 1000×(week−1)), which reaches 8000 in week 6, and then 8000 (stretch 10000) from week 9. Editable in settings.
 8. **Machine-setting photo.**
    - The PDF says «صوّري الإعداد».
-   - *Recommendation:* an optional photo, compressed and stored only on the phone, inside the machine settings.
+   - _Recommendation:_ an optional photo, compressed and stored only on the phone, inside the machine settings.
 9. **Cardio after the session.**
    - The home file says 10 min (phase 1); the gym file says 10–15 min.
-   - *Recommendation:* show «10–15 د» everywhere.
+   - _Recommendation:_ show «10–15 د» everywhere.
 10. **Changing days.**
     - The PDF allows moving days as long as there's a rest day between weight days.
-    - *Recommendation:* on a rest day, Today shows a small «فاتك تمرين؟ سويه اليوم» link. It's only offered if she didn't lift yesterday.
+    - _Recommendation:_ on a rest day, Today shows a small «فاتك تمرين؟ سويه اليوم» link. It's only offered if she didn't lift yesterday.
 11. **After week 13.**
-    - *Recommendation:* a «خلصتي البرنامج 🎉» screen with an option to start a new cycle from a new date. History is kept.
+    - _Recommendation:_ a «خلصتي البرنامج 🎉» screen with an option to start a new cycle from a new date. History is kept.
 12. **Sound default.**
-    - *Recommendation:* rest-timer sound ON (gyms are loud and she's glancing).
+    - _Recommendation:_ rest-timer sound ON (gyms are loud and she's glancing).
     - Note: iOS may mute web audio when the ring/silent switch is on, so a visual end-state always shows too.
 13. **Deploy.**
     - This session has a Vercel connector, so I can create the project from `AHA-43/Gym` and deploy directly.

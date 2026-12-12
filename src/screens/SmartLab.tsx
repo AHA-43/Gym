@@ -70,16 +70,18 @@ function LongRun() {
   const { seed, recs, ms } = useMemo(() => {
     const sd = seedLongRun(Number(weeks));
     const t0 = performance.now();
-    const rs = computeRecs(sd.data, { today: sd.today, nowMs: Date.parse(`${sd.today}T09:00:00`), week: sd.week, nextDayId: 'A' }, { includeHidden: true });
+    const rs = computeRecs(
+      sd.data,
+      { today: sd.today, nowMs: Date.parse(`${sd.today}T09:00:00`), week: sd.week, nextDayId: 'A' },
+      { includeHidden: true },
+    );
     return { seed: sd, recs: rs, ms: Math.round(performance.now() - t0) };
   }, [weeks]);
   return (
     <>
       <Card>
         <p className="font-bold">تاريخ طويل تجريبي</p>
-        <p className="text-muted">
-          حصص منتظمة وبيانات يومية لمدة تختارينها. الهدف نتأكد إن الذكاء يبقى سريع ومنطقي مع تراكم البيانات.
-        </p>
+        <p className="text-muted">حصص منتظمة وبيانات يومية لمدة تختارينها. الهدف نتأكد إن الذكاء يبقى سريع ومنطقي مع تراكم البيانات.</p>
         <div className="mt-2" data-testid="long-picker">
           <SegmentedControl<'1' | '13' | '26' | '52'> label="المدة" value={weeks} onChange={setWeeks} options={[...LONG_OPTIONS]} />
         </div>

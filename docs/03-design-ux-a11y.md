@@ -1,18 +1,19 @@
 # Design system, HCI and accessibility
 
 ## Tokens (`src/styles/tokens.ts` → Tailwind)
+
 - **Brand:** blue `#6EA8DC/#A9CDEE/#E3F0FB`, pink `#EE8FAA/#FDE3EB/#D9688A`, navy `#2E3A59`, background `#F8FAFD`.
 - **Text-safe shades (WCAG AA on white, #F8FAFD, blue-100 and pink-100):**
 
-  | Token | Hex | Contrast on white |
-  |---|---|---|
-  | navy | `#2E3A59` | 11.3 |
-  | muted | `#56627C` | 6.1 |
-  | blue-ink | `#2A649A` | 6.2 |
-  | pink-ink | `#A8395C` | 6.2 |
-  | success | `#1F7A4D` | 5.3 |
-  | warning | `#9A5B00` | 5.4 |
-  | danger | `#B42318` | 6.6 |
+  | Token    | Hex       | Contrast on white |
+  | -------- | --------- | ----------------- |
+  | navy     | `#2E3A59` | 11.3              |
+  | muted    | `#56627C` | 6.1               |
+  | blue-ink | `#2A649A` | 6.2               |
+  | pink-ink | `#A8395C` | 6.2               |
+  | success  | `#1F7A4D` | 5.3               |
+  | warning  | `#9A5B00` | 5.4               |
+  | danger   | `#B42318` | 6.6               |
 
 - The pastel brand colours are used only for fills, icons and illustrations, never for body text (their contrast is 2.2–3.3).
 - **Type:** Thmanyah Sans (self-hosted, licence in `src/assets/fonts`).
@@ -29,23 +30,25 @@
   - A pink arrow shows the direction of the movement.
 
 ## Where each HCI principle is applied
-| Principle | Applied in |
-|---|---|
-| Context of use | Weight and reps at 44 px; high contrast; primary actions in the bottom thumb zone (Workout, Rest, Cardio, sheets). |
-| Fitts's law | Every control ≥ 48 px, primary actions 56 px. Enforced by the e2e test «tap targets». |
-| Hick's law | One primary action per screen. Secondary actions sit in a 4-item row plus the «المزيد» sheet. |
-| Recognition over recall | Pre-filled weight and reps; «المرة اللي فاتت»; machine-settings chip with photo; thumbnails everywhere. |
-| Visibility of status | «تمرين 2 من 5»; set dots; rest ring; «انحفظت الجولة» toast; weekly consistency ring. |
-| Feedback ≤ 100 ms | `.pressable` scale on press; Web Audio tones; vibration only when supported (Android). |
-| Error prevention | Steppers (typing still possible, Arabic digits accepted); jump > 50% asks for confirmation. |
-| Error recovery | Undo toast for logging, skipping, «later», ending a session, deleting measurements, import and reset. No confirm dialogs. |
-| Progressive disclosure | How-to steps are open for the first 2 sessions on a machine, then collapsed (the caution stays visible). |
-| Consistency | One component per job; «تم» and «next» always in the same place. |
-| Interruption tolerance | Auto-save after every set; resume card; rest timer restored from its stored end time. |
-| Ethical motivation | Personal records, first-machine badges, strength percentages, consistency ring. No streaks, no red. Waist before scale. |
-| Trust | Local IndexedDB, `storage.persist()`, no analytics; the only external links are YouTube searches. |
+
+| Principle               | Applied in                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Context of use          | Weight and reps at 44 px; high contrast; primary actions in the bottom thumb zone (Workout, Rest, Cardio, sheets).        |
+| Fitts's law             | Every control ≥ 48 px, primary actions 56 px. Enforced by the e2e test «tap targets».                                     |
+| Hick's law              | One primary action per screen. Secondary actions sit in a 4-item row plus the «المزيد» sheet.                             |
+| Recognition over recall | Pre-filled weight and reps; «المرة اللي فاتت»; machine-settings chip with photo; thumbnails everywhere.                   |
+| Visibility of status    | «تمرين 2 من 5»; set dots; rest ring; «انحفظت الجولة» toast; weekly consistency ring.                                      |
+| Feedback ≤ 100 ms       | `.pressable` scale on press; Web Audio tones; vibration only when supported (Android).                                    |
+| Error prevention        | Steppers (typing still possible, Arabic digits accepted); jump > 50% asks for confirmation.                               |
+| Error recovery          | Undo toast for logging, skipping, «later», ending a session, deleting measurements, import and reset. No confirm dialogs. |
+| Progressive disclosure  | How-to steps are open for the first 2 sessions on a machine, then collapsed (the caution stays visible).                  |
+| Consistency             | One component per job; «تم» and «next» always in the same place.                                                          |
+| Interruption tolerance  | Auto-save after every set; resume card; rest timer restored from its stored end time.                                     |
+| Ethical motivation      | Personal records, first-machine badges, strength percentages, consistency ring. No streaks, no red. Waist before scale.   |
+| Trust                   | Local IndexedDB, `storage.persist()`, no analytics; the only external links are YouTube searches.                         |
 
 ## RTL craft
+
 - `dir="rtl" lang="ar"` and logical properties (`ps-`, `ms-`, `start-`).
 - Directional icons are drawn for RTL («next» points left). Play icons, clocks and checkmarks are not mirrored.
 - Swiping left goes to the next exercise.
@@ -55,7 +58,9 @@
 - Charts run time right-to-left.
 
 ## Nielsen heuristic review of Workout mode
+
 Findings and fixes:
+
 1. **Match with the real world:** mixed number and Arabic isolates scrambled «كجم × 10». Fixed with `KgReps` and `T`.
 2. **Visibility of status:** the toast covered the secondary row. Moved it above the thumb zone.
 3. **User control:** the learn step's action was outside the thumb zone. Moved it into the bottom bar.
@@ -64,23 +69,26 @@ Findings and fixes:
 6. **Error prevention:** at 200% text the illustration overflowed and pushed the bottom bar off-screen. Switched it to a percentage width.
 
 ## QA results
+
 - **Unit tests (Vitest):** 87 passing. They cover phases, progression, honesty test, stats, session model, repository, backup and bidi.
 - **End-to-end (Playwright):** 38 passing at 390×844 and 375×667. They cover the flows, axe (WCAG 2.2 AA tags), 200% text zoom, tap-target sizes and offline mode.
 - **Lighthouse:** Accessibility 100 · Best Practices 100 · PWA 100 (Lighthouse 11) · Performance 91–96 with simulated slow 4G.
 - **Initial JS:** 121 KB gzipped, against a 200 KB budget.
 
 ## Motivation layer (v2)
-| Feature | Why it helps | Where |
-|---|---|---|
-| Personal greeting + daily encouraging line | Warmth and identity; makes the app feel like her coach | `Today.tsx`, `logic/achievements.ts` (`greeting`, `DAILY_LINES`) |
-| Week strip (Sun–Sat) | Plan at a glance; done days get a ✓; nothing is ever marked «missed» | `components/motivation.tsx` (`WeekStrip`) |
-| 12-week journey card | Progress across the 3 phases with «you are here» and weeks left in the phase | `Journey` |
-| 15 achievements | Reward effort, consistency, learning and listening to the body («سمعتي جسمك»). Locked badges show progress, never failure | `logic/achievements.ts` (unit-tested), Progress → «الإنجازات» |
-| Summary celebration | Confetti (hidden under reduced motion), total kg with a fun comparison («وزن جمل 🐪»), newly unlocked badges (celebrated once) | `Summary.tsx` |
-| Workout micro-motivation | Exercise progress bar, varied cheers in the save toast, a «last set» nudge, breathing/water tip and the next exercise's caution during rest | `Workout.tsx`, `RestOverlay.tsx` |
-| Habits | «يوم مثالي» banner; «باقي X» nudge | `Habits.tsx` |
+
+| Feature                                    | Why it helps                                                                                                                                | Where                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Personal greeting + daily encouraging line | Warmth and identity; makes the app feel like her coach                                                                                      | `Today.tsx`, `logic/achievements.ts` (`greeting`, `DAILY_LINES`) |
+| Week strip (Sun–Sat)                       | Plan at a glance; done days get a ✓; nothing is ever marked «missed»                                                                        | `components/motivation.tsx` (`WeekStrip`)                        |
+| 12-week journey card                       | Progress across the 3 phases with «you are here» and weeks left in the phase                                                                | `Journey`                                                        |
+| 15 achievements                            | Reward effort, consistency, learning and listening to the body («سمعتي جسمك»). Locked badges show progress, never failure                   | `logic/achievements.ts` (unit-tested), Progress → «الإنجازات»    |
+| Summary celebration                        | Confetti (hidden under reduced motion), total kg with a fun comparison («وزن جمل 🐪»), newly unlocked badges (celebrated once)              | `Summary.tsx`                                                    |
+| Workout micro-motivation                   | Exercise progress bar, varied cheers in the save toast, a «last set» nudge, breathing/water tip and the next exercise's caution during rest | `Workout.tsx`, `RestOverlay.tsx`                                 |
+| Habits                                     | «يوم مثالي» banner; «باقي X» nudge                                                                                                          | `Habits.tsx`                                                     |
 
 ## v5 additions
+
 - **Dark mode:**
   - Theme tokens are CSS variables (RGB channels). Tailwind reads them via `rgb(var(--c-*) / <alpha-value>)`.
   - Filled colours under white text use fixed solids (`rose`, `sky`, `leaf`, `ink`), so contrast holds in both themes.
@@ -94,6 +102,7 @@ Findings and fixes:
 - **Favourite video per exercise:** a YouTube link saved locally, played in-app via youtube-nocookie.
 
 ## v6: custom icons and micro-interactions
+
 - **Duotone icon set (`components/DuoIcon.tsx`):** 56 custom icons. Navy 1.8 px line plus a soft colour shape (pink, blue, mint or sun).
   - They replace generic emoji in titles and lists: habits, gym bag, girls tips, app guide, macros and hand portions, meals, More rows, settings, challenges, recap, summary stats, tour and badges.
   - All are `aria-hidden`; the text label carries the meaning.
@@ -109,6 +118,7 @@ Findings and fixes:
   - Bottom sheets can be dragged down to close (the close button and Esc still work).
 
 ## v7
+
 - **InBody trend:** a line chart for fat %, muscle kg or weight once there are two scans. The approximate first scan is flagged.
 - **Varied sounds:** four rotating «set done» motifs, a rising sparkle for a personal record, and a short fanfare when a session ends (only within 2 minutes of finishing). All follow the sound setting.
 - **Vacation mode (Settings):** stops the program clock and the reminders, and nothing counts as missed. On return the start date moves by the paused days, so she lands in the same week and phase. The reminder is restored.
@@ -118,29 +128,29 @@ Findings and fixes:
 
 One token set drives every animation (`--dur-instant/small/medium/large` = 120/200/320/480 ms; `--ease-out-expo` for entrances, `--ease-in-out` for moves, `--ease-spring` only for playful confirmations). The global `prefers-reduced-motion` rule neutralises all of it; JS-driven motion (count-ups, ring sweep, sheet exit, ripple) checks the same media query and renders the final state instantly.
 
-| Pattern | Where | How |
-|---|---|---|
-| Directional screen transitions | every route | `navDirection()` (unit-tested) sets `html[data-nav]`: tab → fade + cascade, drill-in → slide in the reading direction (RTL-aware via `--nav-x`), up a level → slide back, session → rise as a modal. Browser/iOS back is left alone (no double animation). |
-| Staggered cascade | tab switches, modals | blocks rise 45 ms apart, capped at 8 |
-| Gliding tab indicator | tab bar | one pill translates between tabs and stretches briefly while moving |
-| Count-up numbers | steps, workout volume | ease-out-expo, tabular digits, exact final value |
-| Ring sweep / line draw / dot pop | rings, charts, sparklines | sweep from empty; the line draws with `pathLength`; dots pop in sequence. Timers stay linear. |
-| Smooth disclosure | `Disclosure`, native `<details>` | CSS grid-rows (no measuring); closed content is `visibility:hidden` so it leaves the tab order |
-| Sheet enter + exit | `BottomSheet` | backdrop fades, sheet slides up and back down; `inert` while leaving |
-| Ripple | primary/accent buttons | decorative span, removed on `animationend` |
-| Theme cross-fade | settings → theme | colours transition once for 420 ms, then the helper class is removed |
-| Focus/hover polish | inputs, buttons | border/shadow glide instead of snapping; hover lift on pointer devices only |
+| Pattern                          | Where                            | How                                                                                                                                                                                                                                                        |
+| -------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Directional screen transitions   | every route                      | `navDirection()` (unit-tested) sets `html[data-nav]`: tab → fade + cascade, drill-in → slide in the reading direction (RTL-aware via `--nav-x`), up a level → slide back, session → rise as a modal. Browser/iOS back is left alone (no double animation). |
+| Staggered cascade                | tab switches, modals             | blocks rise 45 ms apart, capped at 8                                                                                                                                                                                                                       |
+| Gliding tab indicator            | tab bar                          | one pill translates between tabs and stretches briefly while moving                                                                                                                                                                                        |
+| Count-up numbers                 | steps, workout volume            | ease-out-expo, tabular digits, exact final value                                                                                                                                                                                                           |
+| Ring sweep / line draw / dot pop | rings, charts, sparklines        | sweep from empty; the line draws with `pathLength`; dots pop in sequence. Timers stay linear.                                                                                                                                                              |
+| Smooth disclosure                | `Disclosure`, native `<details>` | CSS grid-rows (no measuring); closed content is `visibility:hidden` so it leaves the tab order                                                                                                                                                             |
+| Sheet enter + exit               | `BottomSheet`                    | backdrop fades, sheet slides up and back down; `inert` while leaving                                                                                                                                                                                       |
+| Ripple                           | primary/accent buttons           | decorative span, removed on `animationend`                                                                                                                                                                                                                 |
+| Theme cross-fade                 | settings → theme                 | colours transition once for 420 ms, then the helper class is removed                                                                                                                                                                                       |
+| Focus/hover polish               | inputs, buttons                  | border/shadow glide instead of snapping; hover lift on pointer devices only                                                                                                                                                                                |
 
 ## v9 — Interaction-design principles applied
 
-| Principle | What was added | Notes |
-|---|---|---|
-| Error prevention + user control (Nielsen) | `logic/plausibility.ts`: ×10/÷10 typo detection with a one-tap fix («تقصدين 20؟»), big-jump confirm, absurd reps, and a "double-check" for unusual changes in waist/arm/hips/InBody; undo for deleting the last logged set and for finishing a home workout (existing undo kept elsewhere) | A number is never blocked, only questioned |
-| Direct manipulation + Fitts | `SwipeAction`: drag the weight/reps card left to log the set; drag the last logged set left to delete it (reveal layer, rubber-band, haptic tick at threshold). Long-press a number, or tap ⋯, for quick-pick chips (`logic/quick.ts`) | A plain button always exists for the same action (gestures are never the only way) |
-| Peak–end rule | Mid-workout halfway moment, confetti + glow on a new record, «لحظة اليوم» card in the summary, and a calm closing line with the next session («الجاية: …») | `logic/peak.ts` |
-| Goal-gradient | Today shows the nearest locked achievement with a filling bar; the workout header says «باقي N تمارين» | `logic/gradient.ts` |
-| Just-in-time learning | `Hint` coach-marks appear once where a feature lives (gestures, undo) and remember dismissal in settings (`hintsSeen`); `?hints=0` mutes them for QA | The first-run tour is unchanged |
-| Implementation intentions (Gollwitzer) | `PlanCard` on Today: «لو [موقف] أسوي [فعل] الساعة [وقت]», editable, with a one-tap reminder at that hour. Stored locally only (`settings.plan`) | The cue is not sent to the server |
+| Principle                                 | What was added                                                                                                                                                                                                                                                                             | Notes                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Error prevention + user control (Nielsen) | `logic/plausibility.ts`: ×10/÷10 typo detection with a one-tap fix («تقصدين 20؟»), big-jump confirm, absurd reps, and a "double-check" for unusual changes in waist/arm/hips/InBody; undo for deleting the last logged set and for finishing a home workout (existing undo kept elsewhere) | A number is never blocked, only questioned                                         |
+| Direct manipulation + Fitts               | `SwipeAction`: drag the weight/reps card left to log the set; drag the last logged set left to delete it (reveal layer, rubber-band, haptic tick at threshold). Long-press a number, or tap ⋯, for quick-pick chips (`logic/quick.ts`)                                                     | A plain button always exists for the same action (gestures are never the only way) |
+| Peak–end rule                             | Mid-workout halfway moment, confetti + glow on a new record, «لحظة اليوم» card in the summary, and a calm closing line with the next session («الجاية: …»)                                                                                                                                 | `logic/peak.ts`                                                                    |
+| Goal-gradient                             | Today shows the nearest locked achievement with a filling bar; the workout header says «باقي N تمارين»                                                                                                                                                                                     | `logic/gradient.ts`                                                                |
+| Just-in-time learning                     | `Hint` coach-marks appear once where a feature lives (gestures, undo) and remember dismissal in settings (`hintsSeen`); `?hints=0` mutes them for QA                                                                                                                                       | The first-run tour is unchanged                                                    |
+| Implementation intentions (Gollwitzer)    | `PlanCard` on Today: «لو [موقف] أسوي [فعل] الساعة [وقت]», editable, with a one-tap reminder at that hour. Stored locally only (`settings.plan`)                                                                                                                                            | The cue is not sent to the server                                                  |
 
 ## v10 — More frontend animation
 
@@ -177,6 +187,7 @@ Chosen only where it fits a calm, feminine, touch-first fitness companion; each 
 - A really strong session shows «عندك هدية مني 🎁» on the summary and on the Today «done» card: a new record 20%+ above the previous best of that exercise, or new records on 3+ different exercises (`logic/gift.ts`). Saved on the session once seen. «تستاهلين» and «هنيئًا لك» were removed from the praise list.
 
 ## v12e — البرنامج تسلسل، مو أيام أسبوع
+
 - ما فيه أيام ثابتة: التمارين «يوم التمرين الأول / الثاني / الثالث / الرابع». أي يوم تروح فيه النادي ينحسب التمرين اللي بعده بالترتيب، وبعد الرابع يبدأ أسبوع برنامج جديد.
 - أسبوع البرنامج = عدد التمارين المخلّصة ÷ 4 (`nextSession`, `programStatus` في `logic/program.ts`)، مو التاريخ. لا فيه «ما بدأ البرنامج»، ولا «فاتك تمرين»، ولا يوم راحة محدد.
 - «أسبوعك» في الرئيسية صار 4 دوائر بالترتيب (`SessionStrip`). «رحتي النادي وما سجلتي؟» يحسب تمرين الجاي ويسأل بس متى رحتي (اليوم / أمس / قبل أمس)، ويرجع بزر «تراجعي».
@@ -195,6 +206,7 @@ TDEE تكيّفي (متوسط 7 أيام مقابل الأسبوع السابق�
 ## v12g — المدرب التنبؤي وطبقة الذكاء (3 طبقات)
 
 **الطبقة 1 (Offline، بمعادلات):** `adaptiveEngine` (ترقية، ثبات، TDEE، Deload، تعافي، رادار الحجم) + `predictiveCoachEngine`:
+
 - **بصمة SFR** لكل تمرين (الجهاز البديل تمرين مستقل): تطور e1RM بالأسبوع (انحدار خطي) ÷ (0.25 + إجهاد). الإجهاد = 50% قرب الفشل (RIR) + 30% هبوط التكرارات بين الجولات + 20% نسبة الحصص التي بدأت بقوة أقل من السابقة بأكثر من 5%. «عائد ضعيف» مطلق، و«ممتاز» نسبي (أعلى ربع من تمارينها).
 - **الارتباطات:** درجة الحصة = انحراف e1RM عن خط تقدم التمرين نفسه (يزيل أثر «صرتِ أقوى»). العوامل: كارب/بروتين/سعرات/خطوات اليوم السابق، كارديو آخر يومين، النوم. يُبحث عن أفضل حد فاصل وتُطلب دلالة صارمة (|t| ≥ 4) لأن البحث عن الحد يرفع الإيجابيات الكاذبة، فالصمت أفضل من نمط وهمي. «نمط ثابت» يحتاج |t| ≥ 5.5 و12 حصة.
 - **التنبؤ بالثبات:** آخر 3–4 حصص: الجهد يرتفع (RIR ينزل ≥ 0.6 إلى ≤ 1.6) والقوة التقديرية لم تزد > 1.5%. تمرين واحد → تخفيف جولة؛ ثلاثة → اقتراح Deload.

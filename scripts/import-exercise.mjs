@@ -33,7 +33,10 @@ const map = await readJson(MAP, {});
 const info = await readJson(INFO, {});
 
 let jobs = [];
-if (args[0] === '--all') jobs = Object.entries(map).filter(([, v]) => v.status === 'import').map(([id, v]) => [id, v.dataset]);
+if (args[0] === '--all')
+  jobs = Object.entries(map)
+    .filter(([, v]) => v.status === 'import')
+    .map(([id, v]) => [id, v.dataset]);
 else if (args[0] === '--ids') jobs = args[1].split(',').map((id) => [id, map[id]?.dataset]);
 else if (args.length === 2 && !args[0].startsWith('-')) {
   jobs = [[args[1], args[0]]];
@@ -58,25 +61,28 @@ for (const [id, dsId] of jobs) {
   for (let i = 0; i < Math.min(2, ex.images.length); i++) {
     const res = await fetch(`${RAW}/exercises/${ex.images[i]}`);
     if (!res.ok) throw new Error(`${ex.images[i]}: HTTP ${res.status}`);
-    await sharp(Buffer.from(await res.arrayBuffer())).resize({ width: 800, withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true }).toFile(resolve(dir, `${i}.jpg`));
+    await sharp(Buffer.from(await res.arrayBuffer()))
+      .resize({ width: 800, withoutEnlargement: true })
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toFile(resolve(dir, `${i}.jpg`));
     n++;
   }
   // photoOnly: the photo is a visual only; the app keeps its own name, equipment and instructions.
   info[id] = map[id]?.photoOnly
     ? { datasetId: ex.id, media: n > 0 ? 'photo' : 'svg', images: n, photoOnly: true }
     : {
-    datasetId: ex.id,
-    media: n > 0 ? 'photo' : 'svg',
-    images: n,
-    level: ex.level,
-    equipment: ex.equipment,
-    mechanic: ex.mechanic,
-    force: ex.force,
-    category: ex.category,
-    primaryMuscles: ex.primaryMuscles,
-    secondaryMuscles: ex.secondaryMuscles,
-    instructions: ex.instructions,
-  };
+        datasetId: ex.id,
+        media: n > 0 ? 'photo' : 'svg',
+        images: n,
+        level: ex.level,
+        equipment: ex.equipment,
+        mechanic: ex.mechanic,
+        force: ex.force,
+        category: ex.category,
+        primaryMuscles: ex.primaryMuscles,
+        secondaryMuscles: ex.secondaryMuscles,
+        instructions: ex.instructions,
+      };
 
   console.log(`ok   ${id} ← ${ex.id} (${n} photo${n === 1 ? '' : 's'})`);
   if (!map[id]?.photoOnly) console.log(`     TODO: add Arabic (instructions_ar, tips) for "${id}" in src/data/exerciseInfoAr.ts`);

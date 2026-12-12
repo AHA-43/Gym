@@ -182,7 +182,7 @@ test('cycle: log a past start date, see an honest range, and a neutral late note
   await page.getByRole('link', { name: 'صحتي' }).click();
   await page.getByRole('button', { name: 'فعّلي متابعة الدورة' }).click();
   await page.getByText('نسيتي تسجلين؟').click();
-  await page.getByLabel('تاريخ أول يوم من الدورة').fill('2026-10-29') // setup() pins today to 2026-11-30 → 32 days ago;
+  await page.getByLabel('تاريخ أول يوم من الدورة').fill('2026-10-29'); // setup() pins today to 2026-11-30 → 32 days ago;
   await page.getByRole('button', { name: 'سجّلي', exact: true }).click();
   await expect(page.getByText(/الجاية تقريبًا بين/)).toBeVisible();
   const late = page.getByTestId('cycle-late');
@@ -301,7 +301,10 @@ test('progress photos: add, compare before/after, delete with undo; weekly recap
   await page.getByRole('button', { name: 'قارني قبل وبعد' }).click();
   await expect(page.getByText(/أسبوع من الشغل/)).toBeVisible();
   await page.getByRole('button', { name: 'رجوع لكل الصور' }).click();
-  await page.getByRole('button', { name: /احذفي صورة/ }).first().click();
+  await page
+    .getByRole('button', { name: /احذفي صورة/ })
+    .first()
+    .click();
   await expect(page.getByText('حذفنا الصورة')).toBeVisible();
   await page.goto('/?date=2026-12-05');
   await expect(page.getByText('ملخص أسبوعك').first()).toBeVisible();
@@ -404,7 +407,10 @@ test('swap: any exercise offers 2+ alternatives, from the header chip or the bot
   await seedDone(page, 1); // the second session: the upper body day
   await startWorkout(page);
   await page.getByRole('button', { name: 'ترتيب التمارين' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /^جهاز الرفرفة الجانبي/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^جهاز الرفرفة الجانبي/ })
+    .click();
   await expect(page.getByRole('heading', { name: 'جهاز الرفرفة الجانبي' })).toBeVisible();
   await page.getByRole('button', { name: 'بدّلي التمرين' }).click();
   const sheet = page.getByRole('dialog', { name: 'بدّلي التمرين' });
@@ -460,12 +466,33 @@ test('a really strong record shows «عندك هدية مني»; a normal one do
       });
       const tx = idb.transaction(['sessions', 'sets'], 'readwrite');
       tx.objectStore('sessions').put({
-        id: 'old', date: '2026-11-30', dayId: 'A', week: 1, startedAt: 1000, finishedAt: 2000, status: 'done',
-        light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true,
+        id: 'old',
+        date: '2026-11-30',
+        dayId: 'A',
+        week: 1,
+        startedAt: 1000,
+        finishedAt: 2000,
+        status: 'done',
+        light: false,
+        blocks: [],
+        blockIndex: 0,
+        cursor: 0,
+        warmupDone: true,
       });
       tx.objectStore('sets').put({
-        id: 'old-set', sessionId: 'old', date: '2026-11-30', exerciseId: 'seated-cable-row', slotExerciseId: 'seated-cable-row',
-        blockIndex: 0, slotIndex: 0, setIndex: 0, weight: w, reps: 10, isAlternative: false, kind: 'work', timestamp: 1500,
+        id: 'old-set',
+        sessionId: 'old',
+        date: '2026-11-30',
+        exerciseId: 'seated-cable-row',
+        slotExerciseId: 'seated-cable-row',
+        blockIndex: 0,
+        slotIndex: 0,
+        setIndex: 0,
+        weight: w,
+        reps: 10,
+        isAlternative: false,
+        kind: 'work',
+        timestamp: 1500,
       });
       await new Promise((res) => (tx.oncomplete = res));
       idb.close();
@@ -502,12 +529,33 @@ test('a small record (+10%) has no gift', async ({ page }) => {
     });
     const tx = idb.transaction(['sessions', 'sets'], 'readwrite');
     tx.objectStore('sessions').put({
-      id: 'old', date: '2026-11-30', dayId: 'A', week: 1, startedAt: 1000, finishedAt: 2000, status: 'done',
-      light: false, blocks: [], blockIndex: 0, cursor: 0, warmupDone: true,
+      id: 'old',
+      date: '2026-11-30',
+      dayId: 'A',
+      week: 1,
+      startedAt: 1000,
+      finishedAt: 2000,
+      status: 'done',
+      light: false,
+      blocks: [],
+      blockIndex: 0,
+      cursor: 0,
+      warmupDone: true,
     });
     tx.objectStore('sets').put({
-      id: 'old-set', sessionId: 'old', date: '2026-11-30', exerciseId: 'seated-cable-row', slotExerciseId: 'seated-cable-row',
-      blockIndex: 0, slotIndex: 0, setIndex: 0, weight: 20, reps: 10, isAlternative: false, kind: 'work', timestamp: 1500,
+      id: 'old-set',
+      sessionId: 'old',
+      date: '2026-11-30',
+      exerciseId: 'seated-cable-row',
+      slotExerciseId: 'seated-cable-row',
+      blockIndex: 0,
+      slotIndex: 0,
+      setIndex: 0,
+      weight: 20,
+      reps: 10,
+      isAlternative: false,
+      kind: 'work',
+      timestamp: 1500,
     });
     await new Promise((res) => (tx.oncomplete = res));
     idb.close();

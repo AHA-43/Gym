@@ -2,8 +2,19 @@ import { describe, expect, it } from 'vitest';
 import type { Rec } from './adaptiveEngine';
 import { coordinate } from './recommendationCoordinator';
 
-const mk = (o: Partial<Rec> & Pick<Rec, 'id' | 'kind' | 'action'>): Rec => ({ priority: 50, title: 't', body: 'b', actionLabel: 'a', ...o });
-const up = mk({ id: 'p1', kind: 'progress', exerciseId: 'chest-press', action: { type: 'weight', exerciseId: 'chest-press', weight: 40, reps: 10 } });
+const mk = (o: Partial<Rec> & Pick<Rec, 'id' | 'kind' | 'action'>): Rec => ({
+  priority: 50,
+  title: 't',
+  body: 'b',
+  actionLabel: 'a',
+  ...o,
+});
+const up = mk({
+  id: 'p1',
+  kind: 'progress',
+  exerciseId: 'chest-press',
+  action: { type: 'weight', exerciseId: 'chest-press', weight: 40, reps: 10 },
+});
 
 describe('coordinator', () => {
   it('adds explanation and domain to every rec', () => {

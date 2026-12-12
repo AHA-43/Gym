@@ -24,7 +24,13 @@ export function homePrescription(ex: HomeExercise, week: number, light = false):
   const [lo, hi] = ex.base;
   const target: RepRange = ex.mode === 'hold' ? [lo + 10 * grow, hi + 10 * grow] : [lo + 2 * grow, hi + 2 * grow];
   const base = phase === 1 ? 2 : 3;
-  return { sets: Math.max(1, light ? base - 1 : base), target, unit: ex.mode === 'hold' ? 'secs' : 'reps', perSide: !!ex.perSide, restSecs: ex.mode === 'hold' ? 40 : 45 };
+  return {
+    sets: Math.max(1, light ? base - 1 : base),
+    target,
+    unit: ex.mode === 'hold' ? 'secs' : 'reps',
+    perSide: !!ex.perSide,
+    restSecs: ex.mode === 'hold' ? 40 : 45,
+  };
 }
 
 /** Which home workout fits the gym schedule: legs on A/C days, upper on B, quick otherwise. */

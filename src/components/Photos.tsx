@@ -12,9 +12,12 @@ import { Button, Card, Num, SegmentedControl } from './ui';
 
 function usePhotoUrl(p: ProgressPhoto | undefined): string | undefined {
   const url = useMemo(() => (p ? URL.createObjectURL(p.blob) : undefined), [p]);
-  useEffect(() => () => {
-    if (url) URL.revokeObjectURL(url);
-  }, [url]);
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url],
+  );
   return url;
 }
 
@@ -74,7 +77,12 @@ function CompareView({ first, last }: { first: ProgressPhoto; last: ProgressPhot
         />
       </div>
       {mode === 'slider' && a && b ? (
-        <BeforeAfter before={a} after={b} beforeLabel={`البداية · ${formatDayMonthAr(first.date)}`} afterLabel={`الحين · ${formatDayMonthAr(last.date)}`} />
+        <BeforeAfter
+          before={a}
+          after={b}
+          beforeLabel={`البداية · ${formatDayMonthAr(first.date)}`}
+          afterLabel={`الحين · ${formatDayMonthAr(last.date)}`}
+        />
       ) : (
         <div className="grid grid-cols-2 gap-2">
           <Thumb p={first} label={`البداية · ${formatDayMonthAr(first.date)}`} />
@@ -140,7 +148,9 @@ export function ProgressPhotos({ today }: { today: string }) {
           </h2>
           <p className="text-caption text-muted">كل 4 أسابيع، نفس المكان والإضاءة واللبس. محفوظة في جوالك بس — ما ترتفع لأي موقع</p>
         </div>
-        {lastAge !== null && lastAge >= 28 && <span className="rounded-full bg-pink-100 px-2.5 py-0.5 text-caption font-semibold text-pink-ink">وقت صورة جديدة!</span>}
+        {lastAge !== null && lastAge >= 28 && (
+          <span className="rounded-full bg-pink-100 px-2.5 py-0.5 text-caption font-semibold text-pink-ink">وقت صورة جديدة!</span>
+        )}
       </div>
 
       {compare && first && last && first.id !== last.id ? (

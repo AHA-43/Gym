@@ -124,7 +124,18 @@ describe('cycle-aware sessions', () => {
     const s = await createSession({ dayId: 'A', date: '2026-12-27', week: 5 });
     expect(s.period).toBe(true);
     for (let i = 0; i < 3; i++)
-      await logSet({ session: s, blockIndex: 0, slotIndex: 2, setIndex: i, exerciseId: 'lat-pulldown', slotExerciseId: 'lat-pulldown', weight: 15, reps: 12, isAlternative: false, kind: 'work' });
+      await logSet({
+        session: s,
+        blockIndex: 0,
+        slotIndex: 2,
+        setIndex: i,
+        exerciseId: 'lat-pulldown',
+        slotExerciseId: 'lat-pulldown',
+        weight: 15,
+        reps: 12,
+        isAlternative: false,
+        kind: 'work',
+      });
     expect((await suggestionFor('lat-pulldown', [10, 12])).kind).toBe('hold-light');
   });
   it('without opt-in the cycle is ignored', async () => {
@@ -138,7 +149,18 @@ describe('cycle-aware sessions', () => {
 describe('delete session', () => {
   it('removes the session and its sets, and undo restores them', async () => {
     const s = await createSession({ dayId: 'A', date: '2026-11-29', week: 1 });
-    await logSet({ session: s, blockIndex: 0, slotIndex: 0, setIndex: 0, exerciseId: 'hip-thrust', slotExerciseId: 'hip-thrust', weight: 10, reps: 12, isAlternative: false, kind: 'work' });
+    await logSet({
+      session: s,
+      blockIndex: 0,
+      slotIndex: 0,
+      setIndex: 0,
+      exerciseId: 'hip-thrust',
+      slotExerciseId: 'hip-thrust',
+      weight: 10,
+      reps: 12,
+      isAlternative: false,
+      kind: 'work',
+    });
     const snap = await deleteSession(s.id);
     expect(await db.sessions.count()).toBe(0);
     expect(await db.sets.count()).toBe(0);
@@ -192,10 +214,12 @@ describe('accepted predictive decisions reach the next session', () => {
     expect((await db.settings.get('app'))?.trimSets).toEqual([]);
     await db.sessions.update(a.id, { status: 'done' });
     const b = await createSession({ dayId: 'A', date: '2026-12-16', week: 6 });
-    expect((b.blocks[0] as Extract<(typeof b.blocks)[number], { type: 'lift' }>).slots.find((s) => s.exerciseId === 'chest-press')!.sets).toBe(3);
+    expect(
+      (b.blocks[0] as Extract<(typeof b.blocks)[number], { type: 'lift' }>).slots.find((s) => s.exerciseId === 'chest-press')!.sets,
+    ).toBe(3);
   });
 
-  it("swap uses the alternative she prefers on that machine, not just the first", async () => {
+  it('swap uses the alternative she prefers on that machine, not just the first', async () => {
     await ensureSettings('2026-12-14');
     const { alternativesOf, getExercise } = await import('../data/exercises');
     const alts = alternativesOf(getExercise('leg-press'));

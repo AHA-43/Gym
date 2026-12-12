@@ -98,7 +98,10 @@ export function SwipeAction({
         )}
         style={{ left: 0, opacity: 0.25 + 0.75 * progress }}
       >
-        <span style={{ transform: `scale(${0.8 + 0.3 * progress})`, transition: 'transform 120ms' }} className="inline-flex items-center gap-2">
+        <span
+          style={{ transform: `scale(${0.8 + 0.3 * progress})`, transition: 'transform 120ms' }}
+          className="inline-flex items-center gap-2"
+        >
           {label}
           {icon}
         </span>

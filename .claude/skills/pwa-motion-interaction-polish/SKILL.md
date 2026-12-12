@@ -12,7 +12,7 @@ The code in `assets/` is real, tested code from that project. Copy and adapt it;
 ## Workflow
 
 1. **Read the product first.** Who uses it, on what device, in what moment (e.g. a phone in a gym, one hand, sweaty). Read the existing design tokens, CSS, tab bar, toast/sheet components and test setup. Motion that contradicts the product's tone is worse than none. Consistency beats variety.
-2. **Curate, don't implement the whole wish-list.** When the user gives a long list of effects, sort every item into *adopt / adapt / reject* against the product (see `references/curation.md`). Say briefly what was rejected and why; that builds trust and keeps the app coherent. The user usually wants you to decide, so decide.
+2. **Curate, don't implement the whole wish-list.** When the user gives a long list of effects, sort every item into _adopt / adapt / reject_ against the product (see `references/curation.md`). Say briefly what was rejected and why; that builds trust and keeps the app coherent. The user usually wants you to decide, so decide.
 3. **Build a motion foundation before individual effects** (tokens + reduced-motion + direction logic). See `references/motion-system.md` and `assets/motion.css`.
 4. **Add interaction-design principles, not just decoration** (forgiving inputs, gestures with button fallbacks, peak-end moments, goal-gradient, just-in-time hints, implementation intentions). See `references/interaction-principles.md`.
 5. **Put logic in pure functions with unit tests** (`navDirection`, `checkWeight`, `pickPeak`, `nearestMilestone`, `easeOutExpo`...). UI code stays thin; behaviour is verifiable without a browser.

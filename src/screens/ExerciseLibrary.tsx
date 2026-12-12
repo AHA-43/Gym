@@ -19,7 +19,13 @@ export default function ExerciseLibrary() {
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<'all' | 'main' | 'alternative'>('all');
-  const results = useMemo(() => EXERCISES.filter((e) => matchesExercise(e, q) && (kind === 'all' || (kind === 'alternative' ? e.kind === 'alternative' : e.kind !== 'alternative'))), [q, kind]);
+  const results = useMemo(
+    () =>
+      EXERCISES.filter(
+        (e) => matchesExercise(e, q) && (kind === 'all' || (kind === 'alternative' ? e.kind === 'alternative' : e.kind !== 'alternative')),
+      ),
+    [q, kind],
+  );
   const searching = q.trim() !== '' || kind !== 'all';
   const Row = ({ ex }: { ex: ExerciseDef }) => (
     <li>
@@ -51,7 +57,12 @@ export default function ExerciseLibrary() {
           aria-label="بحث في التمارين"
           className="min-h-tap w-full rounded-lg border border-line bg-surface px-3"
         />
-        <select aria-label="النوع" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="min-h-tap rounded-lg border border-line bg-surface px-2">
+        <select
+          aria-label="النوع"
+          value={kind}
+          onChange={(e) => setKind(e.target.value as typeof kind)}
+          className="min-h-tap rounded-lg border border-line bg-surface px-2"
+        >
           <option value="all">الكل</option>
           <option value="main">أساسية</option>
           <option value="alternative">بدائل</option>
@@ -65,18 +76,19 @@ export default function ExerciseLibrary() {
           {results.length === 0 && <li className="p-4 text-center text-muted">ما لقينا تمرين بهالاسم.</li>}
         </ul>
       ) : null}
-      {!searching && (['A', 'B', 'C', 'D'] as DayId[]).map((d) => (
-        <section key={d}>
-          <SectionTitle>
-            {DAYS[d].ordinalAr} — {DAYS[d].nameAr}
-          </SectionTitle>
-          <ul className="stagger-list space-y-2">
-            {DAYS[d].exercises.map((t) => (
-              <Row key={t.exerciseId} ex={getExercise(t.exerciseId)} />
-            ))}
-          </ul>
-        </section>
-      ))}
+      {!searching &&
+        (['A', 'B', 'C', 'D'] as DayId[]).map((d) => (
+          <section key={d}>
+            <SectionTitle>
+              {DAYS[d].ordinalAr} — {DAYS[d].nameAr}
+            </SectionTitle>
+            <ul className="stagger-list space-y-2">
+              {DAYS[d].exercises.map((t) => (
+                <Row key={t.exerciseId} ex={getExercise(t.exerciseId)} />
+              ))}
+            </ul>
+          </section>
+        ))}
       {!searching && (
         <>
           <SectionTitle>البدائل (لو الجهاز مشغول)</SectionTitle>
