@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Illustration } from '../components/Illustration';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { Screen } from '../components/TabBar';
 import { IconButton, SectionTitle } from '../components/ui';
 import { DAYS } from '../data/days';
@@ -28,7 +28,7 @@ export default function ExerciseLibrary() {
         onClick={() => nav(`/more/exercises/${ex.id}`)}
         className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl bg-surface p-2 text-start shadow-soft"
       >
-        <Illustration name={ex.illustration} className="h-12 w-16 shrink-0" />
+        <ExerciseMedia id={ex.id} name={ex.illustration} className="h-12 w-16 shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{ex.nameAr}</span>
           <span className="block text-caption text-muted">{ex.muscles}</span>

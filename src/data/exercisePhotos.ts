@@ -1,18 +1,17 @@
-/** Real exercise photos dropped into src/assets/exercises/<id>.(jpg|webp|png) and <id>-2.* (end position). */
-const files = import.meta.glob('../assets/exercises/*.{jpg,jpeg,webp,png}', { eager: true, import: 'default', query: '?url' }) as Record<string, string>;
+/** Real photos: src/assets/exercises/<id>/0.jpg (start) and 1.jpg (end). Bundled, so they work offline. */
+const files = import.meta.glob('../assets/exercises/*/*.{jpg,jpeg,webp,png}', { eager: true, import: 'default', query: '?url' }) as Record<string, string>;
 
-const byId = new Map<string, string[]>();
-for (const [path, url] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
-  const m = /\/([^/]+?)(-2)?\.(?:jpe?g|webp|png)$/.exec(path);
+const byId = new Map<string, [string?, string?]>();
+for (const [path, url] of Object.entries(files)) {
+  const m = /\/exercises\/([^/]+)\/([01])\.[a-z]+$/.exec(path);
   if (!m) continue;
-  const id = m[1]!;
-  const list = byId.get(id) ?? [];
-  if (m[2]) list.push(url);
-  else list.unshift(url);
-  byId.set(id, list);
+  const slot = byId.get(m[1]!) ?? [];
+  slot[Number(m[2])] = url;
+  byId.set(m[1]!, slot);
 }
 
-/** [start, end?] photo URLs for an exercise id; empty when none were added. */
+/** [start, end?] photo URLs; empty when the exercise has no photo (keeps its SVG). */
 export function photosFor(id: string): readonly string[] {
-  return byId.get(id) ?? [];
+  const s = byId.get(id);
+  return s ? s.filter((u): u is string => !!u) : [];
 }

@@ -1,5 +1,5 @@
 import { Icon } from '../Icon';
-import { Illustration } from '../Illustration';
+import { ExerciseMedia } from '../ExerciseMedia';
 import { SwipeAction } from '../SwipeAction';
 import { Badge, Button, Callout, IconButton, KgReps, Num, ProgressDots, T, cx } from '../ui';
 import { EFFORT_HINT_AR, warmupSets } from '../../logic/program';
@@ -107,7 +107,7 @@ export function ExerciseHead({
         aria-label={`كبّري رسمة ${ex.nameAr} وشوفي ضبط الجهاز`}
         className="pressable relative w-[38%] max-w-[144px] shrink-0 rounded-lg"
       >
-        <Illustration name={ex.illustration} className="wipe-in h-auto w-full rounded-lg" animate={firstTime} />
+        <ExerciseMedia id={ex.id} name={ex.illustration} className="wipe-in h-auto w-full rounded-lg" animate={firstTime} loop />
         <span className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-blue-ink shadow-soft" aria-hidden="true">
           <Icon name="plus" size={14} />
         </span>

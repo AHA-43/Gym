@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BottomSheet } from '../components/BottomSheet';
 import { LineChart, Sparkline } from '../components/Chart';
 import { Icon } from '../components/Icon';
-import { Illustration } from '../components/Illustration';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { Stepper, fmt } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { useToast } from '../components/Toast';
@@ -124,7 +124,7 @@ function Strength() {
                 onClick={() => nav(`/progress/exercise/${id}`)}
                 className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl bg-surface p-3 text-start shadow-soft"
               >
-                <Illustration name={ex.illustration} className="h-12 w-16 shrink-0" />
+                <ExerciseMedia id={ex.id} name={ex.illustration} className="h-12 w-16 shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{ex.nameAr}</span>
                   <span className="block text-caption text-muted">

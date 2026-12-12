@@ -7,7 +7,7 @@ import type { Settings } from '../db/schema';
 import { unlockAudio } from '../hooks/feedback';
 import { planSession, saturdayCardio } from '../logic/program';
 import { Icon } from './Icon';
-import { Illustration } from './Illustration';
+import { ExerciseMedia } from './ExerciseMedia';
 import { Num, T, cx } from './ui';
 
 export function DayLetter({ id, size = 'md' }: { id: DayId; size?: 'md' | 'lg' }) {
@@ -35,7 +35,7 @@ export function ExerciseList({ dayId, week, saturdayArms }: { dayId: DayId; week
         const ex = getExercise(s.exerciseId);
         return (
           <li key={`${s.label}-${i}`} className="flex items-center gap-3 py-2">
-            <Illustration name={ex.illustration} className="h-11 w-16 shrink-0" />
+            <ExerciseMedia id={ex.id} name={ex.illustration} className="h-11 w-16 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{ex.nameAr}</p>
               <p className="text-caption text-muted">

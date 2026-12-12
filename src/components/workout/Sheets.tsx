@@ -7,7 +7,7 @@ import { useFlip } from '../../hooks/useFlip';
 import { BottomSheet } from '../BottomSheet';
 import { HoldButton } from '../HoldButton';
 import { Icon } from '../Icon';
-import { Illustration } from '../Illustration';
+import { ExerciseMedia } from '../ExerciseMedia';
 import { Badge, Button, IconButton, Num, cx } from '../ui';
 
 const OptionButton = ({
@@ -29,7 +29,7 @@ const OptionButton = ({
     className="pressable flex min-h-tap-lg w-full items-center gap-3 rounded-xl border-2 border-line bg-surface p-3 text-start hover:border-blue-300"
   >
     {ex ? (
-      <Illustration name={ex.illustration} className="h-14 w-20 shrink-0" />
+      <ExerciseMedia id={ex.id} name={ex.illustration} className="h-14 w-20 shrink-0" />
     ) : (
       icon && (
         <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-ink">
@@ -172,7 +172,7 @@ export function OrderSheet({
                 onClick={() => onJump(c)}
                 className="pressable flex min-h-tap min-w-0 flex-1 items-center gap-2 rounded-lg p-1 text-start"
               >
-                <Illustration name={ex.illustration} className="h-11 w-16 shrink-0" />
+                <ExerciseMedia id={ex.id} name={ex.illustration} className="h-11 w-16 shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{ex.nameAr}</span>
                   <span className="flex flex-wrap items-center gap-1 text-caption text-muted">

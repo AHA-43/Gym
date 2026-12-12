@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { DayLetter } from '../components/DayPreview';
 import { Icon } from '../components/Icon';
 import { DuoIcon, DuoTile, type DuoName } from '../components/DuoIcon';
-import { Illustration } from '../components/Illustration';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, SectionTitle, T, cx } from '../components/ui';
 import { DAYS, SESSION_SHAPE, SESSION_TOTAL_MINUTES } from '../data/days';
@@ -352,7 +352,7 @@ const PAGES: Record<string, () => ReactNode> = {
         <ul className="mt-2 space-y-2">
           {CARDIO_DAY.early.parts.map((p) => (
             <li key={p.nameAr} className="flex items-center gap-3">
-              <Illustration name={p.illustration} className="h-12 w-16" />
+              <ExerciseMedia id={p.illustration} name={p.illustration} className="h-12 w-16" />
               <span className="flex-1 font-semibold">{p.nameAr}</span>
               <Badge tone="pink"><Num>{p.minutes}</Num> د</Badge>
             </li>

@@ -1,9 +1,13 @@
 # صور التمارين الحقيقية
 
-ضعي الصور هنا، واسم الملف = رقم التمرين (id):
+الصور من free-exercise-db (ملك عام / Unlicense). كل تمرين له مجلد باسم الـ id:
 
-- `hip-thrust.jpg` ← صورة وضعية البداية
-- `hip-thrust-2.jpg` ← صورة وضعية النهاية (اختيارية)
+    src/assets/exercises/<id>/0.jpg   ← البداية
+    src/assets/exercises/<id>/1.jpg   ← النهاية (اختيارية)
 
-الصيغ المقبولة: jpg أو webp أو png. صغّري الصورة قبل الرفع (عرض ~900 بكسل، أقل من 150KB للصورة).
-استخدمي صورًا تملكينها أو مرخّصة للاستخدام. أسماء التمارين الصحيحة موجودة في `src/data/exercises.ts`.
+أضيفي تمرين جديد بالسكربت (ينزّل ويصغّر الصور ويكتب البيانات):
+
+    node scripts/import-exercise.mjs <datasetId> <myId>
+    node scripts/import-exercise.mjs --all        # كل ما حالته "import" في exercise-map.json
+
+بعدها أضيفي الترجمة العربية في `src/data/exerciseInfoAr.ts`.

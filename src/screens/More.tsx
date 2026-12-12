@@ -55,7 +55,14 @@ export default function More() {
         <RowLink duo="map" tone="blue" title="مختبر الذكاء" subtitle="جرّبي قرارات المحرك ببيانات تجريبية" onClick={() => nav('/more/smart-lab')} />
         <RowLink duo="gear" title="الإعدادات" subtitle="تاريخ البداية، الأصوات، النسخة الاحتياطية" onClick={() => nav('/more/settings')} />
       </Card>
-      <p className="mt-6 text-center text-caption text-muted">{DISCLAIMER}</p>
+      <p className="mt-6 text-center text-caption text-muted" data-testid="credits">
+        صور وبيانات التمارين من{' '}
+        <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noreferrer" className="underline" lang="en" dir="ltr">
+          free-exercise-db
+        </a>{' '}
+        (ملك عام) · Exercise data from free-exercise-db (public domain).
+      </p>
+      <p className="mt-1 text-center text-caption text-muted">{DISCLAIMER}</p>
       <p className="mt-1 text-center text-caption text-muted">بياناتك في جوالك، وتنحفظ في حسابك لو سوّيتيه. بدون تتبع.</p>
     </Screen>
   );

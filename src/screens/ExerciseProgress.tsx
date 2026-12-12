@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router-dom';
 import { LineChart } from '../components/Chart';
-import { Illustration } from '../components/Illustration';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { fmt } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, KgReps, Num, SectionTitle, Skeleton } from '../components/ui';
@@ -31,7 +31,7 @@ export default function ExerciseProgress() {
         <IconButton icon="back" label="رجوع" onClick={() => nav(-1)} />
         <h1 className="text-title">{ex.nameAr}</h1>
       </div>
-      <Illustration name={ex.illustration} className="mt-2 w-full rounded-xl" title={ex.nameAr} />
+      <ExerciseMedia id={ex.id} name={ex.illustration} className="mt-2 w-full rounded-xl" title={ex.nameAr} />
       {first !== undefined && latest !== undefined && latest > first && (
         <p className="mt-3 rounded-lg bg-success-bg p-3 font-semibold text-success">
           زدتي من <Num>{fmt(first)}</Num> إلى <Num>{fmt(latest)}</Num> كجم — قوتك زادت <Num>{Math.round(((latest - first) / first) * 100)}%</Num>

@@ -3,8 +3,7 @@ import { Button, cx, Num } from '../ui';
 import { Icon, type IconName } from '../Icon';
 import { BottomSheet } from '../BottomSheet';
 import { HowTo, SetupGuideView, VideoLink } from '../HowTo';
-import { ExercisePhotos } from '../ExercisePhotos';
-import { Illustration } from '../Illustration';
+import { ExerciseMedia } from '../ExerciseMedia';
 import { embedUrl } from '../../lib/youtube';
 import type { ExerciseDef } from '../../data/types';
 
@@ -171,8 +170,7 @@ export function InfoSheets({ sheet, onClose, ex, videoId }: { sheet: SheetName; 
         <p className="mt-2 text-caption text-muted">تقدرين تغيّرين الفيديو من «إعدادات الجهاز».</p>
       </BottomSheet>
       <BottomSheet open={sheet === 'zoom'} onClose={onClose} title={ex.nameAr}>
-        <Illustration name={ex.illustration} title={`رسمة متحركة: ${ex.nameAr}`} className="w-full rounded-xl" animate muscles />
-        <ExercisePhotos id={ex.id} name={ex.nameAr} />
+        <ExerciseMedia id={ex.id} name={ex.illustration} title={`رسمة متحركة: ${ex.nameAr}`} className="w-full rounded-xl" animate muscles />
         <p className="mt-2 text-center text-caption text-muted">الحركة من البداية للنهاية — والسهم يوضح الاتجاه</p>
         <div className="my-3 flex justify-center">
           <VideoLink ex={ex} />

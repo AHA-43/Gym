@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DuoIcon, DuoTile } from '../components/DuoIcon';
 import { Icon } from '../components/Icon';
-import { Illustration } from '../components/Illustration';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { Confetti } from '../components/motivation';
 import { Ring } from '../components/Ring';
 import { Stepper } from '../components/Stepper';
@@ -212,7 +212,7 @@ function HomeFlow({ today, week, nextDay, sound, lowDay, history }: { today: str
                 const rx = homePrescription(ex, week, light);
                 return (
                   <li key={id} className="flex items-center gap-3 py-2">
-                    <Illustration name={ex.illustration} className="h-12 w-[76px] shrink-0 rounded-lg" />
+                    <ExerciseMedia id={ex.id} name={ex.illustration} className="h-12 w-[76px] shrink-0 rounded-lg" />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{ex.nameAr}</p>
                       <p className="text-caption text-muted">
@@ -301,7 +301,7 @@ function HomeRun({
       </div>
 
       <div className="mt-3 overflow-hidden rounded-xl bg-surface shadow-soft">
-        <Illustration name={ex.illustration} animate muscles className="w-full" title={`رسم توضيحي: ${ex.nameAr}`} />
+        <ExerciseMedia id={ex.id} name={ex.illustration} animate muscles className="w-full" title={`رسم توضيحي: ${ex.nameAr}`} />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

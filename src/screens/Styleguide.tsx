@@ -3,7 +3,9 @@ import { BottomSheet } from '../components/BottomSheet';
 import { LineChart, Sparkline } from '../components/Chart';
 import { Icon, type IconName } from '../components/Icon';
 import { ALL_DUO, DuoTile, type DuoTone } from '../components/DuoIcon';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { Illustration } from '../components/Illustration';
+import exerciseMap from '../../exercise-map.json';
 import { Ring } from '../components/Ring';
 import { Stepper } from '../components/Stepper';
 import { Screen } from '../components/TabBar';
@@ -28,6 +30,8 @@ import {
 } from '../components/ui';
 import type { IllustrationKey } from '../data/types';
 import { colors } from '../styles/tokens';
+import { findExercise } from '../data/exercises';
+import { HOME_EXERCISES } from '../data/home';
 
 function contrast(a: string, b: string): number {
   const lum = (h: string) => {
@@ -61,6 +65,8 @@ const ILLUS: IllustrationKey[] = [
   'seated-row-machine', 'pec-deck', 'reverse-pec-deck', 'seated-dip', 'cable-lateral-raise', 'cable-curl', 'leg-extension', 'cable-hip-abduction', 'treadmill', 'elliptical', 'bike',
   'home-glute-bridge', 'home-squat', 'home-lunge', 'home-leg-raise', 'home-donkey-kick', 'home-pushup', 'home-plank', 'home-bird-dog', 'home-dead-bug', 'home-superman',
 ];
+
+const illustrationOf = (id: string): IllustrationKey => (HOME_EXERCISES[id]?.illustration ?? findExercise(id)?.illustration ?? (id as IllustrationKey));
 
 const ICONS: IconName[] = ['next', 'back', 'check', 'play', 'close', 'plus', 'minus', 'clock', 'info', 'alert', 'list', 'settings', 'swap', 'later', 'feather', 'heart', 'trophy', 'star', 'camera', 'ruler'];
 
@@ -192,6 +198,18 @@ export default function Styleguide() {
           <li key={i} className="flex flex-col items-center rounded-lg bg-surface p-2 text-caption shadow-soft">
             <Icon name={i} />
             <span className="num">{i}</span>
+          </li>
+        ))}
+      </ul>
+
+      <SectionTitle>صور التمارين (كل التمارين)</SectionTitle>
+      <ul className="grid grid-cols-2 gap-2" data-testid="media-sheet">
+        {Object.entries(exerciseMap as Record<string, { status: string; confidence: string }>).map(([id, m]) => (
+          <li key={id} className="overflow-hidden rounded-lg bg-surface shadow-soft" data-testid={`media-${id}`}>
+            <ExerciseMedia id={id} name={illustrationOf(id)} animate className="w-full" title={id} />
+            <p className="num p-1 text-center text-caption text-muted">
+              {id} · {m.status}
+            </p>
           </li>
         ))}
       </ul>

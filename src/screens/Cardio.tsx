@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { Illustration } from '../components/Illustration';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { Ring } from '../components/Ring';
 import { Stepper } from '../components/Stepper';
 import { useToast } from '../components/Toast';
@@ -157,7 +157,8 @@ function CardioView({ session, block, sound }: { session: Session; block: Cardio
       </div>
 
       <div className="mt-2 flex items-center gap-3 rounded-xl bg-surface p-3 shadow-soft">
-        <Illustration
+        <ExerciseMedia
+          id={mode === 'intervals' ? 'bike' : steadyPart?.illustration ?? post?.illustration ?? 'treadmill'}
           name={mode === 'intervals' ? 'bike' : steadyPart?.illustration ?? post?.illustration ?? 'treadmill'}
           className="h-16 w-24 shrink-0"
         />

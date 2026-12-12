@@ -1,0 +1,199 @@
+{
+  "hip-thrust": {
+    "dataset": "Barbell_Hip_Thrust",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "barbell hip thrust on a bench, not the machine"
+  },
+  "leg-curl": {
+    "dataset": "Lying_Leg_Curls",
+    "confidence": "high",
+    "status": "import"
+  },
+  "lat-pulldown": {
+    "dataset": "Wide-Grip_Lat_Pulldown",
+    "confidence": "high",
+    "status": "import"
+  },
+  "chest-press": {
+    "dataset": "Leverage_Chest_Press",
+    "confidence": "high",
+    "status": "import"
+  },
+  "triceps-pushdown": {
+    "dataset": "Triceps_Pushdown",
+    "confidence": "high",
+    "status": "import"
+  },
+  "seated-cable-row": {
+    "dataset": "Seated_Cable_Rows",
+    "confidence": "high",
+    "status": "import"
+  },
+  "shoulder-press": {
+    "dataset": "Leverage_Shoulder_Press",
+    "confidence": "high",
+    "status": "import"
+  },
+  "lateral-raise": {
+    "dataset": "Side_Lateral_Raise",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "dumbbell standing, not the machine"
+  },
+  "biceps-curl": {
+    "dataset": "Machine_Bicep_Curl",
+    "confidence": "high",
+    "status": "import"
+  },
+  "leg-press": {
+    "dataset": "Leg_Press",
+    "confidence": "high",
+    "status": "import"
+  },
+  "hip-abduction": {
+    "dataset": "Thigh_Abductor",
+    "confidence": "high",
+    "status": "import"
+  },
+  "close-grip-pulldown": {
+    "dataset": "Close-Grip_Front_Lat_Pulldown",
+    "confidence": "high",
+    "status": "import"
+  },
+  "ab-crunch": {
+    "dataset": "Ab_Crunch_Machine",
+    "confidence": "high",
+    "status": "import"
+  },
+  "pallof-press": {
+    "dataset": "Pallof_Press",
+    "confidence": "high",
+    "status": "import"
+  },
+  "high-foot-leg-press": {
+    "dataset": null,
+    "confidence": "none",
+    "status": "none",
+    "note": "only Leg_Press / Narrow_Stance exist; would not show high foot placement"
+  },
+  "leg-curl-other": {
+    "dataset": "Seated_Leg_Curl",
+    "confidence": "high",
+    "status": "import"
+  },
+  "seated-row-machine": {
+    "dataset": "Leverage_Iso_Row",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "plate-loaded iso row, not chest-supported pad row"
+  },
+  "pec-deck": {
+    "dataset": "Butterfly",
+    "confidence": "high",
+    "status": "import"
+  },
+  "reverse-pec-deck": {
+    "dataset": "Reverse_Machine_Flyes",
+    "confidence": "high",
+    "status": "import"
+  },
+  "seated-dip": {
+    "dataset": "Dip_Machine",
+    "confidence": "high",
+    "status": "import"
+  },
+  "cable-lateral-raise": {
+    "dataset": "Cable_Seated_Lateral_Raise",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "seated, both arms; mine is standing"
+  },
+  "cable-curl": {
+    "dataset": "Standing_Biceps_Cable_Curl",
+    "confidence": "high",
+    "status": "import"
+  },
+  "leg-extension": {
+    "dataset": "Leg_Extensions",
+    "confidence": "high",
+    "status": "import"
+  },
+  "cable-hip-abduction": {
+    "dataset": null,
+    "confidence": "none",
+    "status": "none",
+    "note": "no standing cable hip abduction in the dataset"
+  },
+  "treadmill": {
+    "dataset": "Walking_Treadmill",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "walking, no incline shown; 2nd photo is a close-up"
+  },
+  "elliptical": {
+    "dataset": "Elliptical_Trainer",
+    "confidence": "high",
+    "status": "import"
+  },
+  "bike": {
+    "dataset": "Bicycling_Stationary",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "steady stationary bike, not intervals; 2nd photo is a close-up"
+  },
+  "glute-bridge": {
+    "dataset": "Butt_Lift_Bridge",
+    "confidence": "high",
+    "status": "import"
+  },
+  "chair-squat": {
+    "dataset": "Bodyweight_Squat",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "no chair; Chair_Squat in the dataset is a smith-machine squat"
+  },
+  "reverse-lunge": {
+    "dataset": "Dumbbell_Rear_Lunge",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "same movement but with dumbbells"
+  },
+  "side-leg-raise": {
+    "dataset": "Side_Leg_Raises",
+    "confidence": "high",
+    "status": "import"
+  },
+  "donkey-kick": {
+    "dataset": "Glute_Kickback",
+    "confidence": "high",
+    "status": "import"
+  },
+  "incline-pushup": {
+    "dataset": "Incline_Push-Up",
+    "confidence": "high",
+    "status": "import"
+  },
+  "bird-dog": {
+    "dataset": null,
+    "confidence": "none",
+    "status": "none",
+    "note": "not in the dataset"
+  },
+  "dead-bug": {
+    "dataset": "Dead_Bug",
+    "confidence": "high",
+    "status": "import"
+  },
+  "superman": {
+    "dataset": "Superman",
+    "confidence": "high",
+    "status": "import"
+  },
+  "knee-plank": {
+    "dataset": "Plank",
+    "confidence": "medium",
+    "status": "pending",
+    "note": "forearm plank on toes, not on knees"
+  }
+}

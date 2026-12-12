@@ -14,7 +14,7 @@ import { CLOSERS, PRAISE, PRAISE_PR, pickFresh } from '../logic/praise';
 import { useNavigate, useParams } from 'react-router-dom';
 import { playFanfare } from '../hooks/feedback';
 import { DuoIcon, type DuoName, type DuoTone } from '../components/DuoIcon';
-import { Illustration } from '../components/Illustration';
+import { ExerciseMedia } from '../components/ExerciseMedia';
 import { Badge, Button, Card, EmptyState, KgReps, Num, Skeleton, T } from '../components/ui';
 import { DAYS } from '../data/days';
 import { getExercise } from '../data/exercises';
@@ -338,7 +338,7 @@ function SummaryView({
               const ex = getExercise(e);
               return (
                 <li key={e} className="flex items-center gap-2 rounded-full bg-blue-100 py-1 pe-3 ps-1">
-                  <Illustration name={ex.illustration} className="h-8 w-12 rounded-full" />
+                  <ExerciseMedia id={ex.id} name={ex.illustration} className="h-8 w-12 rounded-full" />
                   <Badge tone="blue" className="bg-transparent px-0">
                     {ex.nameAr}
                   </Badge>

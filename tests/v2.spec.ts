@@ -116,3 +116,23 @@ test.describe('launch animation', () => {
     await expect(page.getByTestId("splash-intro")).toHaveCount(0);
   });
 });
+
+test('exercise detail: photos loop with labels, info panel has an EN switch; SVG exercises are unchanged', async ({ page }) => {
+  await setup(page);
+  await page.goto('/more/exercises/leg-press');
+  const media = page.getByTestId('photo-media');
+  await expect(media).toBeVisible();
+  await expect(page.getByTestId('media-label')).toHaveText('البداية');
+  await expect(page.getByText('متوقف')).toBeVisible(); // reduced motion → starts paused
+  await media.click(); // tap resumes
+  await expect(page.getByText('متوقف')).toHaveCount(0);
+  await media.click(); // tap pauses again
+  await expect(page.getByText('متوقف')).toBeVisible();
+  await expect(page.getByTestId('muscles-primary')).toContainText('مقدمة الفخذ');
+  await expect(page.getByTestId('steps').locator('li')).not.toHaveCount(0);
+  await page.getByRole('button', { name: 'EN' }).click();
+  await expect(page.getByTestId('muscles-primary')).toContainText('quadriceps');
+  await page.goto('/more/exercises/high-foot-leg-press');
+  await expect(page.getByTestId('photo-media')).toHaveCount(0);
+  await expect(page.getByTestId('exercise-info')).toHaveCount(0);
+});
