@@ -83,7 +83,7 @@ function PhotoLoop({
           style={{ opacity: i === frame ? 1 : 0 }}
         />
       ))}
-      {two && (
+      {two && !inert && (
         <span
           className="absolute bottom-2 start-2 rounded-full bg-navy/70 px-2.5 py-0.5 text-caption font-semibold text-white"
           data-testid="media-label"
@@ -91,7 +91,9 @@ function PhotoLoop({
           {label}
         </span>
       )}
-      {two && paused && <span className="absolute end-2 top-2 rounded-full bg-navy/70 px-2 py-0.5 text-caption text-white">متوقف</span>}
+      {two && !inert && paused && (
+        <span className="absolute end-2 top-2 rounded-full bg-navy/70 px-2 py-0.5 text-caption text-white">متوقف</span>
+      )}
     </>
   );
   const box = `relative aspect-[8/5] overflow-hidden bg-surface ${className ?? ''}`;
