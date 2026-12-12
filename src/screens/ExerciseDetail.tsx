@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router-dom';
 import { HowTo, SetupGuideView, VideoLink } from '../components/HowTo';
+import { ExercisePhotos } from '../components/ExercisePhotos';
 import { Illustration } from '../components/Illustration';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, RowLink, SectionTitle, cx } from '../components/ui';
@@ -59,6 +60,7 @@ export default function ExerciseDetail() {
         </div>
       </div>
       <Illustration name={ex.illustration} className="mt-2 w-full rounded-xl" title={`رسمة متحركة: ${ex.nameAr}`} animate muscles />
+      <ExercisePhotos id={ex.id} name={ex.nameAr} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Badge>{ex.muscles}</Badge>
         {ex.kind === 'alternative' && <Badge tone="warning">بديل</Badge>}
