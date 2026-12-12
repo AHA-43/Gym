@@ -170,7 +170,7 @@ export function InfoSheets({ sheet, onClose, ex, videoId }: { sheet: SheetName; 
         <p className="mt-2 text-caption text-muted">تقدرين تغيّرين الفيديو من «إعدادات الجهاز».</p>
       </BottomSheet>
       <BottomSheet open={sheet === 'zoom'} onClose={onClose} title={ex.nameAr}>
-        <Illustration name={ex.illustration} title={`رسمة متحركة: ${ex.nameAr}`} className="w-full rounded-xl" animate />
+        <Illustration name={ex.illustration} title={`رسمة متحركة: ${ex.nameAr}`} className="w-full rounded-xl" animate muscles />
         <p className="mt-2 text-center text-caption text-muted">الحركة من البداية للنهاية — والسهم يوضح الاتجاه</p>
         <div className="my-3 flex justify-center">
           <VideoLink ex={ex} />

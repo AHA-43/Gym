@@ -67,5 +67,19 @@ export const EXERCISE_MUSCLES: Record<string, MuscleLoad> = {
   'cable-hip-abduction': { primary: ['abductors'], helpers: ['glutes'] },
 };
 
+/** Illustration-only muscle maps for home exercises (they are not counted in weekly volume). */
+export const HOME_MUSCLES: Record<string, MuscleLoad> = {
+  'home-glute-bridge': { primary: ['glutes'], helpers: ['hamstrings'] },
+  'home-squat': { primary: ['quads', 'glutes'] },
+  'home-lunge': { primary: ['quads', 'glutes'] },
+  'home-leg-raise': { primary: ['abs'] },
+  'home-donkey-kick': { primary: ['glutes'] },
+  'home-pushup': { primary: ['chest'], helpers: ['triceps', 'shoulders'] },
+  'home-plank': { primary: ['abs'], helpers: ['shoulders'] },
+  'home-bird-dog': { primary: ['back', 'glutes'], helpers: ['abs'] },
+  'home-dead-bug': { primary: ['abs'] },
+  'home-superman': { primary: ['back'], helpers: ['glutes'] },
+};
+
 /** Exercises that load the legs heavily (for the recovery guard). */
 export const LEG_EXERCISES: ReadonlySet<string> = new Set(['leg-press', 'high-foot-leg-press', 'hip-thrust', 'leg-curl', 'leg-curl-other', 'leg-extension', 'hip-abduction', 'cable-hip-abduction']);

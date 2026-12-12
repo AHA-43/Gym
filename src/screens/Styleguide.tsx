@@ -202,7 +202,7 @@ export default function Styleguide() {
           <li key={k} className="rounded-lg bg-surface p-1 shadow-soft">
             <div className="grid grid-cols-2 gap-1">
               <Illustration name={k} className="w-full" at={0} />
-              <Illustration name={k} className="w-full" at={1} />
+              <Illustration name={k} className="w-full" at={1} muscles />
             </div>
             <p className="num text-center text-caption text-muted">{k}</p>
           </li>

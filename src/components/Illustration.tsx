@@ -1,11 +1,15 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { IllustrationKey } from '../data/types';
 import { colors } from '../styles/tokens';
+import { EXERCISE_MUSCLES, HOME_MUSCLES } from '../data/muscles';
 import {
   Arrow,
   C,
   Cable,
   FrontFigure,
+  HL_COLOR,
+  HighlightCtx,
+  type Highlight,
   Grip,
   Pad,
   Pulley,
@@ -815,6 +819,7 @@ export function Illustration({
   title,
   animate,
   at,
+  muscles,
 }: {
   name: IllustrationKey;
   className?: string;
@@ -824,11 +829,18 @@ export function Illustration({
   animate?: boolean;
   /** Freeze at a motion frame (0 start … 1 end); used by the styleguide. */
   at?: number;
+  /** Light up the working muscles on the figure (+ small legend). */
+  muscles?: boolean;
 }) {
   const uid = useId().replace(/:/g, '');
   const motion = useMotion(!!animate);
   const t = at ?? motion;
   const marker = `m${uid}`;
+  const load = muscles ? (EXERCISE_MUSCLES[name] ?? HOME_MUSCLES[name]) : undefined;
+  const hl: Highlight = {};
+  for (const h of load?.helpers ?? []) hl[h] = 0.5;
+  for (const m of load?.primary ?? []) hl[m] = 1;
+  const lit = Object.keys(hl).length > 0;
   return (
     <svg
       viewBox="0 0 160 100"
@@ -854,8 +866,16 @@ export function Illustration({
       <g clipPath={`url(#c${uid})`}>
         <rect x="0" y="88.5" width="160" height="11.5" fill="#FFFFFF" opacity={0.55} />
         <line x1="0" x2="160" y1="88.5" y2="88.5" stroke={colors.blue[300]} strokeWidth={1} />
-        {SCENES[name](marker, t)}
+        <HighlightCtx.Provider value={hl}>{SCENES[name](marker, t)}</HighlightCtx.Provider>
       </g>
+      {lit && (
+        <g aria-hidden="true">
+          <circle cx={150} cy={9} r={2.4} fill={HL_COLOR} opacity={0.6} />
+          <text x={145} y={11} textAnchor="end" fontSize={6} fontWeight={700} fill={C.legsShade}>
+            العضلة الشغّالة
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

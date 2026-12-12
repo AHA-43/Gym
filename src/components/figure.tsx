@@ -4,7 +4,8 @@
  * Coordinates: 160×100 box, floor at y = 88. Angles in degrees, SVG space
  * (0 = right, 90 = down, -90 = up).
  */
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import type { MuscleId } from '../data/muscles';
 
 export type Pt = { x: number; y: number };
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -38,6 +39,53 @@ export const C = {
   cable: '#2B3245',
   arrow: '#A8395C',
 } as const;
+
+/** Muscles to light up on the figure: 1 = working, 0.5 = helping. Provided by <Illustration muscles />. */
+export type Highlight = Partial<Record<MuscleId, 1 | 0.5>>;
+export const HighlightCtx = createContext<Highlight>({});
+export const HL_COLOR = '#E0245E';
+
+/** Soft colored patches on the near side of the side-view figure. */
+function SideHighlights({ pose, j }: { pose: SidePose; j: Joints }) {
+  const hl = useContext(HighlightCtx);
+  const ids = Object.keys(hl) as MuscleId[];
+  if (!ids.length) return null;
+  const fwd = dir(pose.torso + 90 * pose.face);
+  const along = (k: number, off = 0) => add(add(j.hip, dir(pose.torso), L.torso * k), fwd, off);
+  return (
+    <g pointerEvents="none">
+      {ids.map((id) => {
+        const o = hl[id]! * 0.55;
+        const f = { fill: HL_COLOR, opacity: o };
+        switch (id) {
+          case 'glutes':
+            return <circle key={id} cx={j.hip.x} cy={j.hip.y} r={5.2} {...f} />;
+          case 'abductors': {
+            const c = add(j.hip, dir(pose.torso), 3.5);
+            return <circle key={id} cx={c.x} cy={c.y} r={4.2} {...f} />;
+          }
+          case 'quads':
+            return <path key={id} d={capsule(add(j.hip, dir(pose.leg.thigh), 3), add(j.kn, dir(pose.leg.thigh), -2), 4.2, 3.3)} {...f} />;
+          case 'hamstrings':
+            return <path key={id} d={capsule(add(j.hip, dir(pose.leg.thigh), 3), add(j.kn, dir(pose.leg.thigh), -2), 3.6, 2.8)} {...f} />;
+          case 'back':
+            return <path key={id} d={capsule(along(0.35, -2.2), along(0.9, -2.2), 3.4, 3.2)} {...f} />;
+          case 'chest': {
+            const c = along(0.78, 2.6);
+            return <circle key={id} cx={c.x} cy={c.y} r={3.6} {...f} />;
+          }
+          case 'abs':
+            return <path key={id} d={capsule(along(0.12, 2.4), along(0.5, 2.4), 2.8, 2.8)} {...f} />;
+          case 'shoulders':
+            return <circle key={id} cx={j.sh.x} cy={j.sh.y} r={3.7} {...f} />;
+          case 'biceps':
+          case 'triceps':
+            return <path key={id} d={capsule(add(j.sh, dir(pose.arm.upper), 2), add(j.el, dir(pose.arm.upper), -1), 2.6, 2.2)} {...f} />;
+        }
+      })}
+    </g>
+  );
+}
 
 /** Tapered capsule between a (radius ra) and b (radius rb). */
 export function capsule(a: Pt, b: Pt, ra: number, rb: number): string {
@@ -164,6 +212,7 @@ export function SideFigure({ pose, front }: { pose: SidePose; front?: ReactNode 
       <Seg a={j.sh} b={j.el} ra={3.1} rb={2.4} fill={C.top} />
       <Seg a={j.el} b={j.ha} ra={2.2} rb={1.7} fill={C.skin} />
       <circle cx={j.ha.x} cy={j.ha.y} r={2.1} fill={C.skin} />
+      <SideHighlights pose={pose} j={j} />
       {front}
     </g>
   );
@@ -199,6 +248,56 @@ export function frontJoints(f: FrontPose) {
   return { shY, shL, shR, elL, haL, elR, haR, hipL, hipR, knL, anL, knR, anR, head };
 }
 
+function FrontHighlights({ j, cx, hipY }: { j: ReturnType<typeof frontJoints>; cx: number; hipY: number }) {
+  const hl = useContext(HighlightCtx);
+  const ids = Object.keys(hl) as MuscleId[];
+  if (!ids.length) return null;
+  return (
+    <g pointerEvents="none">
+      {ids.map((id) => {
+        const f = { fill: HL_COLOR, opacity: hl[id]! * 0.55 };
+        const pair = (a: Pt, b: Pt, ra: number, rb: number, k: string) => (
+          <path key={k} d={capsule(a, b, ra, rb)} {...f} />
+        );
+        switch (id) {
+          case 'chest':
+            return <ellipse key={id} cx={cx} cy={j.shY + 6} rx={6.4} ry={3.6} {...f} />;
+          case 'back':
+            return <ellipse key={id} cx={cx} cy={j.shY + 8} rx={6} ry={6.5} {...f} />;
+          case 'abs':
+            return <rect key={id} x={cx - 3.4} y={j.shY + 11} width={6.8} height={Math.max(4, hipY - j.shY - 15)} rx={2.6} {...f} />;
+          case 'shoulders':
+            return (
+              <g key={id}>
+                <circle cx={j.shL.x} cy={j.shL.y} r={3.5} {...f} />
+                <circle cx={j.shR.x} cy={j.shR.y} r={3.5} {...f} />
+              </g>
+            );
+          case 'biceps':
+          case 'triceps':
+            return (
+              <g key={id}>
+                {pair(j.shL, j.elL, 2.5, 2.1, 'l')}
+                {pair(j.shR, j.elR, 2.5, 2.1, 'r')}
+              </g>
+            );
+          case 'glutes':
+          case 'abductors':
+            return <ellipse key={id} cx={cx} cy={hipY - 1} rx={7.4} ry={4} {...f} />;
+          case 'quads':
+          case 'hamstrings':
+            return (
+              <g key={id}>
+                {pair(j.hipL, j.knL, 3.8, 3, 'l')}
+                {pair(j.hipR, j.knR, 3.8, 3, 'r')}
+              </g>
+            );
+        }
+      })}
+    </g>
+  );
+}
+
 export function FrontFigure({ pose, front }: { pose: FrontPose; front?: ReactNode }) {
   const j = frontJoints(pose);
   const { cx, hipY } = pose;
@@ -223,6 +322,7 @@ export function FrontFigure({ pose, front }: { pose: FrontPose; front?: ReactNod
       <Seg a={j.shR} b={j.elR} ra={3.1} rb={2.4} fill={C.top} />
       <Seg a={j.elR} b={j.haR} ra={2.2} rb={1.7} fill={C.skin} />
       <circle cx={j.haR.x} cy={j.haR.y} r={2.1} fill={C.skin} />
+      <FrontHighlights j={j} cx={cx} hipY={hipY} />
       {/* head (front): bun on top, hair framing face */}
       <circle cx={cx} cy={j.head.y - 6.2} r={2.6} fill={C.hair} />
       <circle cx={cx} cy={j.head.y} r={L.head + 0.4} fill={C.hair} />

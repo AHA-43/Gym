@@ -301,7 +301,7 @@ function HomeRun({
       </div>
 
       <div className="mt-3 overflow-hidden rounded-xl bg-surface shadow-soft">
-        <Illustration name={ex.illustration} animate className="w-full" title={`رسم توضيحي: ${ex.nameAr}`} />
+        <Illustration name={ex.illustration} animate muscles className="w-full" title={`رسم توضيحي: ${ex.nameAr}`} />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -58,7 +58,7 @@ export default function ExerciseDetail() {
           </p>
         </div>
       </div>
-      <Illustration name={ex.illustration} className="mt-2 w-full rounded-xl" title={`رسمة متحركة: ${ex.nameAr}`} animate />
+      <Illustration name={ex.illustration} className="mt-2 w-full rounded-xl" title={`رسمة متحركة: ${ex.nameAr}`} animate muscles />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Badge>{ex.muscles}</Badge>
         {ex.kind === 'alternative' && <Badge tone="warning">بديل</Badge>}
