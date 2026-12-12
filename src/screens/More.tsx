@@ -31,6 +31,8 @@ export const INFO_PAGES: readonly { slug: string; title: string; subtitle: strin
   { slug: 'tips', title: 'نصائح عامة', subtitle: 'ومتى توقفين فورًا', icon: 'shield', tone: 'sun' },
 ];
 
+const PILATES_EN: Record<string, string> = { 'pilates-reformer': 'Reformer Pilates', 'pilates-mat': 'Mat Pilates' };
+
 export default function More() {
   const nav = useNavigate();
   return (
@@ -116,7 +118,7 @@ export default function More() {
       <ul className="mt-2 space-y-1 text-center text-caption text-muted" lang="en" dir="ltr" data-testid="photo-credits">
         {allAttributions().map(({ id, credit }, i) => (
           <li key={`${id}-${i}`}>
-            {findExercise(id)?.nameEn ?? HOME_EXERCISES[id]?.nameEn ?? id} — photo by {credit.author},{' '}
+            {PILATES_EN[id] ?? findExercise(id)?.nameEn ?? HOME_EXERCISES[id]?.nameEn ?? id} — photo by {credit.author},{' '}
             <a href={credit.sourceUrl} target="_blank" rel="noreferrer" className="underline">
               {credit.license}
             </a>

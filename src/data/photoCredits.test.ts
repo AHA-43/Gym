@@ -28,7 +28,7 @@ describe('photo credits', () => {
   });
   it('lists attribution-required photos once per exercise and author', () => {
     const list = allAttributions();
-    expect(list.map((x) => x.id).sort()).toEqual(['bird-dog', 'cable-lateral-raise', 'high-foot-leg-press']);
+    expect(list.map((x) => x.id).sort()).toEqual(['bird-dog', 'cable-lateral-raise', 'high-foot-leg-press', 'pilates-mat']);
     expect(list.every((x) => x.credit.license.startsWith('CC BY'))).toBe(true);
   });
 });

@@ -335,3 +335,21 @@ test('pilates: a wrong entry can be undone or removed, and the training tick goe
   });
   expect(rows).toEqual({ classes: 0, training: 0 });
 });
+
+test('pilates sheet: photos for both types, free minutes field, and the why-note', async ({ page }) => {
+  await setup(page);
+  await page.getByTestId('log-pilates').click();
+  const sheet = page.getByRole('dialog', { name: 'سوّيتي كلاس بيلاتيس؟' });
+  await expect(sheet.getByTestId('pilates-why')).toContainText('ليش أسجّل');
+  for (const k of ['reformer', 'mat']) {
+    const img = sheet.getByTestId(`pilates-kind-${k}`).locator('img');
+    await expect(img).toBeVisible();
+    expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
+  await sheet.getByRole('radio', { name: 'مات' }).click();
+  await expect(sheet.getByTestId('photo-credit')).toContainText('José Vílchez');
+  await sheet.getByTestId('pilates-minutes').fill('50');
+  await sheet.getByRole('button', { name: 'سجّلي الكلاس' }).click();
+  await expect(page.getByTestId('pilates-list')).toContainText('50');
+  await expect(page.getByTestId('pilates-list')).toContainText('مات');
+});

@@ -58,3 +58,8 @@
 - An extra activity: it ticks the day's «تمرين» habit but never changes the A→B→C→D gym order. No weights or progression.
 - A gentle tip after a hard or sore class (suggests lighter weights or a longer warm-up; never blocks anything).
 - Pilates: undo toast after logging, and a small ✕ on each class this week to remove a wrong entry (the «تمرين» tick goes with it only if the class had set it).
+
+## Pilates sheet: photos, free minutes, why-note
+- Photos for Reformer (CC0, Maddi Bazzocco) and Mat (CC BY-SA 4.0, José Vílchez) in the class sheet; credits on the Credits screen.
+- Free minutes field next to the 30/45/55/60 chips.
+- Short «ليش أسجّل الكلاس؟» note in the sheet. Reformer shows as «فورمر» with «ريفورمر» under it.

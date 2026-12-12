@@ -142,5 +142,29 @@
         "aiGenerated": false
       }
     }
+  },
+  "pilates-reformer": {
+    "images": {
+      "0": {
+        "author": "Maddi Bazzocco",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pilates_reformer.jpg",
+        "modelGender": "female",
+        "aiGenerated": false
+      }
+    }
+  },
+  "pilates-mat": {
+    "images": {
+      "0": {
+        "author": "José Vílchez",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pilates.jpg",
+        "modelGender": "female",
+        "aiGenerated": false
+      }
+    }
   }
 }
