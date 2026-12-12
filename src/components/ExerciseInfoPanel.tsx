@@ -34,7 +34,7 @@ const L = {
 export function ExerciseInfoPanel({ id }: { id: string }) {
   const info = getExerciseInfo(id);
   const [lang, setLang] = useState<Lang>('ar');
-  if (info.media !== 'photo') return null;
+  if (info.media !== 'photo' || info.photoOnly) return null;
   const t = L[lang];
   const en = lang === 'en';
   const steps = en || info.instructionsAr.length === 0 ? info.instructionsEn : info.instructionsAr;

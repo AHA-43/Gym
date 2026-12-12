@@ -48,7 +48,11 @@ async function startWorkoutFlow(page: import('@playwright/test').Page) {
 test('chart: tapping a point shows its value (and tapping again hides it)', async ({ page }) => {
   await setup(page, '2026-12-14');
   await page.goto('/more/smart-lab?date=2026-12-14');
-  await page.getByRole('radio', { name: '٦ أسابيع كاملة' }).or(page.getByRole('button', { name: '٦ أسابيع كاملة' })).first().click();
+  await page
+    .getByRole('radio', { name: '٦ أسابيع كاملة' })
+    .or(page.getByRole('button', { name: '٦ أسابيع كاملة' }))
+    .first()
+    .click();
   const hit = page.locator('figure svg circle[r="16"]').first();
   await hit.scrollIntoViewIfNeeded();
   await hit.dispatchEvent('pointerdown');
@@ -65,7 +69,11 @@ test('today: collapsed section shows a small summary', async ({ page }) => {
 test('smart lab: long history modes stay fast and show stats', async ({ page }) => {
   await setup(page, '2026-12-14');
   await page.goto('/more/smart-lab?date=2026-12-14');
-  await page.getByRole('radio', { name: 'تاريخ طويل' }).or(page.getByRole('button', { name: 'تاريخ طويل' })).first().click();
+  await page
+    .getByRole('radio', { name: 'تاريخ طويل' })
+    .or(page.getByRole('button', { name: 'تاريخ طويل' }))
+    .first()
+    .click();
   await page.getByTestId('long-picker').getByText('سنة').click();
   await expect(page.getByTestId('long-stats')).toContainText('208 حصة');
   await expect(page.getByTestId('month-card')).toBeVisible();
@@ -110,10 +118,10 @@ test.describe('launch animation', () => {
   test.use({ reducedMotion: 'no-preference' });
   test('plays once, skippable by tap to the app', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByTestId("splash-intro")).toBeVisible();
-    await expect(page.getByTestId("splash-intro")).toHaveCount(0, { timeout: 5000 });
+    await expect(page.getByTestId('splash-intro')).toBeVisible();
+    await expect(page.getByTestId('splash-intro')).toHaveCount(0, { timeout: 5000 });
     await page.reload();
-    await expect(page.getByTestId("splash-intro")).toHaveCount(0);
+    await expect(page.getByTestId('splash-intro')).toHaveCount(0);
   });
 });
 
@@ -135,4 +143,10 @@ test('exercise detail: photos loop with labels, info panel has an EN switch; SVG
   await page.goto('/more/exercises/high-foot-leg-press');
   await expect(page.getByTestId('photo-media')).toHaveCount(0);
   await expect(page.getByTestId('exercise-info')).toHaveCount(0);
+  // photo-only: hip thrust shows the photo but keeps the app's own name and steps (nothing copied from the dataset)
+  await page.goto('/more/exercises/hip-thrust');
+  await expect(page.getByTestId('photo-media')).toBeVisible();
+  await expect(page.getByTestId('exercise-info')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'جهاز الهيب ثرست' })).toBeVisible();
+  await expect(page.getByText('طريقة الأداء')).toBeVisible();
 });

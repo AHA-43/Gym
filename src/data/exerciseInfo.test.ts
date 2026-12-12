@@ -6,7 +6,7 @@ import { EXERCISE_AR } from './exerciseInfoAr';
 import { getExerciseInfo } from './exerciseInfo';
 import { photosFor } from './exercisePhotos';
 
-const map = exerciseMap as Record<string, { dataset: string | null; confidence: string; status: string }>;
+const map = exerciseMap as Record<string, { dataset: string | null; confidence: string; status: string; photoOnly?: boolean }>;
 const ALL_IDS = [...EXERCISES.map((e) => e.id), ...Object.keys(HOME_EXERCISES), 'treadmill', 'elliptical', 'bike'];
 
 describe('exercise photos (free-exercise-db)', () => {
@@ -20,9 +20,16 @@ describe('exercise photos (free-exercise-db)', () => {
       if (m.status === 'import') {
         expect(photosFor(id).length, id).toBeGreaterThan(0);
         expect(info.media, id).toBe('photo');
-        expect(EXERCISE_AR[id]?.instructions_ar.length, `${id} needs Arabic`).toBeGreaterThan(0);
-        expect(EXERCISE_AR[id]?.tips.mistakes.length, id).toBeGreaterThanOrEqual(2);
-        expect(info.primary.length, id).toBeGreaterThan(0);
+        if (m.photoOnly) {
+          // photo is a visual only: none of the dataset's text is copied
+          expect(info.photoOnly, id).toBe(true);
+          expect(info.instructionsEn, id).toEqual([]);
+          expect(info.equipment, id).toBeUndefined();
+        } else {
+          expect(EXERCISE_AR[id]?.instructions_ar.length, `${id} needs Arabic`).toBeGreaterThan(0);
+          expect(EXERCISE_AR[id]?.tips.mistakes.length, id).toBeGreaterThanOrEqual(2);
+          expect(info.primary.length, id).toBeGreaterThan(0);
+        }
       } else {
         expect(info.media, id).toBe('svg');
       }

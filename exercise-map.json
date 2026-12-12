@@ -2,8 +2,9 @@
   "hip-thrust": {
     "dataset": "Barbell_Hip_Thrust",
     "confidence": "medium",
-    "status": "pending",
-    "note": "barbell hip thrust on a bench, not the machine"
+    "status": "import",
+    "note": "barbell hip thrust on a bench, not the machine — photo only: keep the app's own name, equipment and instructions",
+    "photoOnly": true
   },
   "leg-curl": {
     "dataset": "Lying_Leg_Curls",
@@ -128,8 +129,9 @@
   "treadmill": {
     "dataset": "Walking_Treadmill",
     "confidence": "medium",
-    "status": "pending",
-    "note": "walking, no incline shown; 2nd photo is a close-up"
+    "status": "import",
+    "note": "walking, no incline shown; 2nd photo is a close-up — photo only: keep the app's own name, equipment and instructions",
+    "photoOnly": true
   },
   "elliptical": {
     "dataset": "Elliptical_Trainer",
@@ -139,8 +141,9 @@
   "bike": {
     "dataset": "Bicycling_Stationary",
     "confidence": "medium",
-    "status": "pending",
-    "note": "steady stationary bike, not intervals; 2nd photo is a close-up"
+    "status": "import",
+    "note": "steady stationary bike, not intervals; 2nd photo is a close-up — photo only: keep the app's own name, equipment and instructions",
+    "photoOnly": true
   },
   "glute-bridge": {
     "dataset": "Butt_Lift_Bridge",
@@ -156,8 +159,9 @@
   "reverse-lunge": {
     "dataset": "Dumbbell_Rear_Lunge",
     "confidence": "medium",
-    "status": "pending",
-    "note": "same movement but with dumbbells"
+    "status": "import",
+    "note": "same movement but with dumbbells — photo only: keep the app's own name, equipment and instructions",
+    "photoOnly": true
   },
   "side-leg-raise": {
     "dataset": "Side_Leg_Raises",

@@ -107,7 +107,7 @@ export function ExerciseHead({
         aria-label={`كبّري رسمة ${ex.nameAr} وشوفي ضبط الجهاز`}
         className="pressable relative w-[38%] max-w-[144px] shrink-0 rounded-lg"
       >
-        <ExerciseMedia id={ex.id} name={ex.illustration} className="wipe-in h-auto w-full rounded-lg" animate={firstTime} loop />
+        <ExerciseMedia id={ex.id} name={ex.illustration} className="wipe-in h-auto w-full rounded-lg" animate={firstTime} loop inert />
         <span className="absolute bottom-1 start-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-blue-ink shadow-soft" aria-hidden="true">
           <Icon name="plus" size={14} />
         </span>

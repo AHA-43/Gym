@@ -61,7 +61,10 @@ for (const [id, dsId] of jobs) {
     await sharp(Buffer.from(await res.arrayBuffer())).resize({ width: 800, withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true }).toFile(resolve(dir, `${i}.jpg`));
     n++;
   }
-  info[id] = {
+  // photoOnly: the photo is a visual only; the app keeps its own name, equipment and instructions.
+  info[id] = map[id]?.photoOnly
+    ? { datasetId: ex.id, media: n > 0 ? 'photo' : 'svg', images: n, photoOnly: true }
+    : {
     datasetId: ex.id,
     media: n > 0 ? 'photo' : 'svg',
     images: n,
@@ -74,8 +77,9 @@ for (const [id, dsId] of jobs) {
     secondaryMuscles: ex.secondaryMuscles,
     instructions: ex.instructions,
   };
+
   console.log(`ok   ${id} ← ${ex.id} (${n} photo${n === 1 ? '' : 's'})`);
-  console.log(`     TODO: add Arabic (instructions_ar, tips) for "${id}" in src/data/exerciseInfoAr.ts`);
+  if (!map[id]?.photoOnly) console.log(`     TODO: add Arabic (instructions_ar, tips) for "${id}" in src/data/exerciseInfoAr.ts`);
 }
 
 await writeFile(MAP, JSON.stringify(map, null, 2) + '\n');
