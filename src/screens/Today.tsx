@@ -11,7 +11,7 @@ import { DAYS, SATURDAY_ARMS_FROM_WEEK, WEEKDAYS_AR } from '../data/days';
 import { INBODY_WEEKS } from '../data/inbody';
 import { CARDIO_DAY } from '../data/program';
 import type { DayId } from '../data/types';
-import { deleteSession, getActiveSession, markDayDone, savePilatesClass, updateSettings } from '../db/repo';
+import { deletePilatesClass, deleteSession, getActiveSession, markDayDone, savePilatesClass, updateSettings } from '../db/repo';
 import { PilatesSheet, type PilatesInput } from '../components/PilatesSheet';
 import { KIND_AR, classesThisWeek, pilatesTip } from '../logic/pilates';
 import { exportAll, shareOrDownload } from '../db/backup';
@@ -143,8 +143,13 @@ function TodayView({
   const logPilates = async (i: PilatesInput) => {
     setPilatesOpen(false);
     const date = addDays(today, i.when === 'today' ? 0 : i.when === 'yesterday' ? -1 : -2);
-    await savePilatesClass({ date, kind: i.kind, minutes: i.minutes, feel: i.feel, sore: i.sore });
-    toast({ message: `سجلنا كلاس ${KIND_AR[i.kind]} ✓`, icon: 'check' });
+    const { row, hadTraining } = await savePilatesClass({ date, kind: i.kind, minutes: i.minutes, feel: i.feel, sore: i.sore });
+    toast({
+      message: `سجلنا كلاس ${KIND_AR[i.kind]} ✓`,
+      icon: 'check',
+      actionLabel: 'تراجعي',
+      onAction: () => void deletePilatesClass(row.id, !hadTraining),
+    });
   };
   const pilatesNote = pilatesTip(data.classes, today);
   const weekClasses = classesThisWeek(data.classes, today);
@@ -411,6 +416,24 @@ function TodayView({
           <p className="mt-2 text-center text-caption text-muted" data-testid="pilates-week">
             بيلاتيس هالأسبوع: <Num>{weekClasses.length}</Num> {weekClasses.length === 1 ? 'كلاس' : 'كلاسات'}
           </p>
+        )}
+        {weekClasses.length > 0 && (
+          <ul className="mt-2 flex flex-wrap justify-center gap-2" data-testid="pilates-list">
+            {weekClasses.map((c) => (
+              <li key={c.id} className="flex items-center gap-1 rounded-full bg-bg ps-3 text-caption font-semibold">
+                {KIND_AR[c.kind]}
+                {c.minutes ? <span className="text-muted"> · {c.minutes} د</span> : null}
+                <button
+                  type="button"
+                  aria-label={`حذف كلاس ${KIND_AR[c.kind]}`}
+                  className="pressable flex min-h-tap min-w-[44px] items-center justify-center text-muted"
+                  onClick={() => void deletePilatesClass(c.id, true)}
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
         {pilatesNote && (
           <p className="mt-2 rounded-lg bg-blue-100 p-3 text-caption font-semibold text-blue-ink" data-testid="pilates-tip">

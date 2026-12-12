@@ -419,18 +419,29 @@ export async function saveHomeSession(s: HomeSession): Promise<void> {
 }
 
 /** Logs a pilates class and ticks that day's «تمرين» habit. It is an extra: the gym sequence is untouched. */
-export async function savePilatesClass(c: Omit<PilatesClass, 'id' | 'loggedAt'>): Promise<PilatesClass> {
+export async function savePilatesClass(c: Omit<PilatesClass, 'id' | 'loggedAt'>): Promise<{ row: PilatesClass; hadTraining: boolean }> {
   const row: PilatesClass = { ...c, id: uid(), loggedAt: Date.now() };
+  let hadTraining = false;
   await db.transaction('rw', db.classes, db.habits, async () => {
     await db.classes.put(row);
     const h = (await db.habits.get(c.date)) ?? { date: c.date };
+    hadTraining = !!h.training;
     await db.habits.put({ ...h, training: true });
   });
-  return row;
+  return { row, hadTraining };
 }
 
-export async function deletePilatesClass(id: string): Promise<void> {
-  await db.classes.delete(id);
+/** Removes a class (undo or a wrong entry). Clears the «تمرين» tick only if this class was what set it. */
+export async function deletePilatesClass(id: string, restoreTraining = false): Promise<void> {
+  await db.transaction('rw', db.classes, db.habits, async () => {
+    const c = await db.classes.get(id);
+    await db.classes.delete(id);
+    if (c && restoreTraining) {
+      const others = await db.classes.where('date').equals(c.date).count();
+      const h = await db.habits.get(c.date);
+      if (h && !others) await db.habits.put({ ...h, training: false });
+    }
+  });
 }
 
 export async function deleteHomeSession(id: string): Promise<void> {

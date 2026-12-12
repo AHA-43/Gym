@@ -57,3 +57,4 @@
 - «سوّيتي كلاس بيلاتيس؟» on Today: type (فورمر / مات), optional minutes, how it felt, soreness. Saved locally in the new `classes` table (included in backups and account sync).
 - An extra activity: it ticks the day's «تمرين» habit but never changes the A→B→C→D gym order. No weights or progression.
 - A gentle tip after a hard or sore class (suggests lighter weights or a longer warm-up; never blocks anything).
+- Pilates: undo toast after logging, and a small ✕ on each class this week to remove a wrong entry (the «تمرين» tick goes with it only if the class had set it).

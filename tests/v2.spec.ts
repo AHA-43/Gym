@@ -305,3 +305,33 @@ test('pilates: an easy mat class gives no tip; only the type is required', async
   await expect(page.getByTestId('pilates-week')).toContainText('1');
   await expect(page.getByTestId('pilates-tip')).toHaveCount(0);
 });
+
+test('pilates: a wrong entry can be undone or removed, and the training tick goes with it', async ({ page }) => {
+  await setup(page);
+  const log = async (name: string) => {
+    await page.getByTestId('log-pilates').click();
+    const sheet = page.getByRole('dialog', { name: 'سوّيتي كلاس بيلاتيس؟' });
+    await sheet.getByRole('radio', { name }).click();
+    await sheet.getByRole('button', { name: 'سجّلي الكلاس' }).click();
+  };
+  await log('مات');
+  await page.getByRole('button', { name: 'تراجعي' }).click();
+  await expect(page.getByTestId('pilates-week')).toHaveCount(0);
+  await log('فورمر');
+  await expect(page.getByTestId('pilates-list')).toContainText('فورمر');
+  await page.getByRole('button', { name: 'حذف كلاس فورمر' }).click();
+  await expect(page.getByTestId('pilates-week')).toHaveCount(0);
+  const rows = await page.evaluate(async () => {
+    const open = indexedDB.open('khotati');
+    const idb: IDBDatabase = await new Promise((res) => (open.onsuccess = () => res(open.result)));
+    const get = (t: string): Promise<{ training?: boolean }[]> =>
+      new Promise((res) => {
+        const r = idb.transaction(t).objectStore(t).getAll();
+        r.onsuccess = () => res(r.result);
+      });
+    const out = { classes: (await get('classes')).length, training: (await get('habits')).filter((h) => h.training).length };
+    idb.close();
+    return out;
+  });
+  expect(rows).toEqual({ classes: 0, training: 0 });
+});
