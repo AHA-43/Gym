@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { HowTo, SetupGuideView, VideoLink } from '../components/HowTo';
 import { ExerciseInfoPanel } from '../components/ExerciseInfoPanel';
 import { ExerciseMedia } from '../components/ExerciseMedia';
+import { PhotoCaption } from '../components/PhotoCaption';
 import { Screen } from '../components/TabBar';
 import { Badge, Card, IconButton, Num, RowLink, SectionTitle, cx } from '../components/ui';
 import { EXERCISES, alternativesOf, findExercise } from '../data/exercises';
@@ -71,6 +72,7 @@ export default function ExerciseDetail() {
         animate
         muscles
       />
+      <PhotoCaption id={ex.id} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Badge>{ex.muscles}</Badge>
         {ex.kind === 'alternative' && <Badge tone="warning">بديل</Badge>}

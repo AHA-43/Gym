@@ -39,8 +39,9 @@
   "lateral-raise": {
     "dataset": "Side_Lateral_Raise",
     "confidence": "medium",
-    "status": "pending",
-    "note": "dumbbell standing, not the machine"
+    "status": "import",
+    "photoOnly": true,
+    "note": "near-match photo; see photoCredits.json for the caption"
   },
   "biceps-curl": {
     "dataset": "Machine_Bicep_Curl",
@@ -74,9 +75,11 @@
   },
   "high-foot-leg-press": {
     "dataset": null,
-    "confidence": "none",
-    "status": "none",
-    "note": "only Leg_Press / Narrow_Stance exist; would not show high foot placement"
+    "confidence": "medium",
+    "status": "import",
+    "photoOnly": true,
+    "source": "wikimedia-commons",
+    "note": "woman photos from Wikimedia Commons (CC BY 2.0), high foot placement visible"
   },
   "leg-curl-other": {
     "dataset": "Seated_Leg_Curl",
@@ -86,8 +89,9 @@
   "seated-row-machine": {
     "dataset": "Leverage_Iso_Row",
     "confidence": "medium",
-    "status": "pending",
-    "note": "plate-loaded iso row, not chest-supported pad row"
+    "status": "import",
+    "photoOnly": true,
+    "note": "near-match photo; see photoCredits.json for the caption"
   },
   "pec-deck": {
     "dataset": "Butterfly",
@@ -105,10 +109,12 @@
     "status": "import"
   },
   "cable-lateral-raise": {
-    "dataset": "Cable_Seated_Lateral_Raise",
+    "dataset": null,
     "confidence": "medium",
-    "status": "pending",
-    "note": "seated, both arms; mine is standing"
+    "status": "import",
+    "photoOnly": true,
+    "source": "wikimedia-commons",
+    "note": "woman photo (resistance band) from Wikimedia Commons (CC BY 2.0)"
   },
   "cable-curl": {
     "dataset": "Standing_Biceps_Cable_Curl",
@@ -121,10 +127,11 @@
     "status": "import"
   },
   "cable-hip-abduction": {
-    "dataset": null,
-    "confidence": "none",
-    "status": "none",
-    "note": "no standing cable hip abduction in the dataset"
+    "dataset": "Thigh_Abductor",
+    "confidence": "medium",
+    "status": "import",
+    "photoOnly": true,
+    "note": "near-match photo; see photoCredits.json for the caption"
   },
   "treadmill": {
     "dataset": "Walking_Treadmill",
@@ -151,10 +158,11 @@
     "status": "import"
   },
   "chair-squat": {
-    "dataset": "Bodyweight_Squat",
+    "dataset": "Sit_Squats",
     "confidence": "medium",
-    "status": "pending",
-    "note": "no chair; Chair_Squat in the dataset is a smith-machine squat"
+    "status": "import",
+    "photoOnly": true,
+    "note": "near-match photo; see photoCredits.json for the caption"
   },
   "reverse-lunge": {
     "dataset": "Dumbbell_Rear_Lunge",
@@ -180,9 +188,11 @@
   },
   "bird-dog": {
     "dataset": null,
-    "confidence": "none",
-    "status": "none",
-    "note": "not in the dataset"
+    "confidence": "high",
+    "status": "import",
+    "photoOnly": true,
+    "source": "wikimedia-commons",
+    "note": "woman photos from Wikimedia Commons (CC BY 2.0), see src/data/photoCredits.json"
   },
   "dead-bug": {
     "dataset": "Dead_Bug",
@@ -197,7 +207,7 @@
   "knee-plank": {
     "dataset": "Plank",
     "confidence": "medium",
-    "status": "pending",
-    "note": "forearm plank on toes, not on knees"
+    "status": "none",
+    "note": "no safe free photo found yet (all candidates are toe planks or AI-generated); stays on the SVG until a licensed knees-down photo is added with scripts/import-photo.mjs"
   }
 }

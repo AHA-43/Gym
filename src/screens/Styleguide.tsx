@@ -3,6 +3,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { LineChart, Sparkline } from '../components/Chart';
 import { Icon, type IconName } from '../components/Icon';
 import { ALL_DUO, DuoTile, type DuoTone } from '../components/DuoIcon';
+import { PhotoCaption } from '../components/PhotoCaption';
 import { ExerciseMedia } from '../components/ExerciseMedia';
 import { Illustration } from '../archive/Illustration';
 import exerciseMap from '../../exercise-map.json';
@@ -292,6 +293,7 @@ export default function Styleguide() {
         {Object.entries(exerciseMap as Record<string, { status: string; confidence: string }>).map(([id, m]) => (
           <li key={id} className="overflow-hidden rounded-lg bg-surface shadow-soft" data-testid={`media-${id}`}>
             <ExerciseMedia id={id} name={illustrationOf(id)} animate className="w-full" title={id} />
+            <PhotoCaption id={id} />
             <p className="num p-1 text-center text-caption text-muted">
               {id} · {m.status}
             </p>

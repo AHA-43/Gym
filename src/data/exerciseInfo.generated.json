@@ -481,5 +481,44 @@
     "media": "photo",
     "images": 2,
     "photoOnly": true
+  },
+  "lateral-raise": {
+    "datasetId": "Side_Lateral_Raise",
+    "media": "photo",
+    "images": 2,
+    "photoOnly": true
+  },
+  "seated-row-machine": {
+    "datasetId": "Leverage_Iso_Row",
+    "media": "photo",
+    "images": 2,
+    "photoOnly": true
+  },
+  "chair-squat": {
+    "datasetId": "Sit_Squats",
+    "media": "photo",
+    "images": 2,
+    "photoOnly": true
+  },
+  "cable-hip-abduction": {
+    "datasetId": "Thigh_Abductor",
+    "media": "photo",
+    "images": 2,
+    "photoOnly": true
+  },
+  "bird-dog": {
+    "media": "photo",
+    "images": 2,
+    "photoOnly": true
+  },
+  "high-foot-leg-press": {
+    "media": "photo",
+    "images": 2,
+    "photoOnly": true
+  },
+  "cable-lateral-raise": {
+    "media": "photo",
+    "images": 1,
+    "photoOnly": true
   }
 }

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { DuoIcon, DuoTile } from '../components/DuoIcon';
 import { Icon } from '../components/Icon';
 import { ExerciseMedia } from '../components/ExerciseMedia';
+import { PhotoCaption } from '../components/PhotoCaption';
 import { Confetti } from '../components/motivation';
 import { Ring } from '../components/Ring';
 import { Stepper } from '../components/Stepper';
@@ -326,6 +327,7 @@ function HomeRun({
       <div className="mt-3 overflow-hidden rounded-xl bg-surface shadow-soft">
         <ExerciseMedia id={ex.id} name={ex.illustration} animate muscles className="w-full" title={`رسم توضيحي: ${ex.nameAr}`} />
       </div>
+      <PhotoCaption id={ex.id} />
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <h1 className="text-title">{ex.nameAr}</h1>

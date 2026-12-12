@@ -140,7 +140,7 @@ test('exercise detail: photos loop with labels, info panel has an EN switch; SVG
   await expect(page.getByTestId('steps').locator('li')).not.toHaveCount(0);
   await page.getByRole('button', { name: 'EN' }).click();
   await expect(page.getByTestId('muscles-primary')).toContainText('quadriceps');
-  await page.goto('/more/exercises/high-foot-leg-press');
+  await page.goto('/more/exercises/knee-plank');
   await expect(page.getByTestId('photo-media')).toHaveCount(0);
   await expect(page.getByTestId('exercise-info')).toHaveCount(0);
   // photo-only: hip thrust shows the photo but keeps the app's own name and steps (nothing copied from the dataset)
@@ -218,4 +218,47 @@ test('ready-to-raise card on the summary when every set hit the top of the range
   await expect(card).toContainText('كجم');
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: '/tmp/ready-to-raise.png' });
+});
+
+for (const [id, note] of [
+  ['bird-dog', false],
+  ['high-foot-leg-press', true],
+  ['cable-lateral-raise', true],
+  ['lateral-raise', true],
+  ['seated-row-machine', true],
+  ['chair-squat', true],
+  ['cable-hip-abduction', true],
+] as const) {
+  test(`photo sheet: ${id} shows a real photo${note ? ' with a near-match note' : ' with no note'}`, async ({ page }) => {
+    await setup(page);
+    await page.goto('/styleguide');
+    const cell = page.getByTestId(`media-${id}`);
+    await cell.scrollIntoViewIfNeeded();
+    const imgs = cell.locator('img');
+    await expect(imgs.first()).toBeVisible();
+    await expect
+      .poll(() =>
+        imgs.evaluateAll(
+          (l) => l.length > 0 && l.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0),
+        ),
+      )
+      .toBe(true);
+    await expect(cell.getByTestId('photo-note')).toHaveCount(note ? 1 : 0);
+  });
+}
+
+test('knee-plank still uses its drawing (no safe licensed photo yet)', async ({ page }) => {
+  await setup(page);
+  await page.goto('/styleguide');
+  await expect(page.getByTestId('media-knee-plank').getByTestId('photo-media')).toHaveCount(0);
+});
+
+test('credits screen names the authors of attribution-required photos', async ({ page }) => {
+  await setup(page);
+  await page.goto('/more?hints=0');
+  const list = page.getByTestId('photo-credits');
+  await expect(list).toContainText('PTPioneer');
+  await expect(list).toContainText('Nenad Stojkovic');
+  await expect(list).toContainText('Tyler Read');
+  await expect(list).toContainText('CC BY 2.0');
 });

@@ -1,0 +1,146 @@
+{
+  "bird-dog": {
+    "images": {
+      "0": {
+        "author": "PTPioneer",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Girl_doing_bird_dog_yoga_pose_2.jpg",
+        "modelGender": "female",
+        "aiGenerated": false
+      },
+      "1": {
+        "author": "PTPioneer",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Girl_doing_bird_dog_yoga_pose.jpg",
+        "modelGender": "female",
+        "aiGenerated": false
+      }
+    }
+  },
+  "high-foot-leg-press": {
+    "images": {
+      "0": {
+        "author": "Nenad Stojkovic",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Attractive_woman_exercising_legs_in_the_gym.jpg",
+        "modelGender": "female",
+        "aiGenerated": false
+      },
+      "1": {
+        "author": "Nenad Stojkovic",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Woman_playing_weights_with_legs_on_the_exercise_machine_in_the_gym.jpg",
+        "modelGender": "female",
+        "aiGenerated": false
+      }
+    },
+    "photoNote_ar": "الصورة لجهاز ليج برس بساق واحدة، والمهم وضع القدم العالي على المنصة.",
+    "photoNote_en": "Photo shows the leg press with one leg at a time; the point is the high foot position on the platform."
+  },
+  "cable-lateral-raise": {
+    "images": {
+      "0": {
+        "author": "Tyler Read",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Girl_doing_shoulder_workout.jpg",
+        "modelGender": "female",
+        "aiGenerated": false
+      }
+    },
+    "photoNote_ar": "الصورة بحبل مطاطي بدل الكيبل، والحركة نفسها (رفع الذراعين للجانب).",
+    "photoNote_en": "Photo uses a resistance band instead of the cable; the movement is the same (raising the arms to the side)."
+  },
+  "lateral-raise": {
+    "photoNote_ar": "الصورة بدمبل وأنتِ واقفة، والحركة نفسها (رفع الذراعين للجانب).",
+    "photoNote_en": "Photo uses dumbbells while standing; the movement is the same (raising the arms to the side).",
+    "images": {
+      "0": {
+        "author": "free-exercise-db contributors",
+        "license": "Unlicense (public domain)",
+        "licenseUrl": "https://unlicense.org/",
+        "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Side_Lateral_Raise",
+        "modelGender": "male",
+        "aiGenerated": false
+      },
+      "1": {
+        "author": "free-exercise-db contributors",
+        "license": "Unlicense (public domain)",
+        "licenseUrl": "https://unlicense.org/",
+        "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Side_Lateral_Raise",
+        "modelGender": "male",
+        "aiGenerated": false
+      }
+    }
+  },
+  "seated-row-machine": {
+    "photoNote_ar": "الصورة لجهاز سحب جالس مشابه بمقابض، والحركة نفسها.",
+    "photoNote_en": "Photo shows a similar seated row machine with handles; the movement is the same.",
+    "images": {
+      "0": {
+        "author": "free-exercise-db contributors",
+        "license": "Unlicense (public domain)",
+        "licenseUrl": "https://unlicense.org/",
+        "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Leverage_Iso_Row",
+        "modelGender": "male",
+        "aiGenerated": false
+      },
+      "1": {
+        "author": "free-exercise-db contributors",
+        "license": "Unlicense (public domain)",
+        "licenseUrl": "https://unlicense.org/",
+        "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Leverage_Iso_Row",
+        "modelGender": "male",
+        "aiGenerated": false
+      }
+    }
+  },
+  "chair-squat": {
+    "photoNote_ar": "الصورة بدون كرسي. انزلي لين تلمسين الكرسي بالحركة نفسها.",
+    "photoNote_en": "Photo has no chair. Lower until you touch the chair — same movement.",
+    "images": {
+      "0": {
+        "author": "free-exercise-db contributors",
+        "license": "Unlicense (public domain)",
+        "licenseUrl": "https://unlicense.org/",
+        "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Sit_Squats",
+        "modelGender": "male",
+        "aiGenerated": false
+      },
+      "1": {
+        "author": "free-exercise-db contributors",
+        "license": "Unlicense (public domain)",
+        "licenseUrl": "https://unlicense.org/",
+        "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Sit_Squats",
+        "modelGender": "male",
+        "aiGenerated": false
+      }
+    }
+  },
+  "cable-hip-abduction": {
+    "photoNote_ar": "الصورة لجهاز إبعاد الفخذ وأنتِ جالسة، والحركة نفسها (إبعاد الساق للجانب).",
+    "photoNote_en": "Photo shows the seated hip abduction machine; the movement is the same (moving the leg out to the side).",
+    "images": {
+      "0": {
+        "author": "free-exercise-db contributors",
+        "license": "Unlicense (public domain)",
+        "licenseUrl": "https://unlicense.org/",
+        "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Thigh_Abductor",
+        "modelGender": "male",
+        "aiGenerated": false
+      },
+      "1": {
+        "author": "free-exercise-db contributors",
+        "license": "Unlicense (public domain)",
+        "licenseUrl": "https://unlicense.org/",
+        "sourceUrl": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Thigh_Abductor",
+        "modelGender": "male",
+        "aiGenerated": false
+      }
+    }
+  }
+}

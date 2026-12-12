@@ -4,7 +4,7 @@ import { EQUIPMENT_LABEL_AR, FORCE_LABEL_AR, LEVEL_LABEL_AR, MECHANIC_LABEL_AR, 
 import { photosFor } from './exercisePhotos';
 
 interface Raw {
-  datasetId: string;
+  datasetId?: string;
   photoOnly?: boolean;
   level?: string | null;
   equipment?: string | null;

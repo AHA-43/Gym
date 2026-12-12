@@ -43,3 +43,11 @@
 - Old SVG illustrations moved to `src/archive/` (still the fallback for exercises without a photo).
 - e2e test for the «جاهزة ترفعين الوزن» card (seeded history).
 - Whole project formatted with Prettier (`prettier --check .` is now clean).
+
+## Photos for the remaining SVG exercises
+
+- Real photos for 7 of the 8: bird-dog (woman, 2 photos, exact), high-foot-leg-press (woman, 2 photos), cable-lateral-raise (woman, band), lateral-raise, seated-row-machine, chair-squat, cable-hip-abduction (free-exercise-db near-matches).
+- Near-match photos show a short note under the picture (`photoNote_ar` / `photoNote_en`).
+- `src/data/photoCredits.json`: author, license, source URL, model gender and AI flag for every new image; non-public-domain ones are listed on the Credits screen.
+- `scripts/import-photo.mjs` adds one licensed photo and its credit.
+- knee-plank stays on its drawing: no safe, licensed knees-down photo found.

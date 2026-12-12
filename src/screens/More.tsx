@@ -3,6 +3,9 @@ import type { DuoName, DuoTone } from '../components/DuoIcon';
 import { Screen } from '../components/TabBar';
 import { Card, RowLink, SectionTitle } from '../components/ui';
 import { DISCLAIMER } from '../data/guide';
+import { findExercise } from '../data/exercises';
+import { HOME_EXERCISES } from '../data/home';
+import { allAttributions } from '../data/photoCredits';
 import { updateSettings } from '../db/repo';
 
 export const FOR_YOU_PAGES: readonly { slug: string; title: string; subtitle: string; icon: DuoName; tone?: DuoTone }[] = [
@@ -110,6 +113,16 @@ export default function More() {
         </a>{' '}
         (ملك عام) · Exercise data from free-exercise-db (public domain).
       </p>
+      <ul className="mt-2 space-y-1 text-center text-caption text-muted" lang="en" dir="ltr" data-testid="photo-credits">
+        {allAttributions().map(({ id, credit }, i) => (
+          <li key={`${id}-${i}`}>
+            {findExercise(id)?.nameEn ?? HOME_EXERCISES[id]?.nameEn ?? id} — photo by {credit.author},{' '}
+            <a href={credit.sourceUrl} target="_blank" rel="noreferrer" className="underline">
+              {credit.license}
+            </a>
+          </li>
+        ))}
+      </ul>
       <p className="mt-1 text-center text-caption text-muted">{DISCLAIMER}</p>
       <p className="mt-1 text-center text-caption text-muted">بياناتك في جوالك، وتنحفظ في حسابك لو سوّيتيه. بدون تتبع.</p>
     </Screen>
