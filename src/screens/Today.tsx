@@ -60,6 +60,9 @@ interface TodayData {
   classes: PilatesClass[];
 }
 
+const QUICK_LOG =
+  'pressable mt-2 flex min-h-tap w-full items-center justify-center gap-2 rounded-lg border border-pink-400/30 bg-bg px-3 text-caption font-semibold text-pink-ink';
+
 export function Today() {
   const settings = useSettings();
   const today = useToday();
@@ -396,20 +399,13 @@ function TodayView({
         </div>
         <SessionStrip doneInWeek={doneThisWeek} />
         {!data.active && (
-          <button
-            type="button"
-            onClick={() => setMarkOpen(true)}
-            className="pressable mt-3 min-h-tap w-full rounded-lg bg-bg px-3 text-caption font-semibold text-pink-ink"
-          >
+          <button type="button" onClick={() => setMarkOpen(true)} className={QUICK_LOG}>
+            <Icon name="plus" size={16} aria-hidden="true" />
             رحتي النادي وما سجلتي؟
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => setPilatesOpen(true)}
-          className="pressable mt-2 min-h-tap w-full rounded-lg bg-bg px-3 text-caption font-semibold text-pink-ink"
-          data-testid="log-pilates"
-        >
+        <button type="button" onClick={() => setPilatesOpen(true)} className={QUICK_LOG} data-testid="log-pilates">
+          <Icon name="plus" size={16} aria-hidden="true" />
           سوّيتي كلاس بيلاتيس؟
         </button>
         {weekClasses.length > 0 && (

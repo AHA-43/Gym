@@ -209,7 +209,15 @@ export function Card({
   as?: 'section' | 'div' | 'article' | 'li';
 }) {
   return (
-    <As className={cx('rounded-xl bg-surface shadow-soft', !/(^|\s)p-0(\s|$)/.test(className ?? '') && 'p-4', className)}>{children}</As>
+    <As
+      className={cx(
+        'rounded-xl border border-line/40 bg-surface shadow-soft',
+        !/(^|\s)p-0(\s|$)/.test(className ?? '') && 'p-4',
+        className,
+      )}
+    >
+      {children}
+    </As>
   );
 }
 

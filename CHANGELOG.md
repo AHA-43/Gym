@@ -63,3 +63,6 @@
 - Photos for Reformer (CC0, Maddi Bazzocco) and Mat (CC BY-SA 4.0, José Vílchez) in the class sheet; credits on the Credits screen.
 - Free minutes field next to the 30/45/55/60 chips.
 - Short «ليش أسجّل الكلاس؟» note in the sheet. Reformer shows as «فورمر» with «ريفورمر» under it.
+
+## Light visual polish
+- Cards get a hairline border for clearer edges; quick-log buttons on Today get a plus icon and soft border.
