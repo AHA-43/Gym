@@ -4,6 +4,11 @@ import { EXERCISES, activeExercise, alternativesOf, findExercise, getExercise, v
 import { SETUP } from './setup';
 
 describe('content integrity', () => {
+  it('day A keeps its two cable exercises (pulldown, triceps) back to back', () => {
+    const ids = DAYS.A.exercises.map((e) => e.exerciseId);
+    expect(ids.indexOf('triceps-pushdown') - ids.indexOf('lat-pulldown')).toBe(1);
+  });
+
   it('every template references a known exercise', () => {
     for (const d of Object.values(DAYS)) for (const t of d.exercises) expect(findExercise(t.exerciseId)).toBeDefined();
     for (const t of SATURDAY_ARMS) expect(findExercise(t.exerciseId)).toBeDefined();

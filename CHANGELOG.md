@@ -66,3 +66,6 @@
 
 ## Light visual polish
 - Cards get a hairline border for clearer edges; quick-log buttons on Today get a plus icon and soft border.
+
+## Day A order
+- The two cable exercises (lat pulldown, triceps pushdown) now run back to back: hip thrust, leg curl, chest press, lat pulldown, triceps pushdown.

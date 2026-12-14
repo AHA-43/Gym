@@ -113,8 +113,8 @@ describe('planSession', () => {
     expect(p[0]!.type === 'lift' && p[0]!.slots.map((s) => s.exerciseId)).toEqual([
       'hip-thrust',
       'leg-curl',
-      'lat-pulldown',
       'chest-press',
+      'lat-pulldown',
       'triceps-pushdown',
     ]);
     expect(p[1]).toEqual({ type: 'cardio', label: 'post' });

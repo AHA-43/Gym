@@ -7,11 +7,12 @@ export const DAYS: Readonly<Record<DayId, DayTemplate>> = {
     ordinalAr: 'يوم التمرين الأول',
     nameAr: 'يوم الأرداف والظهر',
     focusAr: 'الأرداف · خلفية الفخذ · الظهر · الصدر · خلفية الذراع',
+    /** The two cable exercises (pulldown, triceps) are back to back, so she doesn't walk back to the cables. */
     exercises: [
       { exerciseId: 'hip-thrust', sets: 3, reps: [10, 12] },
       { exerciseId: 'leg-curl', sets: 3, reps: [10, 15] },
-      { exerciseId: 'lat-pulldown', sets: 3, reps: [10, 12] },
       { exerciseId: 'chest-press', sets: 3, reps: [10, 12] },
+      { exerciseId: 'lat-pulldown', sets: 3, reps: [10, 12] },
       { exerciseId: 'triceps-pushdown', sets: 3, reps: [12, 15] },
     ],
     postCardio: {
